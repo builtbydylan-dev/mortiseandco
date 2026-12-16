@@ -13,7 +13,7 @@ import { siteUrl } from "@/lib/site-url";
 export const metadata = pageMetadata({
   title: "Services and pricing",
   description:
-    "Custom websites from $250, care plans from $25/mo, plus logos, digital business cards and email. For small businesses, churches & ministries, and startups.",
+    "Custom websites from $400, care plans from $25/mo, plus logos, digital business cards and email. For small businesses, churches & ministries, and startups.",
   path: "/services",
 });
 

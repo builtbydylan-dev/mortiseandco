@@ -5,7 +5,7 @@ import { ArrowRight, ButtonLink, Check } from "./ui";
 
 const stats = [
   { value: String(projects.length), label: "Sites we've built, live right now" },
-  { value: "$250", label: "Websites start at" },
+  { value: "$400", label: "Websites start at" },
   { value: "1 day", label: "To hear back, on business days" },
   { value: "100%", label: "Yours to keep: domain, code and content" },
 ];

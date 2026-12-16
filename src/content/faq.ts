@@ -13,7 +13,7 @@ export type FaqItem = {
 export const faq: FaqItem[] = [
   {
     q: "How much does a website cost?",
-    a: "Websites start at $250, care plans at $25 a month, and logos and branding at $250. After a free intro call, we'll send a quote that spells out exactly what's included for your project.",
+    a: "Websites start at $400, care plans at $25 a month, and logos and branding at $250. After a free intro call, we'll send a quote that spells out exactly what's included for your project.",
     category: "Pricing & timing",
     home: true,
   },

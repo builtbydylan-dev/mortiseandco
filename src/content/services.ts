@@ -21,7 +21,7 @@ export const services: Service[] = [
   {
     id: "marketing-sites",
     title: "Marketing websites",
-    price: "from $250",
+    price: "from $400",
     summary:
       "A custom site that explains what you do, shows up on Google, and turns visitors into calls, bookings, sign-ups and new faces through the door.",
     includes: [
