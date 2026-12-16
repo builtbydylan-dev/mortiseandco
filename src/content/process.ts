@@ -34,7 +34,7 @@ export const process = [
       "Your domain connected and the site live",
       "Search and analytics set up from day one",
       "Everything in your name: domain, code and content",
-      "An optional care plan from $25/mo to keep it fast, secure and up to date",
+      "An optional $75/mo care plan to keep it fast, secure, up to date and easy to find on Google",
     ],
   },
 ];

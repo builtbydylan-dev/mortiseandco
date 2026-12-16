@@ -13,7 +13,7 @@ export type FaqItem = {
 export const faq: FaqItem[] = [
   {
     q: "How much does a website cost?",
-    a: "Websites start at $400, care plans at $25 a month, and logos and branding at $250. After a free intro call, we'll send a quote that spells out exactly what's included for your project.",
+    a: "Websites start at $400 and logos and branding at $250. Our monthly care plan, with SEO included, is $75 a month. After a free intro call, we'll send a quote that spells out exactly what's included for your project.",
     category: "Pricing & timing",
     home: true,
   },
@@ -75,7 +75,7 @@ export const faq: FaqItem[] = [
   },
   {
     q: "Will my website show up on Google?",
-    a: "We set up what search engines look for: clear page titles and descriptions, a sitemap, fast pages and your site's listing with Google. Where you rank depends on your competition and takes time, so we won't promise a spot, but your site will be built to be found.",
+    a: "We set up what search engines look for: clear page titles and descriptions, a sitemap, fast pages and your site's listing with Google. Where you rank depends on your competition and takes time, so we won't promise a spot, but your site will be built to be found. For ongoing SEO after launch, it's included in our $75-a-month care plan.",
     category: "Your website",
   },
 ];

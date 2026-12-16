@@ -13,7 +13,7 @@ import { siteUrl } from "@/lib/site-url";
 export const metadata = pageMetadata({
   title: "Services and pricing",
   description:
-    "Custom websites from $400, care plans from $25/mo, plus logos, digital business cards and email. For small businesses, churches & ministries, and startups.",
+    "Websites from $400, a $75/mo care plan with SEO included, plus logos, digital business cards and email, for small businesses, churches & ministries, and startups.",
   path: "/services",
 });
 
@@ -26,17 +26,17 @@ const pricingQuestions = [
   "Do you handle domains and hosting?",
 ];
 
-/** "from $250" → a schema.org price; custom quotes get no price. */
+/** "from $250" → a schema.org starting price; "$75/mo" → a set price; custom quotes get no price. */
 function offer(text: string) {
   const p = price(text);
-  if (p.label !== "Starting at") return undefined;
+  if (p.label === "Pricing") return undefined;
   return {
     "@type": "Offer",
     priceCurrency: "USD",
     priceSpecification: {
       "@type": "UnitPriceSpecification",
       priceCurrency: "USD",
-      minPrice: Number(p.value.replace(/[^0-9.]/g, "")),
+      [p.label === "Starting at" ? "minPrice" : "price"]: Number(p.value.replace(/[^0-9.]/g, "")),
       ...(p.unit === "/mo" ? { unitText: "MONTH" } : {}),
     },
   };
@@ -81,7 +81,7 @@ export default function ServicesPage() {
                     </span>
                     {s.title}
                     <span className="text-muted">
-                      {p.label === "Starting at" ? `from ${p.value}${p.unit}` : "custom quote"}
+                      {p.text}
                     </span>
                   </a>
                 </li>
@@ -99,7 +99,7 @@ export default function ServicesPage() {
             A great website, and the care that <Mark>keeps it working</Mark>
           </>
         }
-        intro="Most clients start with a website. A care plan is there if you'd like us to keep it fast, secure and up to date after launch."
+        intro="Most clients start with a website. A care plan is there if you'd like us to keep it fast, secure, up to date and easy to find on Google after launch."
       >
         <ServiceCards />
         <p className="mt-10 text-muted">

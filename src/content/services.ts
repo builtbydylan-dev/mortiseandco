@@ -2,7 +2,7 @@ export type Service = {
   /** Stable id, e.g. `marketing-sites`. */
   id: string;
   title: string;
-  /** Starting price, e.g. "from $250". */
+  /** "from $400" for a starting price, or "$75/mo" for a set price. */
   price: string;
   summary: string;
   includes: string[];
@@ -12,7 +12,7 @@ export type Service = {
 export type Extra = {
   id: string;
   title: string;
-  /** Starting price, or "custom quote". */
+  /** "from $250" for a starting price, "$75/mo" for a set price, or "custom quote". */
   price: string;
   summary: string;
 };
@@ -37,17 +37,17 @@ export const services: Service[] = [
   },
   {
     id: "care-and-maintenance",
-    title: "Care & maintenance",
-    price: "from $25/mo",
+    title: "Care, maintenance & SEO",
+    price: "$75/mo",
     summary:
-      "Ongoing support that keeps your site fast, secure and up to date, without you having to think about it.",
+      "One monthly plan that keeps your site fast, secure and up to date, and helps more people find you on Google, without you having to think about it.",
     includes: [
       "Content and copy updates on request",
-      "Uptime and performance monitoring",
-      "Security and dependency updates",
-      "Backups and hosting management",
-      "Small improvements, month to month",
-      "Fixes and refreshes for existing sites",
+      "Security updates, backups and uptime monitoring",
+      "Hosting and domain management",
+      "Ongoing SEO for the searches that matter",
+      "Your Google Business Profile kept up to date",
+      "A short monthly report in plain English",
     ],
     goodFit:
       "You'd rather run your business or ministry than wrestle with your website, including sites we didn't build.",

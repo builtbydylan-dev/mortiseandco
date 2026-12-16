@@ -12,11 +12,16 @@ export const serviceIcons: Record<string, IconType> = {
   "email-automations": Mail,
 };
 
-/** "from $250" → { label: "Starting at", value: "$250", unit: "" }; "from $25/mo" → unit "/mo". */
+/**
+ * "from $250" → { label: "Starting at", value: "$250", unit: "" }; "$75/mo" → a set price
+ * (label "Price", unit "/mo"). `text` is the short form shown on small cards and pills.
+ */
 export function price(text: string) {
-  if (!text.startsWith("from ")) return { label: "Pricing", value: "Custom quote", unit: "" };
-  const [value, unit] = text.slice(5).split("/");
-  return { label: "Starting at", value, unit: unit ? `/${unit}` : "" };
+  const from = text.startsWith("from ");
+  if (!from && !text.startsWith("$")) return { label: "Pricing", value: "Custom quote", unit: "", text: "custom quote" };
+  const [value, unit] = (from ? text.slice(5) : text).split("/");
+  const u = unit ? `/${unit}` : "";
+  return { label: from ? "Starting at" : "Price", value, unit: u, text: `${from ? "from " : ""}${value}${u}` };
 }
 
 /** Homepage section: the two main services and the extras, with a link to the full Services page. */
@@ -30,7 +35,7 @@ export function Services() {
           What we can <Mark>build</Mark> for you
         </>
       }
-      intro="Websites that bring people through your door, the care that keeps them working, and a few extras to round out your brand."
+      intro="Websites that bring people through your door, the care and SEO that keep them working, and a few extras to round out your brand."
       aside={<TextLink href="/services">All services <ArrowRight /></TextLink>}
     >
       <ServiceCards />
@@ -113,7 +118,7 @@ export function ExtrasGrid({ headingLevel = "h4" }: { headingLevel?: "h3" | "h4"
                 <Icon className="size-5" />
               </span>
               <p className="rounded-full bg-raised px-3 py-1 text-[13px] font-semibold text-brass-deep">
-                {p.label === "Starting at" ? `from ${p.value}` : p.value}
+                {p.text}
               </p>
             </div>
             <Heading className="mt-5 text-xl font-semibold tracking-[-0.02em]">{extra.title}</Heading>
