@@ -58,6 +58,10 @@ The numbers under the hero are in `src/components/hero.tsx`. "The problem & the 
 - **Type:** Geist for everything, self-hosted in `src/app/fonts/`. Fraunces is used only for the "Mortise & Co." wordmark.
 - **Logo:** "The Joint", two pieces that fit together. `LogoMark` and `Wordmark` in `src/components/ui.tsx` draw it in code (it also leads each section label and separates the moving band); the browser-tab icon is `src/app/icon.svg`.
 
+## Email signature
+
+`public/email/signature-mark.png` is the logo in the Mortise & Co. email signature. Emails load it from https://www.mortiseandco.com/email/signature-mark.png, so keep it at that address: moving or deleting it leaves a broken image in every email already sent.
+
 ## Motion
 
 - **Hero:** a collage of client sites in browser windows and on a phone (`hero-collage.tsx`). With a mouse, the layers drift gently with the pointer; the founder card and phone float, the round badge turns, and the walnut highlight wipes in.
