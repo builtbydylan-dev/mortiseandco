@@ -184,7 +184,7 @@ export function WorkGallery({ projects }: { projects: Project[] }) {
                     rel="noreferrer"
                     className="mt-7 inline-flex items-center gap-1.5 font-semibold text-honey underline decoration-honey/40 underline-offset-[6px] transition-colors hover:decoration-honey"
                   >
-                    Visit the {project.name} site <ArrowUpRight />
+                    Visit {project.name} <ArrowUpRight />
                   </a>
                 ) : null}
               </div>
