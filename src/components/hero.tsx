@@ -63,17 +63,24 @@ export function Hero() {
       </div>
 
       <div className="relative mx-auto max-w-6xl px-4 pt-20 pb-16 sm:px-6 sm:pb-20 lg:pt-24">
-        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-[0_20px_50px_-30px_rgb(28_21_16_/_0.35)] lg:grid-cols-4">
-          {stats.map((s) => (
-            <div key={s.label} className="flex flex-col-reverse justify-end bg-surface px-5 py-6 sm:px-7 sm:py-7">
-              <dt className="mt-2 max-w-[14rem] text-[14px] leading-snug text-muted sm:text-[15px]">{s.label}</dt>
-              <dd className="text-[clamp(2rem,3.6vw,2.75rem)] leading-none font-semibold tracking-[-0.04em] text-walnut">
-                {s.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <Stats />
       </div>
     </section>
+  );
+}
+
+/** Four quick facts in a white strip. */
+export function Stats() {
+  return (
+    <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-[0_20px_50px_-30px_rgb(28_21_16_/_0.35)] lg:grid-cols-4">
+      {stats.map((s) => (
+        <div key={s.label} className="flex flex-col-reverse justify-end bg-surface px-5 py-6 sm:px-7 sm:py-7">
+          <dt className="mt-2 max-w-[14rem] text-[14px] leading-snug text-muted sm:text-[15px]">{s.label}</dt>
+          <dd className="text-[clamp(2rem,3.6vw,2.75rem)] leading-none font-semibold tracking-[-0.04em] text-walnut">
+            {s.value}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }

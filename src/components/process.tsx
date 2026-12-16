@@ -1,5 +1,5 @@
 import { process } from "@/content/process";
-import { Mark, Section } from "./ui";
+import { ArrowRight, Mark, Section, TextLink } from "./ui";
 
 export function Process() {
   return (
@@ -12,6 +12,11 @@ export function Process() {
         </>
       }
       intro="A clear, predictable process. You'll always know what's happening and what comes next."
+      aside={
+        <TextLink href="/process">
+          The full process <ArrowRight />
+        </TextLink>
+      }
     >
       <div className="relative">
         {/* A brass line from the first step to the last that draws itself in as it scrolls into view.

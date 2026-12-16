@@ -1,4 +1,5 @@
 import { cacheLife } from "next/cache";
+import Link from "next/link";
 import { site } from "@/content/site";
 import { ArrowRight, ArrowUpRight, ButtonLink, LogoMark, Wordmark } from "./ui";
 
@@ -21,15 +22,15 @@ export function SiteFooter() {
       <div className="mx-auto max-w-6xl px-4 pt-20 sm:px-6">
         <div className="grid gap-12 md:grid-cols-[1.5fr_1fr_1fr]">
           <div>
-            <a href="#top" className="joint-hover inline-flex items-center gap-3" aria-label={`${site.name} home`}>
+            <Link href="/" className="joint-hover inline-flex items-center gap-3" aria-label={`${site.name} home`}>
               <LogoMark id="ftr" tone="dark" className="size-10" />
               <Wordmark tone="dark" className="text-2xl" />
-            </a>
+            </Link>
             <p className="mt-5 max-w-sm leading-relaxed text-cream-muted">
               Websites for small businesses, churches &amp; ministries, and startups. Based in {site.location},
               working everywhere.
             </p>
-            <ButtonLink href="#contact" variant="light" className="mt-8">
+            <ButtonLink href="/contact" variant="light" className="mt-8">
               Get a free quote <ArrowRight />
             </ButtonLink>
           </div>
@@ -39,11 +40,16 @@ export function SiteFooter() {
               Studio
             </h2>
             <ul className="mt-5 grid gap-3 text-cream-muted">
+              <li>
+                <Link href="/" className={linkClass}>
+                  Home
+                </Link>
+              </li>
               {site.nav.map((item) => (
                 <li key={item.href}>
-                  <a href={item.href} className={linkClass}>
+                  <Link href={item.href} className={linkClass}>
                     {item.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -55,9 +61,9 @@ export function SiteFooter() {
             </h2>
             <ul className="mt-5 grid gap-3 text-cream-muted">
               <li>
-                <a href="#contact" className={linkClass}>
+                <Link href="/contact" className={linkClass}>
                   Start a project
-                </a>
+                </Link>
               </li>
               {site.socials.map((s) => (
                 <li key={s.href}>

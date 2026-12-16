@@ -31,12 +31,13 @@ export const site = {
   /** Short trust points under the hero buttons. */
   promises: ["Free intro call", "Clear, written quote", "Live in a few weeks"],
 
+  /** Main menu. Each item is its own page. */
   nav: [
-    { label: "Services", href: "#services" },
-    { label: "Work", href: "#work" },
-    { label: "Process", href: "#process" },
-    { label: "About", href: "#about" },
-    { label: "FAQ", href: "#faq" },
+    { label: "Services", href: "/services" },
+    { label: "Work", href: "/work" },
+    { label: "Process", href: "/process" },
+    { label: "About", href: "/about" },
+    { label: "FAQ", href: "/faq" },
   ],
 
   socials: [{ label: "Instagram", href: "https://www.instagram.com/dylanhovaneccc/" }],

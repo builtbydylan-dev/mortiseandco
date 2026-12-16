@@ -5,14 +5,12 @@ import { Hero } from "@/components/hero";
 import { Marquee } from "@/components/marquee";
 import { Process } from "@/components/process";
 import { Services } from "@/components/services";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
 import { Statement } from "@/components/statement";
 import { Testimonials } from "@/components/testimonials";
 import { Work } from "@/components/work";
-import { faq } from "@/content/faq";
 import { services } from "@/content/services";
 import { site } from "@/content/site";
+import { JsonLd } from "@/components/page-parts";
 import { siteUrl } from "@/lib/site-url";
 
 const jsonLd = {
@@ -46,12 +44,11 @@ const jsonLd = {
       },
     },
     {
-      "@type": "FAQPage",
-      mainEntity: faq.map((f) => ({
-        "@type": "Question",
-        name: f.q,
-        acceptedAnswer: { "@type": "Answer", text: f.a },
-      })),
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      url: siteUrl,
+      name: site.name,
+      publisher: { "@id": `${siteUrl}/#business` },
     },
   ],
 };
@@ -59,7 +56,6 @@ const jsonLd = {
 export default function Home() {
   return (
     <>
-      <SiteHeader />
       <main id="main">
         <Hero />
         <Marquee />
@@ -72,11 +68,7 @@ export default function Home() {
         <Faq />
         <Contact />
       </main>
-      <SiteFooter />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-      />
+      <JsonLd data={jsonLd} />
     </>
   );
 }

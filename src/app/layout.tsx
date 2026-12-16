@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { Suspense } from "react";
+import { SiteFooter } from "@/components/site-footer";
+import { HeaderShell, SiteHeader } from "@/components/site-header";
 import { site } from "@/content/site";
 import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
@@ -61,7 +64,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
+        <Suspense fallback={<HeaderShell pathname={null} />}>
+          <SiteHeader />
+        </Suspense>
         {children}
+        <SiteFooter />
       </body>
     </html>
   );

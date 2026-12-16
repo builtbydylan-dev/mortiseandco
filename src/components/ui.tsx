@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { ComponentProps, ReactNode, SVGProps } from "react";
 
 const buttonBase =
@@ -20,12 +21,37 @@ export function buttonClass(variant: ButtonVariant = "primary", extra = "") {
   return `${buttonBase} ${buttonVariants[variant]} ${extra}`;
 }
 
+/** Links to pages on this site (paths starting with "/") use client-side navigation. */
+function SmartLink({ href = "", ...props }: ComponentProps<"a">) {
+  if (href.startsWith("/")) return <Link href={href} {...props} />;
+  return <a href={href} {...props} />;
+}
+
 export function ButtonLink({
   variant = "primary",
   className = "",
   ...props
 }: ComponentProps<"a"> & { variant?: ButtonVariant }) {
-  return <a className={buttonClass(variant, className)} {...props} />;
+  return <SmartLink className={buttonClass(variant, className)} {...props} />;
+}
+
+const textLinkTones = {
+  light: "text-walnut decoration-brass/50 hover:decoration-brass",
+  dark: "text-honey decoration-honey/40 hover:decoration-honey",
+} as const;
+
+/** An underlined text link with an arrow, e.g. "All services →". */
+export function TextLink({
+  tone = "light",
+  className = "",
+  ...props
+}: ComponentProps<"a"> & { tone?: keyof typeof textLinkTones }) {
+  return (
+    <SmartLink
+      className={`inline-flex items-center gap-2 font-semibold underline underline-offset-[6px] transition-colors ${textLinkTones[tone]} ${className}`}
+      {...props}
+    />
+  );
 }
 
 /* ---------- brand ---------- */

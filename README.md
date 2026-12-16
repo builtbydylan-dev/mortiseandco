@@ -13,6 +13,20 @@ npm run dev
 
 Open http://localhost:3000. Without a Resend key, contact form submissions are printed to the terminal, so you can test the form freely.
 
+## Pages
+
+| Page | What's on it |
+| --- | --- |
+| `/` | The homepage: a quick tour of everything below |
+| `/services` | Services and prices, who we build for, the extras, how it works and pricing questions |
+| `/work` | Every project, with a page for each one at `/work/<slug>` (the goal, what we built, the phone view) |
+| `/process` | The four steps in detail and what we'll need from the client |
+| `/about` | Dylan, the team and why work with us |
+| `/faq` | All the questions, grouped by topic |
+| `/contact` | The contact form on its own page |
+
+Every page has its own title, description, canonical link, share image and breadcrumb, and is listed in the sitemap (`src/app/sitemap.ts`). The menu items are in `nav` in `src/content/site.ts`; each page's title and description are at the top of its `page.tsx` (`pageMetadata` in `src/lib/metadata.ts`).
+
 ## Editing content
 
 All copy lives in `src/content/`, so you rarely need to touch components:
@@ -21,17 +35,21 @@ All copy lives in `src/content/`, so you rarely need to touch components:
 | --- | --- |
 | `site.ts` | Name, legal name, tagline, location, photos, SEO title/description, availability badge, reply time, hero promises, nav, social links |
 | `services.ts` | The services list with starting prices, plus the "also available" extras (also used by the moving band under the hero) |
-| `projects.ts` | The Work gallery (see below) |
+| `projects.ts` | The Work gallery and the project pages (see below) |
 | `testimonials.ts` | Client quotes. The Testimonials section appears once this has an entry |
-| `process.ts` | "How it works" steps and "Why work with us" points |
-| `faq.ts` | FAQ questions and answers (also published as FAQ structured data for Google) |
+| `process.ts` | "How it works" steps (with the details shown on `/process`), "What we'll need from you", and "Why work with us" points |
+| `faq.ts` | FAQ questions and answers, each with a topic. The ones marked `home: true` also show on the homepage. All of them are published as FAQ structured data on `/faq` |
 
 The numbers under the hero are in `src/components/hero.tsx`. "The problem & the fix" statement and cards are in `src/components/statement.tsx`. The bio and tools list are in `src/components/about.tsx`. The headshot is `public/dylan-hovanec.jpg`, with a close crop for small round photos in `public/dylan-hovanec-avatar.jpg`.
 
 ### Adding projects
 
 1. Put a desktop screenshot in `public/work/` (16:10, e.g. 1600×1000), and optionally a phone screenshot (1:2, e.g. 780×1560, named `…-mobile.jpg`).
-2. Add an entry to `projects` in `src/content/projects.ts` with `image` and `mobileImage`. The gallery and the project count under the hero update on their own.
+2. Add an entry to `projects` in `src/content/projects.ts` with `image` and `mobileImage`, plus:
+   - `slug`: the page address, e.g. `river-church` → `/work/river-church`
+   - `description`: one sentence for Google and share previews (about 150 characters)
+   - `goal` and `highlights`: "The goal" and "What we built" on the project page
+3. That's it: the gallery, the Work page, the new project page, the sitemap and the project count under the hero all update on their own.
 
 ## Brand
 
@@ -57,6 +75,12 @@ All of it respects "reduce motion": those visitors see a still page with everyth
 The site lives at **www.mortiseandco.com** (the primary domain in **Vercel → Project → Settings → Domains**). Links in search results and share previews follow Vercel's production domain automatically (`src/lib/site-url.ts`). `site.url` in `src/content/site.ts` is only a fallback for builds outside Vercel.
 
 The old Built by Dylan addresses (`builtbydylan.dev` and `www.builtbydylan.dev`) permanently redirect to the same page on www.mortiseandco.com. That rule lives in `next.config.ts` (`redirects`), so keep those domains attached to the Vercel project for as long as you want old links to keep working.
+
+## Search engines
+
+- Each page sets its own title, description and canonical link, and the sitemap at `/sitemap.xml` lists every page. `robots.txt` points search engines to it.
+- Structured data (JSON-LD) tells Google what each page is: the business on the homepage, services with starting prices on `/services`, the project list on `/work`, each project, the FAQ, and breadcrumbs on every inner page.
+- To get into Google faster, add the site in [Google Search Console](https://search.google.com/search-console) (a **Domain** property for `mortiseandco.com`, verified with a DNS record), then **Sitemaps → add `sitemap.xml`**.
 
 ## Contact form → your inbox (Resend)
 
@@ -84,16 +108,19 @@ Vercel builds every push automatically: `main` goes to production, other branche
 ```
 src/
   app/
-    layout.tsx            fonts, metadata, skip link
-    page.tsx              composes the sections + JSON-LD structured data
+    layout.tsx            fonts, metadata, skip link, header and footer
+    page.tsx              the homepage: composes the sections + JSON-LD structured data
+    services/ work/ process/ about/ faq/ contact/
+                          one folder per page (work/[slug] is the project page)
     actions.ts            contact form server action
     globals.css           brand tokens, highlights, motion
     opengraph-image.png   link preview image (screenshot of the hero)
     icon.svg, robots.ts, sitemap.ts, not-found.tsx
     fonts/                self-hosted Fraunces and Geist (no Google Fonts request)
   components/             one file per section, plus ui.tsx primitives (logo, buttons, frames, section shell)
+                          and page-parts.tsx (page hero, breadcrumbs, closing call to action)
   content/                editable copy (see above)
-  lib/                    form validation, Resend email sender, site URL
+  lib/                    form validation, Resend email sender, site URL, page metadata
 ```
 
 Fonts: [Fraunces](https://github.com/undercasetype/Fraunces) and [Geist](https://github.com/vercel/geist-font), both under the SIL Open Font License.

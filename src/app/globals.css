@@ -113,6 +113,13 @@
   }
 
   /* The hero's solid walnut label. Vertical padding and margin cancel out, so the line height stays even. */
+  /* On very small screens a long highlight may wrap rather than run off the edge. */
+  @media (max-width: 400px) {
+    .mark {
+      white-space: normal;
+    }
+  }
+
   .mark-solid {
     display: inline-block;
     background: var(--color-walnut);
@@ -161,6 +168,11 @@
 
     .mark-solid {
       animation: wipe 0.8s cubic-bezier(0.65, 0, 0.35, 1) 0.45s both;
+    }
+
+    /* Highlights in a page's main heading sweep in once on load (not on scroll). */
+    .mark-intro .mark {
+      animation: mark-sweep 0.8s cubic-bezier(0.65, 0, 0.35, 1) 0.4s both;
     }
 
     .bob {

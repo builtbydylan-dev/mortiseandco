@@ -1,7 +1,8 @@
-import { faq } from "@/content/faq";
+import { faq, type FaqItem } from "@/content/faq";
 import { site } from "@/content/site";
-import { ArrowRight, Mark, Plus, SectionLabel } from "./ui";
+import { ArrowRight, Mark, Plus, SectionLabel, TextLink } from "./ui";
 
+/** Homepage section: the most-asked questions, with a link to the full FAQ page. */
 export function Faq() {
   return (
     <section id="faq" aria-labelledby="faq-title">
@@ -17,34 +18,45 @@ export function Faq() {
           <p className="mt-5 text-lg leading-relaxed text-muted">
             Straight answers to the things people ask us most. Don&apos;t see yours?
           </p>
-          <a
-            href="#contact"
-            className="mt-5 inline-flex items-center gap-2 font-semibold text-walnut underline decoration-brass/50 underline-offset-[6px] transition-colors hover:decoration-brass"
-          >
-            Ask us directly <ArrowRight />
-          </a>
+          <div className="mt-5 flex flex-col items-start gap-3">
+            <TextLink href="/faq">
+              See all questions <ArrowRight />
+            </TextLink>
+            <TextLink href="#contact">
+              Ask us directly <ArrowRight />
+            </TextLink>
+          </div>
           <p className="mt-3 text-[15px] text-muted">We reply {site.replyTime}.</p>
         </div>
 
-        <div className="reveal grid content-start gap-3">
-          {faq.map((item) => (
-            <details
-              key={item.q}
-              className="faq-item group rounded-2xl border border-line bg-surface transition-[border-color,box-shadow] open:border-line-strong open:shadow-[0_18px_40px_-30px_rgb(28_21_16_/_0.45)] hover:border-line-strong"
-            >
-              <summary className="flex cursor-pointer list-none items-center gap-4 px-5 py-5 sm:px-6">
-                <span className="flex-1 text-[17px] leading-snug font-semibold tracking-[-0.015em] sm:text-lg">
-                  {item.q}
-                </span>
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-raised text-walnut transition-colors group-open:bg-walnut group-open:text-accent-ink">
-                  <Plus className="faq-marker size-4 transition-transform duration-300" />
-                </span>
-              </summary>
-              <p className="max-w-2xl px-5 pb-6 text-[16px] leading-relaxed text-muted sm:px-6 sm:pr-16">{item.a}</p>
-            </details>
-          ))}
+        <div className="reveal">
+          <FaqList items={faq.filter((item) => item.home)} />
         </div>
       </div>
     </section>
+  );
+}
+
+/** Questions as cards that open to show the answer. */
+export function FaqList({ items }: { items: FaqItem[] }) {
+  return (
+    <div className="grid content-start gap-3">
+      {items.map((item) => (
+        <details
+          key={item.q}
+          className="faq-item group rounded-2xl border border-line bg-surface transition-[border-color,box-shadow] open:border-line-strong open:shadow-[0_18px_40px_-30px_rgb(28_21_16_/_0.45)] hover:border-line-strong"
+        >
+          <summary className="flex cursor-pointer list-none items-center gap-4 px-5 py-5 sm:px-6">
+            <span className="flex-1 text-[17px] leading-snug font-semibold tracking-[-0.015em] sm:text-lg">
+              {item.q}
+            </span>
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-raised text-walnut transition-colors group-open:bg-walnut group-open:text-accent-ink">
+              <Plus className="faq-marker size-4 transition-transform duration-300" />
+            </span>
+          </summary>
+          <p className="max-w-2xl px-5 pb-6 text-[16px] leading-relaxed text-muted sm:px-6 sm:pr-16">{item.a}</p>
+        </details>
+      ))}
+    </div>
   );
 }

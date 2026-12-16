@@ -77,3 +77,25 @@ export const extras: Extra[] = [
       "Newsletters, announcement emails, reminders and automated follow-ups that save you time every week.",
   },
 ];
+
+/** "Who we build for", on the Services page. `projects` are slugs from src/content/projects.ts. */
+export const audiences = [
+  {
+    id: "small-businesses",
+    title: "Small businesses",
+    body: "Shops, studios and service businesses. A site that shows what you offer, what it costs and how to book or call, so people pick you over the next search result.",
+    projects: ["mavon-beauty", "samudio-auto"],
+  },
+  {
+    id: "churches-and-ministries",
+    title: "Churches & ministries",
+    body: "A warm welcome for first-time guests, the basics easy to find, and a simple way to keep your community in the loop.",
+    projects: ["the-well-productions", "ministry-roots"],
+  },
+  {
+    id: "startups",
+    title: "Startups",
+    body: "A clear story, a sharp look and a sign-up that works on day one, so you can start finding your first customers.",
+    projects: ["ministry-roots"],
+  },
+];

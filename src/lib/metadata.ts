@@ -1,0 +1,44 @@
+import type { Metadata } from "next";
+import { site } from "@/content/site";
+
+/** Setting openGraph on a page replaces the root's, so the shared preview picture is listed again here. */
+const previewImage = {
+  url: "/opengraph-image.png",
+  width: 1200,
+  height: 630,
+  alt: 'The Mortise & Co. website: "Websites that work as hard as you do." beside client websites shown in browser windows and on a phone.',
+};
+
+/**
+ * Metadata for an inner page: its own title, description and canonical address, so search
+ * engines index each page on its own (instead of treating every page as a copy of the homepage).
+ * Every page shares the link-preview picture in src/app/opengraph-image.png.
+ */
+export function pageMetadata({
+  title,
+  description,
+  path,
+}: {
+  /** Shown in the browser tab and search results as "<title> · Mortise & Co." */
+  title: string;
+  description: string;
+  /** The page's path, e.g. "/services". */
+  path: string;
+}): Metadata {
+  const fullTitle = `${title} · ${site.name}`;
+  return {
+    title,
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      type: "website",
+      url: path,
+      siteName: site.name,
+      title: fullTitle,
+      description,
+      locale: "en_US",
+      images: [previewImage],
+    },
+    twitter: { card: "summary_large_image", title: fullTitle, description, images: [previewImage] },
+  };
+}

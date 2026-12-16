@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Project } from "@/content/projects";
-import { ArrowUpRight, BrowserFrame, Check, Mark, PhoneFrame, SectionLabel } from "./ui";
+import { ArrowRight, ArrowUpRight, BrowserFrame, Check, Mark, PhoneFrame, SectionLabel, TextLink } from "./ui";
 
 /**
  * Selected work. On wide screens (and when motion is welcome) the section pins while the projects
@@ -93,6 +94,11 @@ export function WorkGallery({ projects }: { projects: Project[] }) {
               >
                 Real sites, <Mark>live right now.</Mark>
               </h2>
+              <div className="mt-5">
+                <TextLink tone="dark" href="/work">
+                  All projects <ArrowRight />
+                </TextLink>
+              </div>
             </div>
             {pinned ? (
               <div className="flex w-56 items-center gap-4 text-sm text-cream-muted" aria-hidden="true">
@@ -122,10 +128,8 @@ export function WorkGallery({ projects }: { projects: Project[] }) {
               onFocusCapture={(e) => (e.target as Element).matches(":focus-visible") && focusProject(i)}
               className={`grid items-center gap-8 lg:grid-cols-[1.3fr_1fr] lg:gap-12 ${pinned ? "w-[min(1040px,78vw)]" : ""}`}
             >
-              <a
-                href={project.url}
-                target="_blank"
-                rel="noreferrer"
+              <Link
+                href={`/work/${project.slug}`}
                 tabIndex={-1}
                 aria-hidden="true"
                 className="group relative mb-8 block sm:mb-10"
@@ -150,7 +154,7 @@ export function WorkGallery({ projects }: { projects: Project[] }) {
                     className="absolute right-2 -bottom-8 w-[23%] rotate-[4deg] transition-transform duration-700 group-hover:-translate-y-2 sm:right-0 sm:-bottom-10 lg:-right-4"
                   />
                 ) : null}
-              </a>
+              </Link>
 
               <div>
                 <p className="text-[12px] font-semibold tracking-[0.16em] text-brass-light uppercase">
@@ -177,16 +181,16 @@ export function WorkGallery({ projects }: { projects: Project[] }) {
                     </li>
                   ))}
                 </ul>
-                {project.url ? (
-                  <a
-                    href={project.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-7 inline-flex items-center gap-1.5 font-semibold text-honey underline decoration-honey/40 underline-offset-[6px] transition-colors hover:decoration-honey"
-                  >
-                    Visit {project.name} <ArrowUpRight />
-                  </a>
-                ) : null}
+                <div className="mt-7 flex flex-wrap gap-x-7 gap-y-3">
+                  <TextLink tone="dark" href={`/work/${project.slug}`}>
+                    See the project <ArrowRight />
+                  </TextLink>
+                  {project.url ? (
+                    <TextLink tone="dark" href={project.url} target="_blank" rel="noreferrer">
+                      Visit {project.name} <ArrowUpRight />
+                    </TextLink>
+                  ) : null}
+                </div>
               </div>
             </article>
           ))}
