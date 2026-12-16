@@ -11,7 +11,7 @@ const initialState: InquiryState = { status: "idle" };
 const FIELD_ORDER: InquiryField[] = ["name", "email", "business", "need", "timeline", "message"];
 
 const inputClass =
-  "w-full rounded-xl border border-line-strong bg-surface px-4 py-3 text-[16px] text-fg placeholder:text-faint/80 outline-none transition-[border-color,box-shadow] duration-150 hover:border-fg/25 focus:border-accent focus:shadow-[0_0_0_4px_rgb(4_120_87_/_0.12)] aria-[invalid=true]:border-rose";
+  "w-full rounded-xl border border-line-strong bg-surface px-4 py-3 text-[16px] text-fg placeholder:text-faint/80 outline-none transition-[border-color,box-shadow] duration-150 hover:border-fg/25 focus:border-accent focus:shadow-[0_0_0_4px_rgb(176_132_58_/_0.22)] aria-[invalid=true]:border-rose";
 
 export function ContactForm() {
   const [state, formAction, pending] = useActionState(sendInquiry, initialState);
@@ -41,7 +41,7 @@ export function ContactForm() {
         </span>
         <p className="mt-5 text-2xl font-semibold tracking-[-0.02em]">Thanks, your message is on its way!</p>
         <p className="mx-auto mt-3 max-w-md text-[17px] leading-relaxed text-muted">
-          I&apos;ll get back to you at <span className="font-semibold text-fg">{state.email}</span>{" "}
+          We&apos;ll get back to you at <span className="font-semibold text-fg">{state.email}</span>{" "}
           {site.replyTime}. Talk soon!
         </p>
       </div>
@@ -118,7 +118,7 @@ export function ContactForm() {
           {NEEDS.map((n, i) => (
             <label
               key={n.value}
-              className="flex cursor-pointer items-center gap-3 rounded-xl border border-line-strong bg-surface px-4 py-3 text-[15px] text-fg transition-colors hover:border-fg/25 has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:focus-visible]:shadow-[0_0_0_4px_rgb(4_120_87_/_0.18)]"
+              className="flex cursor-pointer items-center gap-3 rounded-xl border border-line-strong bg-surface px-4 py-3 text-[15px] text-fg transition-colors hover:border-fg/25 has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:focus-visible]:shadow-[0_0_0_4px_rgb(176_132_58_/_0.3)]"
             >
               <input
                 type="radio"
@@ -168,7 +168,7 @@ export function ContactForm() {
         </div>
       </Field>
 
-      <Field id="message" label="Tell me about your project" error={errors.message}>
+      <Field id="message" label="Tell us about your project" error={errors.message}>
         <textarea
           id="message"
           name="message"
@@ -203,7 +203,7 @@ export function ContactForm() {
             </>
           )}
         </button>
-        <p className="text-sm text-muted">I reply {site.replyTime}. No spam, ever.</p>
+        <p className="text-sm text-muted">We reply {site.replyTime}. No spam, ever.</p>
       </div>
     </form>
   );

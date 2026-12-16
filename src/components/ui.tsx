@@ -1,15 +1,22 @@
+import Image from "next/image";
 import type { ComponentProps, ReactNode, SVGProps } from "react";
 
 const buttonBase =
   "inline-flex items-center justify-center gap-2 rounded-full text-[15px] font-semibold transition-[background-color,border-color,box-shadow,color,transform] duration-200 active:translate-y-px";
 
 const buttonVariants = {
+  /** Walnut, for the light page. */
   primary:
-    "bg-accent px-6 py-3 text-accent-ink shadow-[0_6px_20px_-8px_rgb(4_120_87_/_0.6)] hover:bg-accent-hover",
-  secondary: "border border-line-strong bg-surface px-6 py-3 text-fg hover:border-fg/30 hover:bg-raised",
+    "bg-accent px-6 py-3 text-accent-ink shadow-[inset_0_1px_0_rgb(255_255_255_/_0.14),0_10px_24px_-12px_rgb(58_37_24_/_0.75)] hover:bg-accent-hover",
+  secondary: "border border-fg/15 bg-surface/70 px-6 py-3 text-fg hover:border-fg/35 hover:bg-surface",
+  /** Honey, for dark sections. */
+  light: "bg-honey px-6 py-3 text-ink shadow-[inset_0_1px_0_rgb(255_255_255_/_0.5)] hover:bg-honey-hover",
+  ghost: "border border-cream/30 px-6 py-3 text-cream hover:border-cream/70 hover:bg-cream/5",
 } as const;
 
-export function buttonClass(variant: keyof typeof buttonVariants = "primary", extra = "") {
+export type ButtonVariant = keyof typeof buttonVariants;
+
+export function buttonClass(variant: ButtonVariant = "primary", extra = "") {
   return `${buttonBase} ${buttonVariants[variant]} ${extra}`;
 }
 
@@ -17,8 +24,137 @@ export function ButtonLink({
   variant = "primary",
   className = "",
   ...props
-}: ComponentProps<"a"> & { variant?: keyof typeof buttonVariants }) {
+}: ComponentProps<"a"> & { variant?: ButtonVariant }) {
   return <a className={buttonClass(variant, className)} {...props} />;
+}
+
+/* ---------- brand ---------- */
+
+const POST = "M10 10H34V24H26V40H34V54H10Z";
+const TENON = "M40 18H58V46H40V38H29V26H40Z";
+
+/**
+ * The Mortise & Co. mark: a post with a slot, and a brass piece that fits into it.
+ * With an `id` it is drawn with soft gradients (`id` keeps them unique on the page);
+ * without one it is flat, for small sizes. `tone="dark"` is for dark backgrounds.
+ * `animate` slides the brass piece home on load.
+ */
+export function LogoMark({
+  id,
+  tone = "light",
+  animate = false,
+  className = "size-9",
+}: {
+  id?: string;
+  tone?: "light" | "dark";
+  animate?: boolean;
+  className?: string;
+}) {
+  if (!id) {
+    return (
+      <svg viewBox="0 0 64 64" aria-hidden="true" className={className}>
+        <path d={POST} fill={tone === "light" ? "#5b3a26" : "#f5efe4"} />
+        <path d={TENON} fill={tone === "light" ? "#b0843a" : "#e2be74"} />
+      </svg>
+    );
+  }
+
+  const post = tone === "light" ? ["#8a5a3a", "#5b3a26", "#3f2819"] : ["#fbf6ec", "#efe4d0", "#d6c4a6"];
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      aria-hidden="true"
+      className={`${animate ? "joint-animate" : ""} ${className}`}
+      style={{ overflow: "visible" }}
+    >
+      <defs>
+        <linearGradient id={`${id}-post`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor={post[0]} />
+          <stop offset="0.55" stopColor={post[1]} />
+          <stop offset="1" stopColor={post[2]} />
+        </linearGradient>
+        <linearGradient id={`${id}-brass`} x1="0" y1="0" x2="0.4" y2="1">
+          <stop offset="0" stopColor="#f0d28e" />
+          <stop offset="0.45" stopColor="#c99a4a" />
+          <stop offset="1" stopColor="#8a6528" />
+        </linearGradient>
+      </defs>
+      <path d={POST} fill={`url(#${id}-post)`} />
+      <path className="joint-tenon" d={TENON} fill={`url(#${id}-brass)`} />
+      <path className="joint-tenon" d="M40 18H58V19.5H40Z" fill="#ffffff" fillOpacity="0.35" />
+    </svg>
+  );
+}
+
+/** "Mortise & Co." set in Fraunces with a brass italic ampersand. */
+export function Wordmark({ tone = "light", className = "" }: { tone?: "light" | "dark"; className?: string }) {
+  return (
+    <span
+      className={`font-serif font-medium tracking-[-0.015em] ${tone === "light" ? "text-walnut" : "text-cream"} ${className}`}
+    >
+      Mortise{" "}
+      <span className={`font-normal italic ${tone === "light" ? "brass-text-deep" : "brass-text"}`}>&amp;</span> Co.
+    </span>
+  );
+}
+
+/**
+ * A round badge: the mark in the middle, the name running around the edge (slowly turning).
+ * `className` must position it (relative or absolute), since the mark is centered inside.
+ */
+export function Seal({ id, className = "relative size-32" }: { id: string; className?: string }) {
+  return (
+    <div aria-hidden="true" className={className}>
+      <svg viewBox="0 0 120 120" className="seal-spin absolute inset-0 size-full">
+        <defs>
+          <path id={`${id}-ring`} d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1-90 0" />
+        </defs>
+        <circle cx="60" cy="60" r="59" fill="#1c1510" />
+        <circle cx="60" cy="60" r="55.5" fill="none" stroke="#b0843a" strokeOpacity="0.6" strokeWidth="0.75" />
+        <circle cx="60" cy="60" r="33" fill="none" stroke="#b0843a" strokeOpacity="0.35" strokeWidth="0.75" />
+        <text className="font-sans" fill="#f5efe4" fontSize="9.5" fontWeight="600">
+          <textPath href={`#${id}-ring`} textLength="281" lengthAdjust="spacing">
+            MORTISE &amp; CO. · WEBSITES BUILT RIGHT ·{" "}
+          </textPath>
+        </text>
+      </svg>
+      <LogoMark
+        id={`${id}-mark`}
+        tone="dark"
+        className="absolute top-1/2 left-1/2 size-[36%] -translate-x-1/2 -translate-y-1/2"
+      />
+    </div>
+  );
+}
+
+/** A word or two picked out in a honey box. Inside a section heading it sweeps in on scroll. */
+export function Mark({ children }: { children: ReactNode }) {
+  return <span className="mark">{children}</span>;
+}
+
+/** The small label above each section heading, led by the mark. */
+export function SectionLabel({
+  label,
+  tone = "light",
+  as: Tag = "p",
+  id,
+}: {
+  label: string;
+  tone?: "light" | "dark";
+  as?: "p" | "h2";
+  id?: string;
+}) {
+  return (
+    <Tag
+      id={id}
+      className={`flex items-center gap-2.5 text-[13px] font-semibold tracking-[0.16em] uppercase ${
+        tone === "light" ? "text-brass-deep" : "text-brass-light"
+      }`}
+    >
+      <LogoMark tone={tone} className="size-4 shrink-0" />
+      {label}
+    </Tag>
+  );
 }
 
 /* ---------- icons (24px stroke icons) ---------- */
@@ -54,6 +190,11 @@ export const ArrowUpRight = (p: SVGProps<SVGSVGElement>) => (
 export const Check = (p: SVGProps<SVGSVGElement>) => (
   <Icon className="size-4" strokeWidth={2.4} {...p}>
     <path d="M5 12.5l4.5 4.5L19 7.5" />
+  </Icon>
+);
+export const Cross = (p: SVGProps<SVGSVGElement>) => (
+  <Icon className="size-4" strokeWidth={2.2} {...p}>
+    <path d="M7 7l10 10M17 7L7 17" />
   </Icon>
 );
 export const Plus = (p: SVGProps<SVGSVGElement>) => (
@@ -117,21 +258,17 @@ export const Handshake = (p: SVGProps<SVGSVGElement>) => (
     <path d="M16 11.5l1.5 1.5 3-3" />
   </Icon>
 );
+export const Instagram = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+    <circle cx="12" cy="12" r="3.8" />
+    <path d="M17 7h.01" />
+  </Icon>
+);
 
-/** The Built by Dylan mark: four blocks, one in green. */
-export function LogoMark({ className = "size-8" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 32 32" aria-hidden="true" className={className}>
-      <rect width="32" height="32" rx="9" fill="#16181d" />
-      <rect x="8" y="8" width="7" height="7" rx="1.8" fill="#ffffff" />
-      <rect x="17" y="8" width="7" height="7" rx="1.8" fill="#34d399" />
-      <rect x="8" y="17" width="7" height="7" rx="1.8" fill="#ffffff" />
-      <rect x="17" y="17" width="7" height="7" rx="1.8" fill="#ffffff" />
-    </svg>
-  );
-}
+/* ---------- frames for showing work ---------- */
 
-/** A light browser frame for showing website screenshots. */
+/** A light browser window around a website screenshot. */
 export function BrowserFrame({
   url,
   children,
@@ -143,9 +280,9 @@ export function BrowserFrame({
 }) {
   return (
     <div
-      className={`overflow-hidden rounded-xl border border-line bg-surface shadow-[0_24px_60px_-24px_rgb(22_24_29_/_0.35)] ${className}`}
+      className={`overflow-hidden rounded-xl border border-line bg-surface shadow-[0_30px_60px_-28px_rgb(28_21_16_/_0.5),0_2px_6px_rgb(28_21_16_/_0.06)] ${className}`}
     >
-      <div className="flex items-center gap-2 border-b border-line bg-raised/80 px-3 py-2">
+      <div className="flex items-center gap-2 border-b border-line bg-raised/70 px-3 py-2">
         <div className="flex gap-1.5" aria-hidden="true">
           <span className="size-2 rounded-full bg-line-strong" />
           <span className="size-2 rounded-full bg-line-strong" />
@@ -161,38 +298,74 @@ export function BrowserFrame({
   );
 }
 
-/** A page section with a small green eyebrow label above the heading. */
+/** A phone with a website on its screen. Screenshots are 1:2 (390×780 at 2x). */
+export function PhoneFrame({
+  src,
+  alt = "",
+  sizes,
+  className = "",
+}: {
+  src: string;
+  alt?: string;
+  sizes: string;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`rounded-[17%/8.5%] bg-ink p-[3.6%] shadow-[0_30px_60px_-22px_rgb(0_0_0_/_0.6),0_0_0_1px_rgb(255_255_255_/_0.14),inset_0_0_0_1px_rgb(255_255_255_/_0.1)] ${className}`}
+    >
+      <div className="relative aspect-[1/2] overflow-hidden rounded-[13%/6.5%] bg-raised">
+        <Image src={src} alt={alt} fill sizes={sizes} className="object-cover object-top" />
+        <span aria-hidden="true" className="absolute top-[2.2%] left-1/2 h-[3.4%] w-[30%] -translate-x-1/2 rounded-full bg-ink" />
+      </div>
+    </div>
+  );
+}
+
+/* ---------- layout ---------- */
+
+/** A page section: label, heading (with an optional highlight), intro, then content. */
 export function Section({
   id,
-  eyebrow,
+  label,
   title,
   intro,
   children,
   tone = "plain",
+  aside,
 }: {
   id: string;
-  eyebrow: string;
+  label: string;
   title: ReactNode;
   intro?: ReactNode;
   children: ReactNode;
-  tone?: "plain" | "raised";
+  tone?: "plain" | "cream" | "dark";
+  /** Optional element shown to the right of the heading on wide screens (a link or button). */
+  aside?: ReactNode;
 }) {
+  const dark = tone === "dark";
+  const shell = dark ? "dark-section" : tone === "cream" ? "bg-raised" : undefined;
   return (
-    <section
-      id={id}
-      aria-labelledby={`${id}-title`}
-      className={tone === "raised" ? "border-y border-line bg-surface" : undefined}
-    >
-      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
-        <p className="text-sm font-semibold tracking-wide text-accent uppercase">{eyebrow}</p>
-        <h2
-          id={`${id}-title`}
-          className="mt-3 max-w-3xl text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-[2.75rem] sm:leading-[1.1]"
-        >
-          {title}
-        </h2>
-        {intro ? <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{intro}</p> : null}
-        <div className="mt-12 sm:mt-14">{children}</div>
+    <section id={id} aria-labelledby={`${id}-title`} className={shell} data-header={dark ? "dark" : undefined}>
+      <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6 sm:py-28 lg:py-32">
+        <div className="reveal flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div>
+            <SectionLabel label={label} tone={dark ? "dark" : "light"} />
+            <h2
+              id={`${id}-title`}
+              className={`mark-scope mt-5 max-w-3xl text-[clamp(2.25rem,4.8vw,3.75rem)] leading-[1.04] font-semibold tracking-[-0.04em] text-balance ${
+                dark ? "text-cream" : ""
+              }`}
+            >
+              {title}
+            </h2>
+            {intro ? (
+              <p className={`mt-5 max-w-2xl text-lg leading-relaxed ${dark ? "text-cream-muted" : "text-muted"}`}>{intro}</p>
+            ) : null}
+          </div>
+          {aside ? <div className="shrink-0">{aside}</div> : null}
+        </div>
+        <div className="reveal mt-12 sm:mt-16">{children}</div>
       </div>
     </section>
   );

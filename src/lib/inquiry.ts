@@ -66,10 +66,10 @@ export function parseInquiry(formData: FormData): Inquiry {
 export function validateInquiry(i: Inquiry) {
   const errors: Partial<Record<InquiryField, string>> = {};
 
-  if (!i.name) errors.name = "Please tell me your name.";
+  if (!i.name) errors.name = "Please tell us your name.";
   else if (i.name.length > LIMITS.name) errors.name = "That name is a bit long.";
 
-  if (!i.email) errors.email = "I'll need an email to reply to.";
+  if (!i.email) errors.email = "We'll need an email to reply to.";
   else if (i.email.length > LIMITS.email || !EMAIL_RE.test(i.email))
     errors.email = "That email doesn't look quite right.";
 
@@ -81,7 +81,7 @@ export function validateInquiry(i: Inquiry) {
     errors.timeline = "Pick one of the options.";
 
   if (i.message.length < LIMITS.messageMin)
-    errors.message = "A sentence or two about your project helps me reply properly.";
+    errors.message = "A sentence or two about your project helps us reply properly.";
   else if (i.message.length > LIMITS.message)
     errors.message = `Please keep it under ${LIMITS.message.toLocaleString("en-US")} characters.`;
 

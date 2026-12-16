@@ -1,31 +1,39 @@
 @import "tailwindcss";
 
 @theme {
-  /* Warm, light palette with a deep green accent. */
-  --color-bg: #faf9f6;
-  --color-surface: #ffffff;
-  --color-raised: #f2f1ec;
-  --color-line: #e8e5de;
-  --color-line-strong: #d7d3ca;
-  --color-fg: #16181d;
-  --color-muted: #525a65;
-  --color-faint: #6b7280;
-  --color-accent: #047857;
-  --color-accent-hover: #065f46;
-  --color-accent-bright: #10b981;
-  --color-accent-soft: #e6f6ee;
-  --color-accent-ink: #ffffff;
-  --color-ink: #16181d;
-  --color-rose: #be123c;
+  /* Mortise & Co. — Walnut & Brass, on a light page */
+  --color-bg: #faf7f2; /* warm white: the page */
+  --color-surface: #ffffff; /* cards */
+  --color-raised: #f3ede3; /* cream bands and image placeholders */
+  --color-line: #e9e0d2;
+  --color-line-strong: #d6c9b4;
+  --color-fg: #1f1813;
+  --color-muted: #625447;
+  --color-faint: #6d5f52;
+  --color-accent: #5b3a26; /* walnut: buttons and links */
+  --color-accent-hover: #472c1c;
+  --color-accent-soft: #f4e8d2;
+  --color-accent-ink: #fbf6ec;
+  --color-honey: #f1dcad; /* the box behind highlighted words */
+  --color-honey-hover: #f6e6c2;
+  --color-walnut: #5b3a26;
+  --color-brass: #b0843a;
+  --color-brass-light: #e2be74;
+  --color-brass-deep: #7a5720; /* brass dark enough for small text on the page */
+  --color-ink: #1c1510; /* dark sections and the footer */
+  --color-cream: #f5efe4;
+  --color-cream-muted: #cfc2ad;
+  --color-rose: #a3283a;
 
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), Georgia, "Times New Roman", serif;
 
-  --animate-rise: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-rise: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 
   @keyframes rise {
     from {
       opacity: 0;
-      transform: translateY(18px);
+      transform: translateY(24px);
     }
     to {
       opacity: 1;
@@ -38,7 +46,7 @@
   html {
     color-scheme: light;
     background: var(--color-bg);
-    scroll-padding-top: 5rem;
+    scroll-padding-top: 5.5rem;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -57,34 +65,245 @@
   }
 
   ::selection {
-    background: var(--color-accent-soft);
-    color: var(--color-accent-hover);
+    background: var(--color-honey);
+    color: var(--color-ink);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-brass);
     outline-offset: 3px;
     border-radius: 6px;
   }
 }
 
 @layer components {
-  /* Soft green-and-warm wash behind the hero and the 3D sections. */
-  .wash {
+  /* Soft warm light behind the hero. */
+  .hero-wash {
     background:
-      radial-gradient(60% 55% at 78% 30%, rgb(16 185 129 / 0.13), transparent 70%),
-      radial-gradient(50% 50% at 10% 10%, rgb(251 191 36 / 0.1), transparent 70%);
+      radial-gradient(48% 55% at 82% 28%, rgb(226 190 116 / 0.3), transparent 70%),
+      radial-gradient(38% 45% at 6% 4%, rgb(241 220 173 / 0.5), transparent 70%);
   }
 
-  .glow {
-    background: radial-gradient(closest-side, rgb(16 185 129 / 0.14), transparent);
-  }
-
-  /* Faint dot pattern that fades out toward the edges. */
+  /* Faint dot grid that fades out toward the edges. */
   .dots {
-    background-image: radial-gradient(rgb(22 24 29 / 0.09) 1px, transparent 1px);
+    background-image: radial-gradient(rgb(31 24 19 / 0.11) 1px, transparent 1px);
     background-size: 22px 22px;
-    mask-image: radial-gradient(ellipse 75% 65% at 50% 30%, #000 30%, transparent 100%);
+    mask-image: radial-gradient(ellipse 70% 62% at 62% 34%, #000 20%, transparent 100%);
+  }
+
+  /* Dark sections: deep ink with a soft brass glow. */
+  .dark-section {
+    background:
+      radial-gradient(55% 60% at 88% 8%, rgb(176 132 58 / 0.15), transparent 70%),
+      radial-gradient(45% 50% at 0% 100%, rgb(91 58 38 / 0.32), transparent 70%),
+      var(--color-ink);
+    color: var(--color-cream);
+  }
+
+  /* A word or two picked out in a honey box. */
+  .mark {
+    background: linear-gradient(var(--color-honey), var(--color-honey)) no-repeat 0 0 / 100% 100%;
+    border-radius: 0.16em;
+    padding: 0 0.12em;
+    margin: 0 -0.03em;
+    color: var(--color-ink);
+    white-space: nowrap;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* The hero's solid walnut label. Vertical padding and margin cancel out, so the line height stays even. */
+  .mark-solid {
+    display: inline-block;
+    background: var(--color-walnut);
+    color: var(--color-accent-ink);
+    border-radius: 0.14em;
+    padding: 0.03em 0.15em 0.07em;
+    margin: -0.03em 0.02em -0.07em;
+  }
+
+  /* Polished brass, for text on dark. */
+  .brass-text {
+    background: linear-gradient(100deg, #9a7130 0%, #d2a656 30%, #f3d898 50%, #c9984a 68%, #8f6a2c 100%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Deeper brass, for text on the light page. */
+  .brass-text-deep {
+    background: linear-gradient(100deg, #6e4d1b 0%, #9c732e 40%, #b88a3c 55%, #7a5620 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Outlined type for the marquee. */
+  .text-outline {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--color-fg);
+  }
+
+  /* Logo: the tenon slides home on load and nudges out and back on hover. */
+  .joint-tenon {
+    transform-box: view-box;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .joint-animate .joint-tenon {
+      animation: tenon-in 1.1s cubic-bezier(0.3, 0.8, 0.25, 1) 0.25s both;
+    }
+
+    .joint-hover:hover .joint-tenon {
+      animation: tenon-wiggle 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .mark-solid {
+      animation: wipe 0.8s cubic-bezier(0.65, 0, 0.35, 1) 0.45s both;
+    }
+
+    .bob {
+      animation: bob 7s ease-in-out infinite;
+    }
+
+    .bob-late {
+      animation: bob 8s ease-in-out 1.2s infinite;
+    }
+
+    .marquee-track {
+      animation: marquee 44s linear infinite;
+    }
+
+    .reveal {
+      animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    .draw-line {
+      transform-origin: left center;
+    }
+
+    .seal-spin {
+      animation: seal-spin 40s linear infinite;
+    }
+
+    @supports (animation-timeline: view()) {
+      .reveal {
+        animation-timeline: view();
+        animation-range: entry 0% entry 45%;
+        animation-duration: auto;
+      }
+
+      .draw-line {
+        animation: draw linear both;
+        animation-timeline: view();
+        animation-range: entry 30% cover 45%;
+      }
+
+      /* Highlights sweep in as their heading scrolls up the screen. */
+      .mark-scope {
+        view-timeline-name: --mark;
+      }
+
+      .mark-scope .mark {
+        animation: mark-sweep linear both;
+        animation-timeline: --mark;
+        animation-range: entry 55% cover 42%;
+      }
+
+      /* The statement: words light up one after another as the paragraph scrolls up the screen. */
+      .lit-words {
+        view-timeline-name: --lit;
+      }
+
+      .lit-word {
+        animation: lit linear both;
+        animation-timeline: --lit;
+        animation-range: cover calc(12% + var(--i) * 36% / var(--words)) cover
+          calc(16% + var(--i) * 36% / var(--words));
+      }
+    }
+  }
+
+  @keyframes tenon-in {
+    from {
+      transform: translateX(16px);
+      opacity: 0;
+    }
+    35% {
+      opacity: 1;
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes tenon-wiggle {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    45% {
+      transform: translateX(9px);
+    }
+  }
+
+  @keyframes wipe {
+    from {
+      clip-path: inset(0 100% 0 0 round 0.14em);
+    }
+    to {
+      clip-path: inset(0 0 0 0 round 0.14em);
+    }
+  }
+
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-9px);
+    }
+  }
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes seal-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes mark-sweep {
+    from {
+      background-size: 0% 100%;
+    }
+    to {
+      background-size: 100% 100%;
+    }
+  }
+
+  @keyframes lit {
+    from {
+      opacity: 0.16;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes draw {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
   }
 
   /* FAQ disclosure marker. */

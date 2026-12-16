@@ -1,5 +1,5 @@
 export type Service = {
-  /** Folder-style id shown in the card header, e.g. `marketing-sites/`. */
+  /** Stable id, e.g. `marketing-sites`. */
   id: string;
   title: string;
   /** Starting price, e.g. "from $250". */
@@ -50,7 +50,7 @@ export const services: Service[] = [
       "Fixes and refreshes for existing sites",
     ],
     goodFit:
-      "You'd rather run your business or ministry than wrestle with your website, including sites I didn't build.",
+      "You'd rather run your business or ministry than wrestle with your website, including sites we didn't build.",
   },
 ];
 
@@ -67,7 +67,7 @@ export const extras: Extra[] = [
     title: "Logos & branding",
     price: "from $250",
     summary:
-      "Logos, colors and type that make you look established, designed with my design partner and ready for web, social and print.",
+      "Logos, colors and type that make you look established, designed with our designer and ready for web, social and print.",
   },
   {
     id: "email-automations",

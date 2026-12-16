@@ -5,22 +5,22 @@ export const process = [
   },
   {
     title: "Plan & quote",
-    body: "I map out the pages, features and timeline, then send a clear quote with exactly what's included. No surprises later.",
+    body: "We map out the pages, features and timeline, then send a clear quote with exactly what's included. No surprises later.",
   },
   {
     title: "Design & build",
-    body: "I design and build your site with a live preview link, so you can see progress and give feedback as we go.",
+    body: "We design and build your site with a live preview link, so you can see progress and give feedback as we go.",
   },
   {
     title: "Launch & care",
-    body: "We go live on your domain with SEO and analytics set up. A care plan keeps it running smoothly after that.",
+    body: "We go live on your domain with search and analytics set up. A care plan keeps everything running smoothly after that.",
   },
 ];
 
 export const principles = [
   {
-    title: "You work with me, directly",
-    body: "No account managers or hand-offs. I'm your point of contact from start to finish, and I bring in my design partner when you need a logo or branding.",
+    title: "You work with Dylan, directly",
+    body: "No account managers or hand-offs. Dylan is your point of contact from start to finish, with our designer on hand for logos and branding.",
   },
   {
     title: "Fast by default",

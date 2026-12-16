@@ -3,13 +3,15 @@
  * Most day-to-day edits (availability, links, reply time) happen here.
  */
 export const site = {
-  name: "Built by Dylan",
+  name: "Mortise & Co.",
+  legalName: "Mortise & Co. LLC",
   owner: "Dylan Hovanec",
-  domain: "builtbydylan.dev",
+  tagline: "Solid websites, built right.",
+  /** Fallback address, used only outside Vercel. On Vercel the live domain is picked up automatically. */
   url: "https://builtbydylan.dev",
-  title: "Built by Dylan: websites for small businesses, churches & startups",
+  title: "Mortise & Co. | Websites for small businesses, churches & startups",
   description:
-    "Dylan Hovanec designs, builds and looks after fast, modern websites for small businesses, churches and ministries, and startups, in Northeast Ohio and anywhere online.",
+    "Mortise & Co. is a small web studio in Northeast Ohio. We design, build and look after fast, good-looking websites for small businesses, churches and ministries, and startups, nearby and anywhere online.",
 
   /** Where you're based and who you serve. */
   location: "Northeast Ohio",
@@ -17,15 +19,17 @@ export const site = {
 
   /** Headshot in /public, shown in the About section. */
   photo: "/dylan-hovanec.jpg",
+  /** Close crop of the headshot for small round avatars. */
+  avatar: "/dylan-hovanec-avatar.jpg",
 
-  /** Shown in the hero badge and terminal. */
+  /** Shown in the hero badge. */
   availability: "Booking new projects now",
 
   /** Promise shown next to the contact form. */
   replyTime: "within one business day",
 
   /** Short trust points under the hero buttons. */
-  promises: ["Free intro call", "Websites from $250", "Reply within 1 business day"],
+  promises: ["Free intro call", "Clear, written quote", "Live in a few weeks"],
 
   nav: [
     { label: "Services", href: "#services" },

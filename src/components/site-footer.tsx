@@ -1,6 +1,6 @@
 import { cacheLife } from "next/cache";
 import { site } from "@/content/site";
-import { ArrowUpRight, LogoMark } from "./ui";
+import { ArrowRight, ArrowUpRight, ButtonLink, LogoMark, Wordmark } from "./ui";
 
 async function CurrentYear() {
   "use cache";
@@ -8,61 +8,86 @@ async function CurrentYear() {
   return <>{new Date().getFullYear()}</>;
 }
 
+const linkClass = "transition-colors hover:text-cream";
+
 export function SiteFooter() {
   return (
-    <footer className="bg-ink text-white">
-      <div className="mx-auto max-w-6xl px-4 pt-16 pb-10 sm:px-6">
-        <div className="flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
-          <div>
-            <div className="flex items-center gap-3">
-              <LogoMark className="size-10" />
-              <p className="text-2xl font-semibold tracking-[-0.02em]">{site.name}</p>
-            </div>
-            <p className="mt-4 max-w-sm leading-relaxed text-white/70">
-              Websites for small businesses, churches &amp; ministries, and startups. Based in{" "}
-              {site.location}, working everywhere.
-            </p>
-          </div>
-          <a
-            href="#contact"
-            className="inline-flex w-fit items-center gap-2 rounded-full bg-white px-6 py-3 text-[15px] font-semibold text-ink transition-colors hover:bg-accent-soft"
-          >
-            Get a free quote
-          </a>
-        </div>
+    <footer data-header="dark" className="relative overflow-hidden bg-ink text-cream">
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brass/60 to-transparent"
+      />
 
-        <div className="mt-12 flex flex-col gap-6 border-t border-white/15 pt-8 md:flex-row md:items-center md:justify-between">
-          <nav aria-label="Footer">
-            <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[15px] text-white/75">
+      <div className="mx-auto max-w-6xl px-4 pt-20 sm:px-6">
+        <div className="grid gap-12 md:grid-cols-[1.5fr_1fr_1fr]">
+          <div>
+            <a href="#top" className="joint-hover inline-flex items-center gap-3" aria-label={`${site.name} home`}>
+              <LogoMark id="ftr" tone="dark" className="size-10" />
+              <Wordmark tone="dark" className="text-2xl" />
+            </a>
+            <p className="mt-5 max-w-sm leading-relaxed text-cream-muted">
+              Websites for small businesses, churches &amp; ministries, and startups. Based in {site.location},
+              working everywhere.
+            </p>
+            <ButtonLink href="#contact" variant="light" className="mt-8">
+              Get a free quote <ArrowRight />
+            </ButtonLink>
+          </div>
+
+          <nav aria-labelledby="footer-studio">
+            <h2 id="footer-studio" className="text-[13px] font-semibold tracking-[0.16em] text-brass-light uppercase">
+              Studio
+            </h2>
+            <ul className="mt-5 grid gap-3 text-cream-muted">
               {site.nav.map((item) => (
                 <li key={item.href}>
-                  <a href={item.href} className="transition-colors hover:text-white">
+                  <a href={item.href} className={linkClass}>
                     {item.label}
-                  </a>
-                </li>
-              ))}
-              <li>
-                <a href="#contact" className="transition-colors hover:text-white">
-                  Contact
-                </a>
-              </li>
-              {site.socials.map((s) => (
-                <li key={s.href}>
-                  <a
-                    href={s.href}
-                    target="_blank"
-                    rel="noreferrer me"
-                    className="inline-flex items-center gap-1 transition-colors hover:text-white"
-                  >
-                    {s.label} <ArrowUpRight className="size-3.5" />
                   </a>
                 </li>
               ))}
             </ul>
           </nav>
-          <p className="text-sm text-white/60">
-            © <CurrentYear /> {site.owner} · {site.domain}
+
+          <div>
+            <h2 className="text-[13px] font-semibold tracking-[0.16em] text-brass-light uppercase">
+              Get in touch
+            </h2>
+            <ul className="mt-5 grid gap-3 text-cream-muted">
+              <li>
+                <a href="#contact" className={linkClass}>
+                  Start a project
+                </a>
+              </li>
+              {site.socials.map((s) => (
+                <li key={s.href}>
+                  <a href={s.href} target="_blank" rel="noreferrer me" className={`inline-flex items-center gap-1 ${linkClass}`}>
+                    {s.label} <ArrowUpRight className="size-3.5" />
+                  </a>
+                </li>
+              ))}
+              <li>{site.serviceArea}</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      {/* The name, set as large as the page allows (display cut pinned, so it fits the same at every width). */}
+      <div className="@container mx-auto mt-20 max-w-6xl px-4 sm:px-6">
+        <p
+          aria-hidden="true"
+          className="-mb-[0.06em] font-serif text-[21.2cqw] leading-[0.9] font-normal tracking-[-0.045em] whitespace-nowrap text-cream select-none [font-variation-settings:'opsz'_144]"
+        >
+          Mortise <span className="brass-text pr-[0.04em] font-light italic">&amp;</span> Co.
+        </p>
+      </div>
+
+      <div className="relative border-t border-cream/10">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-cream-muted/80 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <p>
+            © <CurrentYear /> {site.legalName}. All rights reserved.
           </p>
+          <p>{site.tagline}</p>
         </div>
       </div>
     </footer>

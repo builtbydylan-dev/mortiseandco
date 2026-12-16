@@ -12,23 +12,26 @@ export type Project = {
   url?: string;
   /** Screenshot in /public, e.g. "/work/acme.jpg" (16:10 works best). */
   image?: string;
+  /** Phone screenshot in /public, e.g. "/work/acme-mobile.jpg" (1:2, such as 780×1560). */
+  mobileImage?: string;
   /** Optional outcomes. Only use real, verifiable facts. */
   results?: string[];
   /** Show this project larger, across the full width. */
   featured?: boolean;
 };
 
-/** Newest or most important first. Screenshots live in /public/work (1600×1000). */
+/** Newest or most important first. Screenshots live in /public/work (desktop 1600×1000, phone 780×1560). */
 export const projects: Project[] = [
   {
     name: "Ministry Roots",
-    client: "My own product · youth ministry software",
+    client: "Youth ministry software",
     summary:
-      "Ministry Roots builds tools for youth ministry teams, focused on relationships, not just administration. I founded it and built the website plus Roots, its app for iPhone, Android and the web, with student profiles, team chat, reminders, push notifications and subscriptions.",
+      "Ministry Roots builds tools for youth ministry teams, focused on relationships, not just administration. Dylan founded it and built the website plus Roots, its app for iPhone, Android and the web, with student profiles, team chat, reminders, push notifications and subscriptions.",
     tags: ["Website", "iOS & Android app", "Subscriptions"],
     year: 2026,
     url: "https://ministryroots.com",
     image: "/work/ministry-roots.jpg",
+    mobileImage: "/work/ministry-roots-mobile.jpg",
     results: [
       "Live on the App Store and Google Play",
       "Used by youth ministry teams, including Greenford Christian Church",
@@ -44,6 +47,7 @@ export const projects: Project[] = [
     year: 2026,
     url: "https://www.thewellproductions.com",
     image: "/work/the-well-productions.jpg",
+    mobileImage: "/work/the-well-productions-mobile.jpg",
   },
   {
     name: "MAVON Beauty",
@@ -54,6 +58,7 @@ export const projects: Project[] = [
     year: 2026,
     url: "https://mavonbeauty.com",
     image: "/work/mavon-beauty.jpg",
+    mobileImage: "/work/mavon-beauty-mobile.jpg",
   },
   {
     name: "Samudio Auto",
@@ -64,6 +69,7 @@ export const projects: Project[] = [
     year: 2026,
     url: "https://samudio-auto.vercel.app",
     image: "/work/samudio-auto.jpg",
+    mobileImage: "/work/samudio-auto-mobile.jpg",
     featured: true,
   },
 ];

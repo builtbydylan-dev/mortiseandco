@@ -10,11 +10,11 @@ import { NEEDS, TIMELINES, labelFor, type Inquiry } from "./inquiry";
  *                       which works without owning a domain but only delivers to the
  *                       email address your Resend account was created with. Once you
  *                       own and verify a domain in Resend, set this to e.g.
- *                       "Built by Dylan <inquiries@builtbydylan.dev>".
+ *                       "Mortise & Co. <inquiries@yourdomain.com>".
  *
  * Without RESEND_API_KEY in development, inquiries are logged to the terminal instead.
  */
-const DEFAULT_FROM = "Built by Dylan <onboarding@resend.dev>";
+const DEFAULT_FROM = "Mortise & Co. <onboarding@resend.dev>";
 
 export async function sendInquiryEmail(inquiry: Inquiry) {
   const apiKey = process.env.RESEND_API_KEY;
@@ -64,6 +64,6 @@ function formatText(i: Inquiry) {
     i.message,
     "",
     "—",
-    "Sent from the contact form on builtbydylan.dev. Reply to this email to answer directly.",
+    "Sent from the contact form on the Mortise & Co. website. Reply to this email to answer directly.",
   ].join("\n");
 }

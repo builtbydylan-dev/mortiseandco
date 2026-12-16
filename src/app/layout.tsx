@@ -11,6 +11,16 @@ const geist = localFont({
   display: "swap",
 });
 
+const fraunces = localFont({
+  src: [
+    { path: "./fonts/fraunces.woff2", style: "normal" },
+    { path: "./fonts/fraunces-italic.woff2", style: "italic" },
+  ],
+  variable: "--font-fraunces",
+  weight: "100 900",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
@@ -37,13 +47,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#faf9f6",
+  themeColor: "#faf7f2",
   colorScheme: "light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={geist.variable}>
+    <html lang="en" className={`${geist.variable} ${fraunces.variable}`}>
       <body className="min-h-dvh antialiased">
         <a
           href="#main"
