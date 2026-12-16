@@ -8,7 +8,7 @@ export const site = {
   owner: "Dylan Hovanec",
   tagline: "Solid websites, built right.",
   /** Fallback address, used only outside Vercel. On Vercel the live domain is picked up automatically. */
-  url: "https://builtbydylan.dev",
+  url: "https://www.mortiseandco.com",
   title: "Mortise & Co. | Websites for small businesses, churches & startups",
   description:
     "Mortise & Co. is a small web studio in Northeast Ohio. We design, build and look after fast, good-looking websites for small businesses, churches and ministries, and startups, nearby and anywhere online.",

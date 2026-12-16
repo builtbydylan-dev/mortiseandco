@@ -54,7 +54,9 @@ All of it respects "reduce motion": those visitors see a still page with everyth
 
 ## Domain
 
-Links in search results and share previews follow Vercel's production domain automatically (`src/lib/site-url.ts`). After buying the new domain, add it in **Vercel → Project → Settings → Domains**, make it the primary domain, and redeploy. `site.url` in `src/content/site.ts` is only a fallback for builds outside Vercel.
+The site lives at **www.mortiseandco.com** (the primary domain in **Vercel → Project → Settings → Domains**). Links in search results and share previews follow Vercel's production domain automatically (`src/lib/site-url.ts`). `site.url` in `src/content/site.ts` is only a fallback for builds outside Vercel.
+
+The old Built by Dylan addresses (`builtbydylan.dev` and `www.builtbydylan.dev`) permanently redirect to the same page on www.mortiseandco.com. That rule lives in `next.config.ts` (`redirects`), so keep those domains attached to the Vercel project for as long as you want old links to keep working.
 
 ## Contact form → your inbox (Resend)
 
