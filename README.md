@@ -34,7 +34,7 @@ All copy lives in `src/content/`, so you rarely need to touch components:
 | File | What it controls |
 | --- | --- |
 | `site.ts` | Name, legal name, tagline, location and service area, photos, SEO title/description, reply time, nav, and the Layeron signup link (see below) |
-| `services.ts` | The services list with starting prices, the itemized website package ("What's in a $500 website" on `/services`), plus the "also available" extras (also used by the moving band under the hero) |
+| `services.ts` | The services list with prices, the itemized website package ("What's in a $500 website" on `/services`), the one-page package ("What's in a $200 one-page website", including its $15/mo hosting line), plus the "also available" extras (also used by the moving band under the hero) |
 | `projects.ts` | The Work gallery and the project pages (see below) |
 | `testimonials.ts` | Client quotes. The Testimonials section appears once this has an entry |
 | `process.ts` | "How it works" steps (with the details shown on `/process`), "What we'll need from you", and the "How we work" points in the About section |
@@ -54,7 +54,7 @@ The numbers under the hero are in `src/components/hero.tsx`. "The problem & the 
 ## Brand
 
 - **Look:** editorial and plain-spoken, with a few things done by hand. A warm white page, large serif headings, real client sites up front, and a ruled 12-column grid: each section opens with a thin rule, a small label on the left and the heading beside it (`SectionHead` in `src/components/ui.tsx`). Lists are ruled rows with short brass dashes rather than cards or check marks.
-- **Hand-drawn marks** (`src/components/marks.tsx`): one word in each page title gets a marker underline or a loose circle (`mark` on `PageHero`), plus the "$500" price, "Dylan" and "project" in the contact headings. There are short handwritten notes with arrows, a round "websites from $500" sticker on the hero, and Dylan's photo as a taped instant photo.
+- **Hand-drawn marks** (`src/components/marks.tsx`): one word in each page title gets a marker underline or a loose circle (`mark` on `PageHero`), plus the "$500" price, "Dylan" and "project" in the contact headings. There are short handwritten notes with arrows, a round "websites from $200" sticker on the hero, and Dylan's photo as a taped instant photo.
 - **Color blocks:** a tilted honey band of services across the top of the walnut "What we do" section, a honey block behind the hero screenshots, honey for the process steps, walnut for the contact section and the closing "Have a project in mind?" band. Solid buttons sit on a brass edge and press in when clicked.
 - **Colors** (Walnut & Brass) are Tailwind tokens at the top of `src/app/globals.css`: page `#faf7f2`, walnut `#5b3a26` (buttons and the walnut sections), brass `#b0843a` (marks and details), honey `#f1dcad` (the band, process and highlights), ink `#1c1510` (the work section and footer).
 - **Type:** Fraunces (serif) for headings and the wordmark, Libre Franklin for text, buttons and labels, Caveat for the handwritten notes and the sticker. All three are self-hosted in `src/app/fonts/`.
@@ -92,7 +92,7 @@ The old Built by Dylan addresses (`builtbydylan.dev` and `www.builtbydylan.dev`)
 
 ## Layeron signup link
 
-People can pick a package and start a project on Layeron. Paste the Layeron link into `signupUrl` in `src/content/site.ts`, and the site adds "Choose a package" buttons on `/services` (both services and the website package) and on the contact panel. **www.mortiseandco.com/start** is a short link to send people: it forwards to the Layeron link (`src/app/start/route.ts`). While `signupUrl` is empty, those buttons stay hidden and `/start` opens the contact page.
+People can pick a package and start a project on Layeron. Paste the Layeron link into `signupUrl` in `src/content/site.ts`, and the site adds "Choose a package" buttons on `/services` (the services list and both website packages) and on the contact panel. **www.mortiseandco.com/start** is a short link to send people: it forwards to the Layeron link (`src/app/start/route.ts`). While `signupUrl` is empty, those buttons stay hidden and `/start` opens the contact page.
 
 ## Contact form → your inbox (Resend)
 

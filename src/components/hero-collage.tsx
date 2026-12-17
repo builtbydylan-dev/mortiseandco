@@ -112,7 +112,7 @@ export function HeroCollage() {
           className="absolute -top-[7%] -left-[2%] z-30 text-[clamp(11px,1.15vw,16px)] transition-[translate] duration-700 ease-out sm:-left-[5%]"
           style={{ translate: "calc(var(--px, 0) * 22px) calc(var(--py, 0) * 16px)" }}
         >
-          <Sticker top="websites from" value="$500" style={{ "--delay": "1350ms" } as CSSProperties} />
+          <Sticker top="websites from" value="$200" style={{ "--delay": "1350ms" } as CSSProperties} />
         </div>
       </div>
       <figcaption className="mt-14 text-[13px] leading-snug text-muted lg:text-right">

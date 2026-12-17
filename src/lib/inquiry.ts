@@ -1,5 +1,6 @@
 export const NEEDS = [
-  { value: "new-site", label: "A new website" },
+  { value: "new-site", label: "A full website" },
+  { value: "one-page-site", label: "A one-page website" },
   { value: "existing-site", label: "Help with my current site" },
   { value: "care", label: "Care, maintenance & SEO" },
   { value: "business-card", label: "Digital business card" },

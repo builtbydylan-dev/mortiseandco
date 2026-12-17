@@ -13,19 +13,24 @@ export type FaqItem = {
 export const faq: FaqItem[] = [
   {
     q: "How much does a website cost?",
-    a: "Websites start at $500 for up to 5 pages, and logos and branding start at $250. Our monthly care plan, with SEO included, is $75 a month. The Services page lists everything a website includes, and after a free intro call we’ll send a written quote for your project.",
+    a: "A one-page website is $200, and full websites start at $500 for up to 5 pages. Logos and branding start at $250, and our care plan, with SEO included, is $75 a month. The Services page lists everything each website includes, and after a free intro call we’ll send a written quote for your project.",
     category: "Pricing & timing",
     home: true,
   },
   {
     q: "How long does it take?",
-    a: "Most marketing sites take a few weeks from kickoff to launch, depending on size and how quickly content comes together. You’ll get a timeline along with your quote.",
+    a: "A one-page website usually goes live within a week of getting your content. Full websites take a few weeks from kickoff to launch, depending on size and how quickly content comes together. You’ll get a timeline along with your quote.",
     category: "Pricing & timing",
     home: true,
   },
   {
+    q: "Should I get a one-page site or a full website?",
+    a: "A one-page site fits when people mostly need to call you, find you or check your hours, like a barber, a diner or an auto shop. It’s $200, plus $15 a month for hosting and small updates. A full website fits when you have more to explain, such as several services, events, sermons or a team. If you’re not sure, ask on the intro call and we’ll tell you which one makes sense.",
+    category: "Pricing & timing",
+  },
+  {
     q: "Do I have to sign up for a care plan?",
-    a: "No. Care plans are optional. Your site is yours either way, and you can add a plan any time if you’d like us to keep it up to date.",
+    a: "No. Care plans are optional. Your site is yours either way, and you can add a plan any time if you’d like us to keep it up to date. One-page sites have a smaller $15 a month plan for hosting and small updates.",
     category: "Pricing & timing",
   },
   {

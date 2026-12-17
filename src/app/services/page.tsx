@@ -1,7 +1,7 @@
 import { FaqList } from "@/components/faq";
 import { CtaBand, JsonLd, PageHero } from "@/components/page-parts";
 import { Process } from "@/components/process";
-import { ExtrasList, price, ServiceList, WebsitePackage } from "@/components/services";
+import { ExtrasList, OnePagePackage, price, ServiceList, WebsitePackage } from "@/components/services";
 import { ArrowRight, ButtonLink, Section, TextLink } from "@/components/ui";
 import { faq } from "@/content/faq";
 import { getProject } from "@/content/projects";
@@ -13,7 +13,7 @@ import { siteUrl } from "@/lib/site-url";
 export const metadata = pageMetadata({
   title: "Services and pricing",
   description:
-    "Websites from $500 for up to 5 pages, a $75/mo care plan with SEO included, plus logos, digital business cards and email, for small businesses, churches & ministries, and startups.",
+    "One-page websites for $200, full websites from $500, a $75/mo care plan with SEO included, plus logos, digital business cards and email, for small businesses, churches & ministries, and startups.",
   path: "/services",
 });
 
@@ -21,6 +21,7 @@ const all = [...services, ...extras];
 
 const pricingQuestions = [
   "How much does a website cost?",
+  "Should I get a one-page site or a full website?",
   "Do I have to sign up for a care plan?",
   "I already have a website. Can you help?",
   "Do you handle domains and hosting?",
@@ -84,15 +85,18 @@ export default function ServicesPage() {
       >
         <ServiceList detailed />
         <p className="mt-10 text-[15px] text-muted">
-          Prices are starting points. Every project gets a clear, written quote after a free intro call.
+          Prices marked “from” are starting points. Every project gets a clear, written quote after a free intro call.
         </p>
       </Section>
 
       <WebsitePackage />
 
+      <OnePagePackage />
+
       <Section
         id="who-we-build-for"
         label="Who we work with"
+        tone="cream"
         title="Small businesses, churches and startups"
         intro={`Based in ${site.location} and working with clients anywhere online.`}
       >
@@ -128,7 +132,6 @@ export default function ServicesPage() {
       <Section
         id="extras"
         label="Extras"
-        tone="cream"
         title="A few extras for your brand"
         intro="Add any of these to a website project, or ask for them on their own."
       >

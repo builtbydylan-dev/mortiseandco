@@ -6,7 +6,8 @@ import { ArrowRight, ButtonLink, RiseWords, TextLink } from "./ui";
 
 /** The short facts beside the hero, set like a spec sheet. */
 const facts = [
-  { label: "Websites", value: "from $500" },
+  { label: "One-page websites", value: "$200" },
+  { label: "Full websites", value: "from $500" },
   { label: "Care, maintenance & SEO", value: "$75 a month" },
   { label: "Intro call", value: "Free" },
   { label: "Replies", value: site.replyTime.replace(/^within/, "Within") },

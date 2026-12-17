@@ -1,4 +1,4 @@
-import { extras, services, websitePackage } from "@/content/services";
+import { extras, onePagePackage, services, websitePackage } from "@/content/services";
 import { site } from "@/content/site";
 import { Mark } from "./marks";
 import { ArrowRight, ArrowUpRight, ButtonLink, Section, TextLink } from "./ui";
@@ -34,7 +34,7 @@ function PriceTag({ text, circled = false }: { text: string; circled?: boolean }
   );
 }
 
-/** Homepage section: the two main services and the extras, with a link to the full Services page. */
+/** Homepage section: the main services and the extras, with a link to the full Services page. */
 export function Services() {
   return (
     <Section
@@ -52,16 +52,16 @@ export function Services() {
       <h3 className="mt-14 text-[14px] font-medium text-muted">Also available</h3>
       <ExtrasList className="mt-4" />
       <p className="mt-8 text-[15px] text-muted">
-        Prices are starting points. Every project gets a clear, written quote after a free intro call.
+        Prices marked “from” are starting points. Every project gets a clear, written quote after a free intro call.
       </p>
     </Section>
   );
 }
 
 /**
- * The two main services, one ruled row each. Each row's id (e.g. #marketing-sites) can be linked to.
- * `detailed` adds who it suits and a quote link (for the Services page). The website row also links
- * to the itemized package (#website-package on the Services page).
+ * The main services, one ruled row each. Each row's id (e.g. #marketing-sites) can be linked to.
+ * `detailed` adds who it suits and a quote link (for the Services page). The two website rows also
+ * link to their itemized packages (#website-package and #one-page-package on the Services page).
  */
 export function ServiceList({ detailed = false }: { detailed?: boolean }) {
   return (
@@ -99,14 +99,20 @@ export function ServiceList({ detailed = false }: { detailed?: boolean }) {
   );
 }
 
+/** Each website row's itemized package, on the Services page. */
+const packageFor: Record<string, string> = {
+  "marketing-sites": "website-package",
+  "one-page-sites": "one-page-package",
+};
+
 /** Under a service's summary: "Everything that's included" (websites), a quote link and the signup link. */
 function ServiceLinks({ id, detailed }: { id: string; detailed: boolean }) {
-  const toPackage = id === "marketing-sites";
+  const toPackage = packageFor[id];
   if (!toPackage && !detailed) return null;
   return (
     <div className="mt-6 flex flex-wrap gap-x-7 gap-y-3">
       {toPackage ? (
-        <TextLink href={detailed ? "#website-package" : "/services#website-package"}>
+        <TextLink href={detailed ? `#${toPackage}` : `/services#${toPackage}`}>
           Everything that’s included <ArrowRight />
         </TextLink>
       ) : null}
@@ -126,10 +132,65 @@ function ServiceLinks({ id, detailed }: { id: string; detailed: boolean }) {
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-/**
- * Services page: everything that comes with a website, in groups, then what's priced separately.
- * The main button goes to the Layeron signup page when `site.signupUrl` is set, otherwise to /contact.
- */
+/** A short list with brass dashes. */
+function DashList({ items, className = "" }: { items: string[]; className?: string }) {
+  return (
+    <ul className={`grid gap-2.5 text-[15px] leading-snug ${className}`}>
+      {items.map((item) => (
+        <li key={item} className="flex gap-3">
+          <span aria-hidden="true" className="mt-[0.6em] h-px w-3 shrink-0 bg-brass" />
+          {item}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** "Priced separately": a ruled list with prices on the right. */
+function PricedSeparately({ items }: { items: { item: string; price: string }[] }) {
+  return (
+    <>
+      <h3 className="text-[14px] font-medium text-muted">Priced separately</h3>
+      <ul className="mt-4 border-b border-line">
+        {items.map(({ item, price: cost }) => (
+          <li key={item} className="flex items-baseline justify-between gap-6 border-t border-line py-3.5 text-[15px]">
+            <span>{item}</span>
+            <span className="shrink-0 text-right font-medium">{capitalize(cost)}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+/** The buttons under a package: the Layeron signup page when `site.signupUrl` is set, otherwise /contact. */
+function PackageActions() {
+  return (
+    <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
+      {site.signupUrl ? (
+        <>
+          <ButtonLink href={site.signupUrl}>
+            Choose a package <ArrowUpRight />
+          </ButtonLink>
+          <TextLink href="/contact">
+            Ask a question first <ArrowRight />
+          </TextLink>
+        </>
+      ) : (
+        <>
+          <ButtonLink href="/contact">
+            Start a project <ArrowRight />
+          </ButtonLink>
+          <TextLink href="/process">
+            How a project goes <ArrowRight />
+          </TextLink>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Services page: everything that comes with a full website, in groups, then what's priced separately. */
 export function WebsitePackage() {
   return (
     <Section
@@ -137,56 +198,74 @@ export function WebsitePackage() {
       label="What’s included"
       tone="cream"
       title={`What’s in a ${price(services[0].price).value} website`}
-      intro="All of this comes with every website. Anything beyond it is listed underneath, with its price."
+      intro="All of this comes with every full website. Anything beyond it is listed underneath, with its price."
     >
       <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
         {websitePackage.groups.map((group) => (
           <div key={group.title} className="border-t border-fg/80 pt-5">
             <h3 className="font-serif text-[1.55rem] leading-tight tracking-[-0.015em]">{group.title}</h3>
-            <ul className="mt-4 grid gap-2.5 text-[15px] leading-snug">
-              {group.items.map((item) => (
-                <li key={item} className="flex gap-3">
-                  <span aria-hidden="true" className="mt-[0.6em] h-px w-3 shrink-0 bg-brass" />
-                  {item}
-                </li>
-              ))}
-            </ul>
+            <DashList items={group.items} className="mt-4" />
           </div>
         ))}
       </div>
 
       <div className="mt-16 grid gap-x-8 sm:mt-20 lg:grid-cols-12">
         <div className="lg:col-span-9 lg:col-start-4">
-          <h3 className="text-[14px] font-medium text-muted">Priced separately</h3>
-          <ul className="mt-4 border-b border-line">
-            {websitePackage.notIncluded.map(({ item, price: cost }) => (
-              <li key={item} className="flex items-baseline justify-between gap-6 border-t border-line py-3.5 text-[15px]">
-                <span>{item}</span>
-                <span className="shrink-0 text-right font-medium">{capitalize(cost)}</span>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
-            {site.signupUrl ? (
-              <>
-                <ButtonLink href={site.signupUrl}>
-                  Choose a package <ArrowUpRight />
-                </ButtonLink>
-                <TextLink href="/contact">
-                  Ask a question first <ArrowRight />
-                </TextLink>
-              </>
-            ) : (
-              <>
-                <ButtonLink href="/contact">
-                  Start a project <ArrowRight />
-                </ButtonLink>
-                <TextLink href="/process">
-                  How a project goes <ArrowRight />
-                </TextLink>
-              </>
-            )}
+          <PricedSeparately items={websitePackage.notIncluded} />
+          <PackageActions />
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+/**
+ * Services page: the one-page website, drawn as a phone showing the page's sections top to bottom,
+ * beside what's included and what's priced separately.
+ */
+export function OnePagePackage() {
+  const onePage = services.find((s) => s.id === "one-page-sites");
+  return (
+    <Section
+      id="one-page-package"
+      label="One-page websites"
+      title={`What’s in a ${price(onePage?.price ?? "").value} one-page website`}
+      intro="One scrolling page with the things most customers look for. We build it from a proven layout in your logo and colors, which keeps the price down and gets you live within a week of getting your content."
+    >
+      <div className="grid gap-x-8 gap-y-16 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <h3 className="text-[14px] font-medium text-muted">On the page, top to bottom</h3>
+          <div className="mt-5 max-w-[22rem] rounded-[2.6rem] bg-ink p-2.5 shadow-[0_24px_48px_-20px_rgb(28_21_16_/_0.55)]">
+            <ol className="overflow-hidden rounded-[2.1rem] bg-bg">
+              {onePagePackage.page.map((part, i) => (
+                <li
+                  key={part}
+                  className={`flex gap-4 px-6 text-[15px] leading-snug ${
+                    i === 0 ? "bg-walnut pt-9 pb-5 text-cream" : "border-t border-line py-3.5"
+                  } ${i === onePagePackage.page.length - 1 ? "pb-8" : ""}`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`w-4 shrink-0 font-serif text-[1.2rem] leading-[1.1] ${i === 0 ? "text-brass-light" : "text-brass-deep"}`}
+                  >
+                    {i + 1}
+                  </span>
+                  {part}
+                </li>
+              ))}
+            </ol>
           </div>
+        </div>
+
+        <div className="lg:col-span-6 lg:col-start-7">
+          <h3 className="border-t border-fg/80 pt-5 font-serif text-[1.55rem] leading-tight tracking-[-0.015em]">
+            Included
+          </h3>
+          <DashList items={onePagePackage.included} className="mt-4" />
+          <div className="mt-14">
+            <PricedSeparately items={onePagePackage.notIncluded} />
+          </div>
+          <PackageActions />
         </div>
       </div>
     </Section>

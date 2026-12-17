@@ -2,7 +2,7 @@ export type Service = {
   /** Stable id, e.g. `marketing-sites`. */
   id: string;
   title: string;
-  /** "from $500" for a starting price, or "$75/mo" for a set price. */
+  /** "from $500" for a starting price, or "$200" / "$75/mo" for a set price. */
   price: string;
   summary: string;
   includes: string[];
@@ -34,6 +34,23 @@ export const services: Service[] = [
     ],
     goodFit:
       "You run a local business, a church or ministry, or a startup, and you need a site people trust.",
+  },
+  {
+    id: "one-page-sites",
+    title: "One-page websites",
+    price: "$200",
+    summary:
+      "One scrolling page with what you do, your hours, where to find you and a button to call. We build it from a proven layout in your logo and colors, so it costs less and goes live fast.",
+    includes: [
+      "One page: services, photos, reviews, hours and a map",
+      "Your logo and colors on a proven layout",
+      "Call and directions buttons, a simple contact form",
+      "Google basics, with your Business Profile linked",
+      "First year of your domain, one round of changes",
+      "Live within a week of getting your content",
+    ],
+    goodFit:
+      "People mostly need to call you, find you or check your hours, and a full website is more than you need right now.",
   },
   {
     id: "care-and-maintenance",
@@ -121,6 +138,42 @@ export const websitePackage: WebsitePackage = {
     { item: "Writing all of your text from scratch", price: "custom quote" },
     { item: "Online stores, member logins or custom booking systems", price: "custom quote" },
     { item: "Changes after the first 30 days", price: "care plan or quote" },
+  ],
+};
+
+export type OnePagePackage = {
+  /** The sections of the page, top to bottom. */
+  page: string[];
+  included: string[];
+  notIncluded: { item: string; price: string }[];
+};
+
+/** What comes with a one-page website, itemized on the Services page (#one-page-package). */
+export const onePagePackage: OnePagePackage = {
+  page: [
+    "Your name, logo and what you do, with Call and Directions buttons",
+    "Your services or menu, with prices if you want them",
+    "A few of your own photos",
+    "A couple of reviews from your Google listing",
+    "Your hours, address and a map",
+    "A short About section",
+    "Contact: phone, email and a simple form",
+  ],
+  included: [
+    "A proven layout, set up in your logo and colors",
+    "Fast and easy to use on phones",
+    "A short form for your details, and we tidy the wording",
+    "Page title and description written for search",
+    "Your Google Business Profile linked, with your hours checked",
+    "Your domain connected, with the first year of a standard .com included",
+    "One round of changes",
+    "Live within a week of getting your content",
+  ],
+  notIncluded: [
+    { item: "Hosting and small updates after launch, like new hours or prices", price: "$15 a month" },
+    { item: "More pages, or a design made from scratch", price: "full website, from $500" },
+    { item: "Booking, online ordering or a blog", price: "full website or quote" },
+    { item: "Logos & branding", price: "from $250" },
   ],
 };
 
