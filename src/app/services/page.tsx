@@ -1,8 +1,8 @@
 import { FaqList } from "@/components/faq";
 import { CtaBand, JsonLd, PageHero } from "@/components/page-parts";
 import { Process } from "@/components/process";
-import { ExtrasGrid, price, ServiceCards, serviceIcons } from "@/components/services";
-import { ArrowRight, Browser, ButtonLink, Mark, Section, TextLink } from "@/components/ui";
+import { ExtrasList, price, ServiceList } from "@/components/services";
+import { ArrowRight, ButtonLink, Section, TextLink } from "@/components/ui";
 import { faq } from "@/content/faq";
 import { getProject } from "@/content/projects";
 import { audiences, extras, services } from "@/content/services";
@@ -48,85 +48,64 @@ export default function ServicesPage() {
       <PageHero
         crumbs={[{ name: "Services", path: "/services" }]}
         label="Services"
-        title={
-          <>
-            Websites that bring people <Mark>to your door</Mark>
-          </>
-        }
+        title="Services and pricing"
         intro="We design, build and look after websites for small businesses, churches & ministries, and startups, plus the logos, cards and emails that round out your brand."
         actions={
           <>
             <ButtonLink href="/contact">
-              Get a free quote <ArrowRight />
+              Start a project <ArrowRight />
             </ButtonLink>
-            <ButtonLink href="/work" variant="secondary">
-              See our work
-            </ButtonLink>
+            <TextLink href="/work">See our work</TextLink>
           </>
         }
       >
-        <nav aria-label="Services on this page" className="mt-14">
-          <ul className="flex flex-wrap gap-2.5">
-            {all.map((s) => {
-              const p = price(s.price);
-              const Icon = serviceIcons[s.id] ?? Browser;
-              return (
-                <li key={s.id}>
-                  <a
-                    href={`#${s.id}`}
-                    className="inline-flex items-center gap-2.5 rounded-full border border-line bg-surface/85 py-2 pr-4 pl-2 text-[15px] font-medium shadow-[0_1px_2px_rgb(28_21_16_/_0.06)] transition-colors hover:border-line-strong"
-                  >
-                    <span className="flex size-7 items-center justify-center rounded-full bg-honey text-walnut">
-                      <Icon className="size-4" />
-                    </span>
-                    {s.title}
-                    <span className="text-muted">
-                      {p.text}
-                    </span>
+        <div className="mt-14 grid gap-x-8 lg:grid-cols-12">
+          <nav aria-label="Services on this page" className="lg:col-span-9 lg:col-start-4">
+            <ul className="border-b border-line-strong">
+              {all.map((s) => (
+                <li key={s.id} className="border-t border-line-strong">
+                  <a href={`#${s.id}`} className="group flex items-baseline justify-between gap-6 py-3.5 text-[16px]">
+                    <span className="font-medium decoration-1 underline-offset-4 group-hover:underline">{s.title}</span>
+                    <span className="text-right text-muted">{price(s.price).text}</span>
                   </a>
                 </li>
-              );
-            })}
-          </ul>
-        </nav>
+              ))}
+            </ul>
+          </nav>
+        </div>
       </PageHero>
 
       <Section
         id="core-services"
         label="Core services"
-        title={
-          <>
-            A great website, and the care that <Mark>keeps it working</Mark>
-          </>
-        }
-        intro="Most clients start with a website. A care plan is there if you'd like us to keep it fast, secure, up to date and easy to find on Google after launch."
+        title="Websites and care plans"
+        intro="Most clients start with a website. The care plan is optional: it keeps your site fast, secure, up to date and easy to find on Google after launch."
       >
-        <ServiceCards />
-        <p className="mt-10 text-muted">
+        <ServiceList detailed />
+        <p className="mt-10 text-[15px] text-muted">
           Prices are starting points. Every project gets a clear, written quote after a free intro call.
         </p>
       </Section>
 
       <Section
         id="who-we-build-for"
-        label="Who we build for"
+        label="Who we work with"
         tone="cream"
-        title={
-          <>
-            Made for small businesses, churches <Mark>&amp; startups</Mark>
-          </>
-        }
+        title="Small businesses, churches and startups"
         intro={`Based in ${site.location} and working with clients anywhere online.`}
       >
-        <ul className="grid gap-5 md:grid-cols-3">
+        {/* On wide screens the three columns share rows (subgrid), so "For example" lines up across them. */}
+        <ul className="grid gap-x-8 gap-y-12 md:grid-cols-3 md:gap-y-0">
           {audiences.map((a) => (
-            <li key={a.id} id={a.id} className="flex scroll-mt-28 flex-col rounded-3xl border border-line bg-surface p-7">
-              <h3 className="text-[1.4rem] leading-tight font-semibold tracking-[-0.025em]">{a.title}</h3>
+            <li
+              key={a.id}
+              id={a.id}
+              className="scroll-mt-28 border-t border-fg/80 pt-5 md:row-span-4 md:grid md:grid-rows-subgrid"
+            >
+              <h3 className="heading text-[clamp(1.7rem,2.4vw,2.1rem)]">{a.title}</h3>
               <p className="mt-3 leading-relaxed text-muted">{a.body}</p>
-              <p className="mt-auto pt-6 text-[14px] font-semibold tracking-[0.12em] text-brass-deep uppercase">
-                See it in action
-              </p>
-              <ul className="mt-3 grid gap-2">
+              <p className="pt-6 text-[14px] font-medium text-muted">For example</p>
+              <ul className="mt-2 grid gap-2">
                 {a.projects.map((slug) => {
                   const project = getProject(slug);
                   if (!project) return null;
@@ -147,14 +126,10 @@ export default function ServicesPage() {
       <Section
         id="extras"
         label="Extras"
-        title={
-          <>
-            A few extras for <Mark>your brand</Mark>
-          </>
-        }
+        title="A few extras for your brand"
         intro="Add any of these to a website project, or ask for them on their own."
       >
-        <ExtrasGrid headingLevel="h3" />
+        <ExtrasList headingLevel="h3" />
       </Section>
 
       <Process />
@@ -163,19 +138,17 @@ export default function ServicesPage() {
         id="pricing-questions"
         label="Good to know"
         tone="cream"
-        title={
-          <>
-            Questions about <Mark>pricing</Mark>
-          </>
-        }
+        title="Questions about pricing"
         aside={
           <TextLink href="/faq">
             All questions <ArrowRight />
           </TextLink>
         }
       >
-        <div className="max-w-3xl">
-          <FaqList items={faq.filter((f) => pricingQuestions.includes(f.q))} />
+        <div className="grid gap-x-8 lg:grid-cols-12">
+          <div className="lg:col-span-9 lg:col-start-4">
+            <FaqList items={faq.filter((f) => pricingQuestions.includes(f.q))} />
+          </div>
         </div>
       </Section>
 

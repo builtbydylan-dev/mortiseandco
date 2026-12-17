@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { site } from "@/content/site";
+import { NavLink } from "./nav-link";
 import { buttonClass, LogoMark, Wordmark } from "./ui";
 
 /** The site header, with the current page marked in the menu. */
@@ -26,14 +26,14 @@ export function HeaderShell({ pathname }: { pathname: string | null }) {
   }
   const isCurrent = (href: string) => !!pathname && (pathname === href || pathname.startsWith(`${href}/`));
 
-  // Clear at the very top of the page. Once scrolled: dark glass over dark sections
-  // (anything marked data-header="dark"), light glass over everything else.
+  // Clear at the very top of the page. Once scrolled: ink over dark sections (anything marked
+  // data-header="dark"), the page color over everything else.
   useEffect(() => {
     let frame = 0;
     const update = () => {
       frame = 0;
       if (window.scrollY < 8) return setMode("top");
-      const mid = 36;
+      const mid = 34;
       const overDark = Array.from(document.querySelectorAll("[data-header='dark']")).some((el) => {
         const r = el.getBoundingClientRect();
         return r.top <= mid && r.bottom >= mid;
@@ -67,39 +67,37 @@ export function HeaderShell({ pathname }: { pathname: string | null }) {
 
   const onDark = mode === "dark" && !open;
   const shell =
-    open || mode === "light"
-      ? "border-line/80 bg-bg/90 backdrop-blur-xl backdrop-saturate-150"
-      : mode === "dark"
-        ? "border-cream/10 bg-ink/80 backdrop-blur-xl"
-        : "border-transparent bg-transparent";
+    open || mode === "light" ? "border-line bg-bg" : mode === "dark" ? "border-cream/10 bg-ink" : "border-transparent";
 
   return (
     <header
       className={`fixed inset-x-0 top-0 z-40 border-b transition-[background-color,border-color] duration-300 ${shell}`}
     >
-      <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
-        <Link href="/" className="joint-hover flex items-center gap-2.5 whitespace-nowrap" aria-label={`${site.name} home`}>
+      <div className="site-wrap flex h-[68px] items-center justify-between gap-6">
+        <NavLink href="/" className="joint-hover flex items-center gap-2.5 whitespace-nowrap" aria-label={`${site.name} home`}>
           <LogoMark id="hdr" tone={onDark ? "dark" : "light"} animate className="size-9" />
           <Wordmark tone={onDark ? "dark" : "light"} className="text-[22px]" />
-        </Link>
+        </NavLink>
 
         <nav aria-label="Main" className="hidden md:block">
-          <ul className={`flex items-center gap-8 text-[15px] font-medium ${onDark ? "text-cream/75" : "text-muted"}`}>
+          <ul className="flex items-center gap-7 text-[15px] font-medium">
             {site.nav.map((item) => {
               const current = isCurrent(item.href);
               return (
                 <li key={item.href}>
-                  <Link
+                  <NavLink
                     href={item.href}
                     aria-current={current ? "page" : undefined}
-                    className={`relative transition-colors ${onDark ? "hover:text-cream" : "hover:text-walnut"} ${
-                      current ? (onDark ? "text-cream" : "text-walnut") : ""
-                    } after:absolute after:inset-x-0 after:-bottom-1.5 after:h-0.5 after:rounded-full after:bg-brass after:transition-transform ${
-                      current ? "after:scale-x-100" : "after:scale-x-0"
+                    className={`decoration-1 underline-offset-[7px] transition-colors hover:underline ${
+                      current ? "underline" : ""
+                    } ${
+                      onDark
+                        ? `hover:text-cream ${current ? "text-cream" : "text-cream/75"}`
+                        : `hover:text-fg ${current ? "text-fg" : "text-fg/70"}`
                     }`}
                   >
                     {item.label}
-                  </Link>
+                  </NavLink>
                 </li>
               );
             })}
@@ -108,25 +106,25 @@ export function HeaderShell({ pathname }: { pathname: string | null }) {
 
         <div className="flex items-center gap-2">
           <div className="hidden sm:block">
-            <Link href="/contact" className={buttonClass(onDark ? "light" : "primary", "!px-5 !py-2.5 text-sm")}>
+            <NavLink href="/contact" className={buttonClass(onDark ? "light" : "primary", "", "sm")}>
               Let&apos;s talk
-            </Link>
+            </NavLink>
           </div>
           <button
             type="button"
-            className={`inline-flex size-10 items-center justify-center rounded-full border md:hidden ${
-              onDark ? "border-cream/30 text-cream" : "border-line-strong bg-surface text-fg"
+            className={`inline-flex h-10 items-center gap-2 rounded-md border px-3 text-[14px] font-semibold md:hidden ${
+              onDark ? "border-cream/30 text-cream" : "border-fg/20 text-fg"
             }`}
             aria-expanded={open}
             aria-controls="mobile-nav"
-            aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => setOpen((v) => !v)}
           >
-            <svg viewBox="0 0 20 20" className="size-5" fill="none" aria-hidden="true">
+            {open ? "Close" : "Menu"}
+            <svg viewBox="0 0 20 20" className="size-4" fill="none" aria-hidden="true">
               {open ? (
-                <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
               ) : (
-                <path d="M3.5 7h13M3.5 13h13" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                <path d="M3 7h14M3 13h14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
               )}
             </svg>
           </button>
@@ -134,28 +132,28 @@ export function HeaderShell({ pathname }: { pathname: string | null }) {
       </div>
 
       <nav id="mobile-nav" aria-label="Mobile" hidden={!open} className="border-t border-line bg-bg md:hidden">
-        <ul className="mx-auto max-w-6xl px-4 py-4">
+        <ul className="site-wrap pt-2 pb-6">
           {site.nav.map((item) => {
             const current = isCurrent(item.href);
             return (
-              <li key={item.href}>
-                <Link
+              <li key={item.href} className="border-b border-line">
+                <NavLink
                   href={item.href}
                   aria-current={current ? "page" : undefined}
                   onClick={() => setOpen(false)}
-                  className={`block rounded-lg px-3 py-3 text-2xl font-semibold tracking-[-0.03em] transition-colors hover:bg-raised ${
-                    current ? "bg-raised text-walnut" : "text-fg"
+                  className={`block py-4 font-serif text-[1.9rem] leading-none tracking-[-0.02em] ${
+                    current ? "text-walnut italic" : "text-fg"
                   }`}
                 >
                   {item.label}
-                </Link>
+                </NavLink>
               </li>
             );
           })}
-          <li className="pt-3 pb-1">
-            <Link href="/contact" onClick={() => setOpen(false)} className={buttonClass("primary", "w-full")}>
+          <li className="pt-6">
+            <NavLink href="/contact" onClick={() => setOpen(false)} className={buttonClass("primary", "w-full")}>
               Let&apos;s talk
-            </Link>
+            </NavLink>
           </li>
         </ul>
       </nav>

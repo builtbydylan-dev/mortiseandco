@@ -1,6 +1,6 @@
 import { FaqList } from "@/components/faq";
 import { CtaBand, JsonLd, PageHero } from "@/components/page-parts";
-import { ArrowRight, ButtonLink, Mark } from "@/components/ui";
+import { ArrowRight, ButtonLink } from "@/components/ui";
 import { faq, faqCategories } from "@/content/faq";
 import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
@@ -25,12 +25,8 @@ export default function FaqPage() {
       <PageHero
         crumbs={[{ name: "FAQ", path: "/faq" }]}
         label="FAQ"
-        title={
-          <>
-            Questions, <Mark>answered</Mark>
-          </>
-        }
-        intro={`Straight answers about pricing, timing and how we work. Don't see your question? Ask us, we reply ${site.replyTime}.`}
+        title="Frequently asked questions"
+        intro={`Straight answers about pricing, timing and how we work. Don't see your question? Ask us. We reply ${site.replyTime}.`}
         actions={
           <ButtonLink href="/contact">
             Ask a question <ArrowRight />
@@ -38,7 +34,7 @@ export default function FaqPage() {
         }
       />
 
-      <div className="mx-auto grid max-w-6xl gap-16 px-4 pb-24 sm:px-6 sm:pb-28 lg:pb-32">
+      <div className="site-wrap grid gap-16 pb-20 sm:gap-20 sm:pb-24 lg:pb-28">
         {faqCategories.map((category) => {
           const id = slugify(category);
           return (
@@ -46,15 +42,17 @@ export default function FaqPage() {
               key={category}
               id={id}
               aria-labelledby={`${id}-title`}
-              className="reveal grid scroll-mt-28 gap-6 lg:grid-cols-[minmax(0,320px)_1fr] lg:gap-16"
+              className="grid scroll-mt-28 gap-x-8 gap-y-6 border-t border-fg/80 pt-5 lg:grid-cols-12"
             >
               <h2
                 id={`${id}-title`}
-                className="text-[clamp(1.75rem,3vw,2.25rem)] leading-tight font-semibold tracking-[-0.03em] lg:sticky lg:top-28 lg:self-start"
+                className="heading text-[clamp(1.9rem,3vw,2.6rem)] lg:sticky lg:top-28 lg:col-span-4 lg:self-start"
               >
                 {category}
               </h2>
-              <FaqList items={faq.filter((f) => f.category === category)} />
+              <div className="lg:col-span-7 lg:col-start-6">
+                <FaqList items={faq.filter((f) => f.category === category)} firstRule={false} />
+              </div>
             </section>
           );
         })}

@@ -7,13 +7,15 @@ import { site } from "@/content/site";
 import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
-const geist = localFont({
-  src: "./fonts/geist.woff2",
-  variable: "--font-geist",
+/** Text and interface: Libre Franklin, a sturdy American grotesque. */
+const franklin = localFont({
+  src: "./fonts/libre-franklin.woff2",
+  variable: "--font-franklin",
   weight: "100 900",
   display: "swap",
 });
 
+/** Headings and the wordmark: Fraunces, the logo's serif. */
 const fraunces = localFont({
   src: [
     { path: "./fonts/fraunces.woff2", style: "normal" },
@@ -56,11 +58,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geist.variable} ${fraunces.variable}`}>
+    // data-scroll-behavior: jump straight to the top of a new page instead of smooth-scrolling up from
+    // where you were (CSS smooth scrolling stays on for links within a page).
+    <html lang="en" data-scroll-behavior="smooth" className={`${franklin.variable} ${fraunces.variable}`}>
       <body className="min-h-dvh antialiased">
         <a
           href="#main"
-          className="sr-only rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
+          className="fixed top-3 left-3 z-50 -translate-y-[calc(100%+1rem)] rounded-md bg-walnut px-4 py-2.5 text-sm font-semibold text-cream focus:translate-y-0"
         >
           Skip to content
         </a>

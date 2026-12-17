@@ -1,27 +1,29 @@
-import type { ComponentType, SVGProps } from "react";
 import { extras, services } from "@/content/services";
-import { ArrowRight, Browser, CardIcon, Check, Mail, Mark, Palette, Section, Shield, TextLink } from "./ui";
-
-type IconType = ComponentType<SVGProps<SVGSVGElement>>;
-
-export const serviceIcons: Record<string, IconType> = {
-  "marketing-sites": Browser,
-  "care-and-maintenance": Shield,
-  "business-cards": CardIcon,
-  branding: Palette,
-  "email-automations": Mail,
-};
+import { ArrowRight, Section, TextLink } from "./ui";
 
 /**
  * "from $250" → { label: "Starting at", value: "$250", unit: "" }; "$75/mo" → a set price
- * (label "Price", unit "/mo"). `text` is the short form shown on small cards and pills.
+ * (label "Price", unit "/mo"). `text` is the short form, for lists.
  */
 export function price(text: string) {
   const from = text.startsWith("from ");
-  if (!from && !text.startsWith("$")) return { label: "Pricing", value: "Custom quote", unit: "", text: "custom quote" };
+  if (!from && !text.startsWith("$")) return { label: "Pricing", value: "Custom quote", unit: "", text: "Custom quote" };
   const [value, unit] = (from ? text.slice(5) : text).split("/");
   const u = unit ? `/${unit}` : "";
   return { label: from ? "Starting at" : "Price", value, unit: u, text: `${from ? "from " : ""}${value}${u}` };
+}
+
+/** A price set large, like a menu: "from $400", "$75 / month". */
+function PriceTag({ text }: { text: string }) {
+  const p = price(text);
+  const small = "font-sans text-[14px] font-medium tracking-normal text-muted";
+  return (
+    <p className="font-serif text-[clamp(1.75rem,2.8vw,2.4rem)] leading-none tracking-[-0.02em] whitespace-nowrap text-walnut">
+      {p.label === "Starting at" ? <span className={`${small} mr-2`}>from</span> : null}
+      {p.value}
+      {p.unit === "/mo" ? <span className={`${small} ml-1.5`}>a month</span> : null}
+    </p>
+  );
 }
 
 /** Homepage section: the two main services and the extras, with a link to the full Services page. */
@@ -30,102 +32,94 @@ export function Services() {
     <Section
       id="services"
       label="Services"
-      title={
-        <>
-          What we can <Mark>build</Mark> for you
-        </>
+      title="What we make, and what it costs"
+      intro="Most projects start with a website. Add the care plan and we'll keep it current and help more people find you on Google."
+      aside={
+        <TextLink href="/services">
+          Services &amp; pricing <ArrowRight />
+        </TextLink>
       }
-      intro="Websites that bring people through your door, the care and SEO that keep them working, and a few extras to round out your brand."
-      aside={<TextLink href="/services">All services <ArrowRight /></TextLink>}
     >
-      <ServiceCards />
-      <h3 className="mt-16 text-[13px] font-semibold tracking-[0.16em] text-muted uppercase">Also available</h3>
-      <ExtrasGrid />
-      <p className="mt-10 text-muted">Prices are starting points. Every project gets a clear quote after a free intro call.</p>
+      <ServiceList />
+      <h3 className="mt-14 text-[14px] font-medium text-muted">Also available</h3>
+      <ExtrasList className="mt-4" />
+      <p className="mt-8 text-[15px] text-muted">
+        Prices are starting points. Every project gets a clear, written quote after a free intro call.
+      </p>
     </Section>
   );
 }
 
-/** The two main services as large cards. Each card's id (e.g. #marketing-sites) can be linked to. */
-export function ServiceCards() {
+/**
+ * The two main services, one ruled row each. Each row's id (e.g. #marketing-sites) can be linked to.
+ * `detailed` adds who it suits and a quote link (for the Services page).
+ */
+export function ServiceList({ detailed = false }: { detailed?: boolean }) {
   return (
-    <div className="grid gap-5 lg:grid-cols-2">
-      {services.map((service) => {
-        const p = price(service.price);
-        const Icon = serviceIcons[service.id] ?? Browser;
-        return (
-          <article
-            key={service.id}
-            id={service.id}
-            className="flex scroll-mt-28 flex-col rounded-3xl border border-line bg-surface p-7 shadow-[0_24px_60px_-40px_rgb(28_21_16_/_0.5)] sm:p-10"
-          >
-            <div className="flex items-start justify-between gap-6">
-              <span className="flex size-12 items-center justify-center rounded-2xl bg-honey text-walnut">
-                <Icon className="size-6" />
-              </span>
-              <div className="text-right">
-                <p className="text-[12px] font-semibold tracking-[0.16em] text-muted uppercase">{p.label}</p>
-                <p className="mt-1 text-[2.5rem] leading-none font-semibold tracking-[-0.04em] text-walnut">
-                  {p.value}
-                  <span className="text-xl font-medium tracking-normal text-muted">{p.unit}</span>
-                </p>
-              </div>
+    <div className="grid gap-12 sm:gap-14">
+      {services.map((service) => (
+        <article key={service.id} id={service.id} className="scroll-mt-28 border-t border-fg/80 pt-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3">
+            <h3 className="heading text-[clamp(1.9rem,3.4vw,3rem)]">{service.title}</h3>
+            <PriceTag text={service.price} />
+          </div>
+
+          <div className="mt-6 grid gap-x-8 gap-y-6 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <p className="text-[17px] leading-relaxed">{service.summary}</p>
+              {detailed ? (
+                <>
+                  <p className="mt-4 text-[15px] leading-relaxed text-muted">
+                    <span className="font-semibold text-fg">A good fit if </span>
+                    {service.goodFit.charAt(0).toLowerCase() + service.goodFit.slice(1)}
+                  </p>
+                  <div className="mt-6">
+                    <TextLink href="/contact">
+                      Get a quote <ArrowRight />
+                    </TextLink>
+                  </div>
+                </>
+              ) : null}
             </div>
-
-            <h3 className="mt-8 text-[1.75rem] leading-tight font-semibold tracking-[-0.03em]">{service.title}</h3>
-            <p className="mt-3 text-[17px] leading-relaxed text-muted">{service.summary}</p>
-
-            <ul className="mt-7 grid gap-3 border-t border-line pt-7 text-[15px] sm:grid-cols-2 sm:gap-x-6">
+            <ul className="grid content-start gap-x-8 gap-y-2.5 text-[15px] leading-snug sm:grid-cols-2 lg:col-span-6 lg:col-start-7">
               {service.includes.map((item) => (
-                <li key={item} className="flex gap-2.5">
-                  <span className="mt-px flex size-5 shrink-0 items-center justify-center rounded-full bg-honey text-walnut">
-                    <Check className="size-3" />
-                  </span>
+                <li key={item} className="flex gap-3">
+                  <span aria-hidden="true" className="mt-[0.6em] h-px w-3 shrink-0 bg-brass" />
                   {item}
                 </li>
               ))}
             </ul>
-
-            <p className="mt-7 rounded-2xl bg-raised px-5 py-4 text-[15px] leading-relaxed text-muted">
-              <span className="font-semibold text-fg">Great for: </span>
-              {service.goodFit}
-            </p>
-
-            <div className="mt-auto pt-7">
-              <TextLink href="/contact">
-                Get a quote <ArrowRight />
-              </TextLink>
-            </div>
-          </article>
-        );
-      })}
+          </div>
+        </article>
+      ))}
     </div>
   );
 }
 
-/** The extras (business cards, branding, email) as smaller cards. */
-export function ExtrasGrid({ headingLevel = "h4" }: { headingLevel?: "h3" | "h4" }) {
+/** The extras (business cards, branding, email) as a ruled list with prices on the right. */
+export function ExtrasList({
+  headingLevel = "h4",
+  className = "",
+}: {
+  headingLevel?: "h3" | "h4";
+  className?: string;
+}) {
   const Heading = headingLevel;
   return (
-    <ul className="mt-6 grid gap-5 md:grid-cols-3">
-      {extras.map((extra) => {
-        const p = price(extra.price);
-        const Icon = serviceIcons[extra.id] ?? Browser;
-        return (
-          <li key={extra.id} id={extra.id} className="scroll-mt-28 rounded-3xl border border-line bg-surface/60 p-7">
-            <div className="flex items-center justify-between gap-4">
-              <span className="flex size-10 items-center justify-center rounded-xl bg-raised text-walnut">
-                <Icon className="size-5" />
-              </span>
-              <p className="rounded-full bg-raised px-3 py-1 text-[13px] font-semibold text-brass-deep">
-                {p.text}
-              </p>
-            </div>
-            <Heading className="mt-5 text-xl font-semibold tracking-[-0.02em]">{extra.title}</Heading>
-            <p className="mt-2 text-[15px] leading-relaxed text-muted">{extra.summary}</p>
-          </li>
-        );
-      })}
+    <ul className={`border-b border-line ${className}`}>
+      {extras.map((extra) => (
+        <li
+          key={extra.id}
+          id={extra.id}
+          className="grid scroll-mt-28 gap-x-8 gap-y-2 border-t border-line py-5 md:grid-cols-12 md:items-baseline"
+        >
+          <Heading className="font-serif text-[1.55rem] leading-tight tracking-[-0.015em] md:col-span-4">
+            {extra.title}
+          </Heading>
+          <p className="text-[15px] leading-relaxed text-muted md:col-span-6">{extra.summary}</p>
+          <p className="text-[15px] font-medium md:col-span-2 md:text-right">{price(extra.price).text}</p>
+        </li>
+      ))}
     </ul>
   );
 }

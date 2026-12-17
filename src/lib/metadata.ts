@@ -6,7 +6,7 @@ const previewImage = {
   url: "/opengraph-image.png",
   width: 1200,
   height: 630,
-  alt: 'The Mortise & Co. website: "Websites that work as hard as you do." beside client websites shown in browser windows and on a phone.',
+  alt: 'Mortise & Co.: "Solid websites for small businesses & churches." beside screenshots of four client websites, one on a phone.',
 };
 
 /**

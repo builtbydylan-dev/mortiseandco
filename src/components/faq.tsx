@@ -1,60 +1,56 @@
 import { faq, type FaqItem } from "@/content/faq";
 import { site } from "@/content/site";
-import { ArrowRight, Mark, Plus, SectionLabel, TextLink } from "./ui";
+import { ArrowRight, Plus, TextLink } from "./ui";
 
 /** Homepage section: the most-asked questions, with a link to the full FAQ page. */
 export function Faq() {
   return (
     <section id="faq" aria-labelledby="faq-title">
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-4 py-24 sm:px-6 sm:py-28 lg:grid-cols-[minmax(0,360px)_1fr] lg:gap-16 lg:py-32">
-        <div className="reveal lg:sticky lg:top-28 lg:self-start">
-          <SectionLabel label="FAQ" />
-          <h2
-            id="faq-title"
-            className="mark-scope mt-5 text-[clamp(2.25rem,4.8vw,3.75rem)] leading-[1.04] font-semibold tracking-[-0.04em] text-balance"
-          >
-            Questions, <Mark>answered</Mark>
-          </h2>
-          <p className="mt-5 text-lg leading-relaxed text-muted">
-            Straight answers to the things people ask us most. Don&apos;t see yours?
-          </p>
-          <div className="mt-5 flex flex-col items-start gap-3">
-            <TextLink href="/faq">
-              See all questions <ArrowRight />
-            </TextLink>
-            <TextLink href="#contact">
-              Ask us directly <ArrowRight />
-            </TextLink>
+      <div className="site-wrap py-20 sm:py-24 lg:py-28">
+        <div className="grid gap-x-8 gap-y-10 border-t border-fg/80 pt-5 lg:grid-cols-12">
+          <div className="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
+            <p className="text-[14px] font-medium text-muted">FAQ</p>
+            <h2 id="faq-title" className="heading mt-4 text-[clamp(2.4rem,5vw,4.25rem)]">
+              Common questions
+            </h2>
+            <p className="mt-5 max-w-sm text-[17px] leading-relaxed text-muted">
+              Don&apos;t see yours? Ask us. We reply {site.replyTime}.
+            </p>
+            <div className="mt-6 flex flex-col items-start gap-3">
+              <TextLink href="/faq">
+                All questions <ArrowRight />
+              </TextLink>
+              <TextLink href="#contact">
+                Ask a question <ArrowRight />
+              </TextLink>
+            </div>
           </div>
-          <p className="mt-3 text-[15px] text-muted">We reply {site.replyTime}.</p>
-        </div>
 
-        <div className="reveal">
-          <FaqList items={faq.filter((item) => item.home)} />
+          <div className="lg:col-span-7 lg:col-start-6">
+            <FaqList items={faq.filter((item) => item.home)} firstRule={false} />
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-/** Questions as cards that open to show the answer. */
-export function FaqList({ items }: { items: FaqItem[] }) {
+/**
+ * Questions as a ruled list; each opens to show its answer. `firstRule={false}` drops the line above
+ * the first question, for lists that sit right under a section's own rule.
+ */
+export function FaqList({ items, firstRule = true }: { items: FaqItem[]; firstRule?: boolean }) {
   return (
-    <div className="grid content-start gap-3">
+    <div className={`border-b border-line-strong ${firstRule ? "" : "[&>details:first-child]:border-t-0"}`}>
       {items.map((item) => (
-        <details
-          key={item.q}
-          className="faq-item group rounded-2xl border border-line bg-surface transition-[border-color,box-shadow] open:border-line-strong open:shadow-[0_18px_40px_-30px_rgb(28_21_16_/_0.45)] hover:border-line-strong"
-        >
-          <summary className="flex cursor-pointer list-none items-center gap-4 px-5 py-5 sm:px-6">
-            <span className="flex-1 text-[17px] leading-snug font-semibold tracking-[-0.015em] sm:text-lg">
+        <details key={item.q} className="faq-item group border-t border-line-strong">
+          <summary className="flex cursor-pointer list-none items-start gap-6 py-5 transition-colors hover:text-walnut">
+            <span className="flex-1 font-serif text-[clamp(1.25rem,1.9vw,1.5rem)] leading-snug tracking-[-0.01em]">
               {item.q}
             </span>
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-raised text-walnut transition-colors group-open:bg-walnut group-open:text-accent-ink">
-              <Plus className="faq-marker size-4 transition-transform duration-300" />
-            </span>
+            <Plus className="faq-marker mt-1 size-5 shrink-0 text-walnut" />
           </summary>
-          <p className="max-w-2xl px-5 pb-6 text-[16px] leading-relaxed text-muted sm:px-6 sm:pr-16">{item.a}</p>
+          <p className="max-w-2xl pr-10 pb-6 text-[16px] leading-relaxed text-muted">{item.a}</p>
         </details>
       ))}
     </div>

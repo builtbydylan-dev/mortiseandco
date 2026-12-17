@@ -1,6 +1,6 @@
 import { CtaBand, JsonLd, PageHero } from "@/components/page-parts";
 import { ProjectCard } from "@/components/project-card";
-import { ArrowRight, ButtonLink, Mark } from "@/components/ui";
+import { ArrowRight, ButtonLink } from "@/components/ui";
 import { projects } from "@/content/projects";
 import { pageMetadata } from "@/lib/metadata";
 import { siteUrl } from "@/lib/site-url";
@@ -18,25 +18,19 @@ export default function WorkPage() {
       <PageHero
         crumbs={[{ name: "Work", path: "/work" }]}
         label="Our work"
-        title={
-          <>
-            Real sites, <Mark>live right now</Mark>
-          </>
-        }
+        title="Our work"
         intro="Websites we've designed and built for businesses and ministries. Every one is live, so you can click through and try it yourself."
         actions={
           <ButtonLink href="/contact">
-            Start your project <ArrowRight />
+            Start a project <ArrowRight />
           </ButtonLink>
         }
       />
 
       <section aria-label="Projects">
-        <div className="mx-auto grid max-w-6xl gap-x-12 gap-y-20 px-4 pb-24 sm:px-6 sm:pb-28 md:grid-cols-2 lg:gap-x-16 lg:pb-32">
+        <div className="site-wrap grid gap-x-12 gap-y-20 pb-20 sm:pb-24 md:grid-cols-2 lg:gap-x-16 lg:pb-28">
           {projects.map((project) => (
-            <div key={project.slug} className="reveal">
-              <ProjectCard project={project} />
-            </div>
+            <ProjectCard key={project.slug} project={project} />
           ))}
         </div>
       </section>

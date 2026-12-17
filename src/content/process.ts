@@ -47,21 +47,22 @@ export const needs = [
   { title: "Your domain login", body: "If you already own one. If you don't, we'll help you pick and register one." },
 ];
 
+/** "How we work", in the About section. */
 export const principles = [
   {
-    title: "You work with Dylan, directly",
-    body: "No account managers or hand-offs. Dylan is your point of contact from start to finish, with our designer on hand for logos and branding.",
+    title: "One person to talk to",
+    body: "No account managers or hand-offs. Dylan is your contact from start to finish, with our designer on hand for logos and branding.",
   },
   {
-    title: "Fast by default",
-    body: "Lean, modern code that loads quickly on any phone, which keeps visitors around and helps you rank.",
+    title: "Quick to load",
+    body: "Lean code that loads fast on any phone, which keeps visitors around and helps you show up on Google.",
   },
   {
-    title: "Plain English, always",
-    body: "Clear updates and no jargon. You'll always know what's happening, what's next and why.",
+    title: "Updates you can follow",
+    body: "No jargon. You'll know what's happening, what's next and why.",
   },
   {
-    title: "You own everything",
-    body: "Your domain, your code, your content. No lock-in and no monthly fees you didn't sign up for.",
+    title: "You own it",
+    body: "Your domain, your code and your content. No lock-in, and no monthly fees you didn't agree to.",
   },
 ];

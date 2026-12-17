@@ -1,6 +1,5 @@
 import { ContactPanel } from "@/components/contact";
 import { PageHero } from "@/components/page-parts";
-import { Mark } from "@/components/ui";
 import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -16,12 +15,8 @@ export default function ContactPage() {
       <PageHero
         crumbs={[{ name: "Contact", path: "/contact" }]}
         label="Contact"
-        title={
-          <>
-            Let&apos;s build your <Mark>website</Mark>
-          </>
-        }
-        intro="Tell us a little about your business or ministry and what you need. There's no commitment, just a conversation."
+        title="Start a project"
+        intro="Tell us a little about your business or ministry and what you need. A few lines is plenty, and there's no commitment."
       >
         <div className="mt-14 sm:mt-16">
           <ContactPanel headingLevel="h2" />

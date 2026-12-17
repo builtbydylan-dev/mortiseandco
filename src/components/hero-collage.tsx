@@ -2,22 +2,46 @@
 
 import Image from "next/image";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import { site } from "@/content/site";
-import { BrowserFrame, PhoneFrame, Seal } from "./ui";
+import { PhoneFrame, ScreenFrame } from "./ui";
 
-/** One layer of the collage. With a mouse, layers drift with the pointer; deeper layers move more. */
-function Layer({ depth, className, children }: { depth: number; className: string; children: ReactNode }) {
+/**
+ * One layer of the collage. It settles in on load, then (with a mouse) drifts with the pointer;
+ * deeper layers move more.
+ */
+function Layer({
+  depth,
+  delay,
+  className,
+  children,
+}: {
+  depth: number;
+  delay: number;
+  className: string;
+  children: ReactNode;
+}) {
   const style = {
     translate: `calc(var(--px, 0) * ${depth * 12}px) calc(var(--py, 0) * ${depth * 9}px)`,
   } as CSSProperties;
   return (
     <div className={`absolute transition-[translate] duration-700 ease-out ${className}`} style={style}>
-      {children}
+      <div className="settle" style={{ "--delay": `${delay}ms` } as CSSProperties}>
+        {children}
+      </div>
     </div>
   );
 }
 
-/** Real client sites, layered: three in browser windows, one on a phone, plus who you'll work with. */
+function Shot({ src, alt, sizes, preload = false }: { src: string; alt: string; sizes: string; preload?: boolean }) {
+  return (
+    <ScreenFrame className="shadow-[0_28px_50px_-30px_rgb(28_21_16_/_0.55)]">
+      <div className="relative aspect-[16/10]">
+        <Image src={src} alt={alt} fill sizes={sizes} preload={preload} className="object-cover object-top" />
+      </div>
+    </ScreenFrame>
+  );
+}
+
+/** Real client sites, layered: three on a computer screen, one on a phone. */
 export function HeroCollage() {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -45,81 +69,40 @@ export function HeroCollage() {
   }, []);
 
   return (
-    <div
-      ref={ref}
-      className="relative mx-auto aspect-[6/5] w-full max-w-[600px] motion-safe:animate-rise motion-safe:[animation-delay:150ms]"
-    >
-      <Layer depth={0.4} className="top-0 left-0 w-[62%] -rotate-3">
-        <BrowserFrame url="thewellproductions.com">
-          <div className="relative aspect-[16/10]">
-            <Image
-              src="/work/the-well-productions.jpg"
-              alt="The Well Productions website"
-              fill
-              sizes="(min-width: 1024px) 380px, 62vw"
-              className="object-cover object-top"
-            />
-          </div>
-        </BrowserFrame>
-      </Layer>
-
-      <Layer depth={0.6} className="top-[7%] right-0 w-[56%] rotate-3">
-        <BrowserFrame url="ministryroots.com">
-          <div className="relative aspect-[16/10]">
-            <Image
-              src="/work/ministry-roots.jpg"
-              alt="Ministry Roots website"
-              fill
-              sizes="(min-width: 1024px) 340px, 56vw"
-              className="object-cover object-top"
-            />
-          </div>
-        </BrowserFrame>
-      </Layer>
-
-      <Layer depth={1} className="bottom-[9%] left-[6%] z-10 w-[71%]">
-        <BrowserFrame url="mavonbeauty.com">
-          <div className="relative aspect-[16/10]">
-            <Image
-              src="/work/mavon-beauty.jpg"
-              alt="MAVON Beauty website"
-              fill
-              preload
-              sizes="(min-width: 1024px) 430px, 71vw"
-              className="object-cover object-top"
-            />
-          </div>
-        </BrowserFrame>
-      </Layer>
-
-      <Layer depth={1.6} className="right-[1%] bottom-0 z-20 w-[23%] rotate-[5deg]">
-        <PhoneFrame
-          src="/work/samudio-auto-mobile.jpg"
-          alt="Samudio Auto website on a phone"
-          sizes="(min-width: 1024px) 140px, 23vw"
-          className="bob-late"
-        />
-      </Layer>
-
-      <Layer depth={0.8} className="-top-[6%] right-[9%] z-30 w-[16%] max-w-24 min-w-14">
-        <Seal id="hero-seal" className="relative aspect-square w-full drop-shadow-[0_12px_20px_rgb(28_21_16_/_0.35)]" />
-      </Layer>
-
-      <Layer depth={1.3} className="-bottom-[4%] -left-[1%] z-30 sm:-left-[4%]">
-        <div className="bob flex items-center gap-3 rounded-2xl border border-line bg-surface/95 py-2.5 pr-4 pl-2.5 shadow-[0_18px_40px_-18px_rgb(28_21_16_/_0.5)] backdrop-blur">
-          <Image
-            src={site.avatar}
-            alt=""
-            width={48}
-            height={48}
-            className="size-10 rounded-full object-cover sm:size-11"
+    <figure>
+      <div ref={ref} className="relative aspect-[16/11] w-full">
+        <Layer depth={0.4} delay={450} className="top-0 left-0 w-[56%]">
+          <Shot
+            src="/work/the-well-productions.jpg"
+            alt="The Well Productions website"
+            sizes="(min-width: 1024px) 440px, 56vw"
           />
-          <div>
-            <p className="text-[14px] leading-tight font-semibold">{site.owner}</p>
-            <p className="mt-0.5 text-[12px] leading-tight text-muted">Founder · your main contact</p>
-          </div>
-        </div>
-      </Layer>
-    </div>
+        </Layer>
+
+        <Layer depth={0.6} delay={550} className="top-[9%] right-0 w-[50%]">
+          <Shot src="/work/ministry-roots.jpg" alt="Ministry Roots website" sizes="(min-width: 1024px) 390px, 50vw" />
+        </Layer>
+
+        <Layer depth={1} delay={650} className="bottom-[3%] left-[12%] z-10 w-[64%]">
+          <Shot
+            src="/work/mavon-beauty.jpg"
+            alt="MAVON Beauty website"
+            sizes="(min-width: 1024px) 500px, 64vw"
+            preload
+          />
+        </Layer>
+
+        <Layer depth={1.5} delay={800} className="right-[4%] bottom-0 z-20 w-[19%]">
+          <PhoneFrame
+            src="/work/samudio-auto-mobile.jpg"
+            alt="Samudio Auto website on a phone"
+            sizes="(min-width: 1024px) 150px, 19vw"
+          />
+        </Layer>
+      </div>
+      <figcaption className="mt-6 text-[13px] leading-snug text-muted lg:text-right">
+        Recent sites for MAVON Beauty, The Well Productions, Ministry Roots and Samudio Auto.
+      </figcaption>
+    </figure>
   );
 }

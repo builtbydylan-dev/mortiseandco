@@ -1,8 +1,6 @@
-import Image from "next/image";
 import { AboutBody } from "@/components/about";
-import { Stats } from "@/components/hero";
 import { CtaBand, PageHero } from "@/components/page-parts";
-import { ArrowRight, ButtonLink, Mark, Palette, Section } from "@/components/ui";
+import { ArrowRight, ButtonLink, Section, TextLink } from "@/components/ui";
 import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -13,80 +11,59 @@ export const metadata = pageMetadata({
   path: "/about",
 });
 
+const team = [
+  {
+    name: site.owner,
+    role: "Founder · Design and development",
+    body: "Plans, designs and builds every site, and stays your main contact after launch.",
+  },
+  {
+    name: "Our designer",
+    role: "Logos and branding",
+    body: "Designs logos, colors and type, so your website and your brand look like they belong together.",
+  },
+];
+
 export default function AboutPage() {
   return (
     <main id="main">
       <PageHero
         crumbs={[{ name: "About", path: "/about" }]}
         label="About"
-        title={
-          <>
-            A small studio that builds <Mark>solid websites</Mark>
-          </>
-        }
+        title="A small studio that builds solid websites"
         intro={`Mortise & Co. is a small web studio in ${site.location}. We design, build and look after websites for small businesses, churches & ministries, and startups, nearby and anywhere online.`}
         actions={
           <>
             <ButtonLink href="/contact">
-              Get a free quote <ArrowRight />
+              Start a project <ArrowRight />
             </ButtonLink>
-            <ButtonLink href="/work" variant="secondary">
-              See our work
-            </ButtonLink>
+            <TextLink href="/work">See our work</TextLink>
           </>
         }
-      >
-        <div className="mt-16">
-          <Stats />
-        </div>
-      </PageHero>
+      />
 
-      <Section
-        id="founder"
-        label="Founder"
-        tone="cream"
-        title={
-          <>
-            Meet <Mark>Dylan</Mark>, our founder
-          </>
-        }
-      >
+      <Section id="founder" label="Founder" tone="cream" title="You'll work with Dylan">
         <AboutBody />
       </Section>
 
       <Section
         id="team"
         label="The team"
-        title={
-          <>
-            A small team, <Mark>on purpose</Mark>
-          </>
-        }
-        intro="You won't be passed between departments. Dylan is your point of contact from start to finish, with our designer on hand for logos and branding."
+        title="A small team, on purpose"
+        intro="You won't be passed between departments. Dylan is your contact from start to finish, with our designer on hand for logos and branding."
       >
-        <ul className="grid gap-5 md:grid-cols-2">
-          <li className="flex gap-5 rounded-3xl border border-line bg-surface p-7">
-            <Image src={site.avatar} alt="" width={72} height={72} className="size-[72px] shrink-0 rounded-full object-cover" />
-            <div>
-              <h3 className="text-xl leading-snug font-semibold tracking-[-0.02em]">{site.owner}</h3>
-              <p className="mt-1 text-[15px] font-medium text-brass-deep">Founder · Design & development</p>
-              <p className="mt-3 leading-relaxed text-muted">
-                Plans, designs and builds every site, and stays your main contact after launch.
+        <ul className="border-b border-line-strong">
+          {team.map((person) => (
+            <li key={person.name} className="grid gap-x-8 gap-y-3 border-t border-line-strong py-7 lg:grid-cols-12">
+              <div className="lg:col-span-4">
+                <h3 className="heading text-[clamp(1.7rem,2.4vw,2.1rem)]">{person.name}</h3>
+                <p className="mt-1 text-[14px] text-muted">{person.role}</p>
+              </div>
+              <p className="max-w-xl text-[17px] leading-relaxed text-muted lg:col-span-7 lg:col-start-6 lg:pt-1">
+                {person.body}
               </p>
-            </div>
-          </li>
-          <li className="flex gap-5 rounded-3xl border border-line bg-surface p-7">
-            <span className="flex size-[72px] shrink-0 items-center justify-center rounded-full bg-honey text-walnut">
-              <Palette className="size-8" />
-            </span>
-            <div>
-              <h3 className="text-xl leading-snug font-semibold tracking-[-0.02em]">Our designer</h3>
-              <p className="mt-1 text-[15px] font-medium text-brass-deep">Logos & branding</p>
-              <p className="mt-3 leading-relaxed text-muted">
-                Designs logos, colors and type, so your website and your brand look like they belong together.
-              </p>
-            </div>
-          </li>
+            </li>
+          ))}
         </ul>
       </Section>
 

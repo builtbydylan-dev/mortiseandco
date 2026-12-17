@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CtaBand, JsonLd, PageHero } from "@/components/page-parts";
 import { hostOf, ProjectShowcase } from "@/components/project-card";
-import { ArrowRight, ArrowUpRight, ButtonLink, Check, Mark, PhoneFrame, SectionLabel, TextLink } from "@/components/ui";
+import { ArrowRight, ArrowUpRight, ButtonLink, PhoneFrame, ScreenFrame, TextLink } from "@/components/ui";
 import { getProject, projects } from "@/content/projects";
 import { pageMetadata } from "@/lib/metadata";
 import { siteUrl } from "@/lib/site-url";
@@ -45,90 +45,77 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
                 Visit {hostOf(project.url)} <ArrowUpRight />
               </ButtonLink>
             ) : null}
-            <ButtonLink href="/contact" variant="secondary">
-              Start a project like this
-            </ButtonLink>
+            <TextLink href="/contact">
+              Start a project like this <ArrowRight />
+            </TextLink>
           </>
         }
       >
-        <div className="mt-16 lg:mt-20">
+        <div className="mt-14 lg:mt-20">
           <ProjectShowcase
             project={project}
-            sizes="(min-width: 1152px) 1104px, 100vw"
-            phoneSizes="(min-width: 1024px) 254px, 24vw"
+            sizes="(min-width: 1280px) 1184px, 100vw"
+            phoneSizes="(min-width: 1024px) 260px, 24vw"
             preload
           />
         </div>
       </PageHero>
 
       <section aria-labelledby="built-title">
-        <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 sm:py-24 lg:grid-cols-2 lg:gap-20">
-          <div className="reveal">
-            <SectionLabel label="The goal" />
-            <p className="mt-5 text-[clamp(1.5rem,2.6vw,2.1rem)] leading-[1.25] font-medium tracking-[-0.03em] text-balance">
-              {project.goal}
-            </p>
-            <h2 className="mt-12 text-[13px] font-semibold tracking-[0.16em] text-muted uppercase">Services</h2>
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {project.tags.map((tag) => (
-                <li key={tag} className="rounded-full border border-line-strong bg-surface px-4 py-1.5 text-[15px] font-medium">
-                  {tag}
-                </li>
-              ))}
-            </ul>
-          </div>
+        <div className="site-wrap pb-20 sm:pb-24 lg:pb-28">
+          <div className="grid gap-x-8 gap-y-12 border-t border-fg/80 pt-5 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <h2 className="text-[14px] font-medium text-muted">The goal</h2>
+              <p className="heading mt-4 text-[clamp(1.6rem,2.6vw,2.2rem)] leading-[1.22]">{project.goal}</p>
+              <h2 className="mt-10 text-[14px] font-medium text-muted">Services</h2>
+              <p className="mt-2 text-[16px]">{project.tags.join(" / ")}</p>
+            </div>
 
-          <div className="reveal">
-            <h2 id="built-title" className="text-[clamp(1.75rem,3vw,2.25rem)] leading-tight font-semibold tracking-[-0.03em]">
-              What we built
-            </h2>
-            <ul className="mt-6 grid gap-3">
-              {project.highlights.map((h) => (
-                <li key={h} className="flex gap-3 rounded-2xl border border-line bg-surface px-5 py-4 text-[16px]">
-                  <span className="mt-px flex size-6 shrink-0 items-center justify-center rounded-full bg-honey text-walnut">
-                    <Check className="size-3.5" />
-                  </span>
-                  {h}
-                </li>
-              ))}
-            </ul>
-            {project.results?.length ? (
-              <>
-                <h2 className="mt-12 text-[clamp(1.5rem,2.4vw,1.9rem)] leading-tight font-semibold tracking-[-0.03em]">
-                  Where it is now
-                </h2>
-                <ul className="mt-5 grid gap-3">
-                  {project.results.map((r) => (
-                    <li key={r} className="flex gap-3 text-[16px] leading-relaxed">
-                      <Check className="mt-1 size-4 shrink-0 text-brass-deep" />
-                      {r}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : null}
+            <div className="lg:col-span-6 lg:col-start-7">
+              <h2 id="built-title" className="text-[14px] font-medium text-muted">
+                What we built
+              </h2>
+              <ul className="mt-4 border-b border-line-strong">
+                {project.highlights.map((h) => (
+                  <li key={h} className="flex gap-3 border-t border-line-strong py-3.5 text-[16px] leading-snug">
+                    <span aria-hidden="true" className="mt-[0.6em] h-px w-3 shrink-0 bg-brass" />
+                    {h}
+                  </li>
+                ))}
+              </ul>
+              {project.results?.length ? (
+                <>
+                  <h2 className="mt-10 text-[14px] font-medium text-muted">Where it is now</h2>
+                  <ul className="mt-4 grid gap-2.5">
+                    {project.results.map((r) => (
+                      <li key={r} className="flex gap-3 text-[16px] leading-relaxed">
+                        <span aria-hidden="true" className="mt-[0.7em] h-px w-3 shrink-0 bg-brass" />
+                        {r}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
+            </div>
           </div>
         </div>
       </section>
 
       {project.mobileImage ? (
         <section aria-labelledby="phone-title" className="overflow-hidden bg-raised">
-          <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 sm:py-24 md:grid-cols-[minmax(0,300px)_1fr] lg:gap-20">
+          <div className="site-wrap grid items-center gap-12 py-20 sm:py-24 md:grid-cols-12 md:gap-8 lg:py-28">
             <PhoneFrame
               src={project.mobileImage}
               alt={`The ${project.name} website on a phone`}
               sizes="(min-width: 768px) 300px, 70vw"
-              className="reveal mx-auto w-[min(300px,70vw)] -rotate-2"
+              className="mx-auto w-[min(300px,70vw)] md:col-span-5 lg:col-span-4"
             />
-            <div className="reveal">
-              <SectionLabel label="On a phone" />
-              <h2
-                id="phone-title"
-                className="mark-scope mt-5 text-[clamp(2rem,4vw,3rem)] leading-[1.06] font-semibold tracking-[-0.04em] text-balance"
-              >
-                Made for the phone <Mark>in their pocket</Mark>
+            <div className="md:col-span-7 lg:col-span-6 lg:col-start-6">
+              <p className="text-[14px] font-medium text-muted">On a phone</p>
+              <h2 id="phone-title" className="heading mt-4 text-[clamp(2.2rem,4.4vw,3.6rem)]">
+                Built for phones first
               </h2>
-              <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">
+              <p className="mt-5 max-w-xl text-[18px] leading-relaxed text-muted">
                 Every site we build is designed for phones first, then for tablets and computers, so it&apos;s quick
                 and easy to use wherever people find you.
               </p>
@@ -145,39 +132,38 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
       ) : null}
 
       <section aria-labelledby="more-title">
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <h2 id="more-title" className="text-[clamp(1.75rem,3vw,2.25rem)] leading-tight font-semibold tracking-[-0.03em]">
+        <div className="site-wrap py-20 sm:py-24 lg:py-28">
+          <div className="flex flex-col gap-4 border-t border-fg/80 pt-5 sm:flex-row sm:items-end sm:justify-between">
+            <h2 id="more-title" className="heading text-[clamp(2rem,3.6vw,3rem)]">
               More of our work
             </h2>
             <TextLink href="/work">
               All projects <ArrowRight />
             </TextLink>
           </div>
-          <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {others.map((p) => (
               <li key={p.slug}>
-                <Link
-                  href={`/work/${p.slug}`}
-                  className="group flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-surface transition-[border-color,box-shadow] hover:border-line-strong hover:shadow-[0_24px_50px_-34px_rgb(28_21_16_/_0.5)]"
-                >
-                  <span className="relative block aspect-[16/10] overflow-hidden border-b border-line bg-raised">
-                    {p.image ? (
-                      <Image
-                        src={p.image}
-                        alt=""
-                        fill
-                        sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
-                        className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
-                      />
-                    ) : null}
-                  </span>
-                  <span className="flex flex-1 flex-col p-6">
-                    <span className="text-[12px] font-semibold tracking-[0.16em] text-brass-deep uppercase">{p.client}</span>
-                    <span className="mt-2 text-xl font-semibold tracking-[-0.02em]">{p.name}</span>
-                    <span className="mt-auto inline-flex items-center gap-2 pt-4 text-[15px] font-semibold text-walnut">
-                      {p.slug === next.slug ? "Next project" : "See the project"} <ArrowRight />
+                <Link href={`/work/${p.slug}`} className="group block">
+                  <ScreenFrame>
+                    <span className="relative block aspect-[16/10]">
+                      {p.image ? (
+                        <Image
+                          src={p.image}
+                          alt=""
+                          fill
+                          sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
+                          className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
+                        />
+                      ) : null}
                     </span>
+                  </ScreenFrame>
+                  <span className="mt-4 block text-[14px] text-muted">{p.client}</span>
+                  <span className="heading mt-1 block text-[1.75rem] decoration-1 underline-offset-[5px] group-hover:underline">
+                    {p.name}
+                  </span>
+                  <span className="mt-3 inline-flex items-center gap-2 text-[15px] font-semibold text-walnut">
+                    {p.slug === next.slug ? "Next project" : "See the project"} <ArrowRight />
                   </span>
                 </Link>
               </li>
@@ -186,14 +172,7 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
         </div>
       </section>
 
-      <CtaBand
-        title={
-          <>
-            Want a site <Mark>like this</Mark>?
-          </>
-        }
-        secondary={{ label: "Our services", href: "/services" }}
-      />
+      <CtaBand title="Want a site like this?" secondary={{ label: "Our services", href: "/services" }} />
 
       <JsonLd
         data={{

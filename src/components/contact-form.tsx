@@ -11,7 +11,7 @@ const initialState: InquiryState = { status: "idle" };
 const FIELD_ORDER: InquiryField[] = ["name", "email", "business", "need", "timeline", "message"];
 
 const inputClass =
-  "w-full rounded-xl border border-line-strong bg-surface px-4 py-3 text-[16px] text-fg placeholder:text-faint/80 outline-none transition-[border-color,box-shadow] duration-150 hover:border-fg/25 focus:border-accent focus:shadow-[0_0_0_4px_rgb(176_132_58_/_0.22)] aria-[invalid=true]:border-rose";
+  "w-full rounded-md border border-fg/20 bg-surface px-4 py-3 text-[16px] text-fg placeholder:text-faint/80 outline-none transition-[border-color,box-shadow] duration-150 hover:border-fg/40 focus:border-walnut focus:shadow-[0_0_0_3px_rgb(176_132_58_/_0.28)] aria-[invalid=true]:border-rose";
 
 export function ContactForm() {
   const [state, formAction, pending] = useActionState(sendInquiry, initialState);
@@ -35,14 +35,13 @@ export function ContactForm() {
 
   if (state.status === "success") {
     return (
-      <div role="status" className="py-6 text-center">
-        <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-accent-soft text-accent">
-          <Check className="size-7" />
-        </span>
-        <p className="mt-5 text-2xl font-semibold tracking-[-0.02em]">Thanks, your message is on its way!</p>
-        <p className="mx-auto mt-3 max-w-md text-[17px] leading-relaxed text-muted">
-          We&apos;ll get back to you at <span className="font-semibold text-fg">{state.email}</span>{" "}
-          {site.replyTime}. Talk soon!
+      <div role="status" className="py-4">
+        <p className="flex items-center gap-2 text-[14px] font-medium text-muted">
+          <Check className="size-4 text-walnut" /> Message sent
+        </p>
+        <p className="heading mt-4 text-[clamp(1.9rem,3vw,2.5rem)]">Thanks, we&apos;ve got it.</p>
+        <p className="mt-3 max-w-md text-[17px] leading-relaxed text-muted">
+          We&apos;ll write back to <span className="font-semibold text-fg">{state.email}</span> {site.replyTime}.
         </p>
       </div>
     );
@@ -62,7 +61,7 @@ export function ContactForm() {
   return (
     <form ref={formRef} action={formAction} onSubmit={onSubmit} noValidate className="grid gap-5">
       {state.status === "error" ? (
-        <p role="alert" className="rounded-xl border border-rose/30 bg-rose/5 px-4 py-3 text-[15px] text-rose">
+        <p role="alert" className="rounded-md border border-rose/30 bg-rose/5 px-4 py-3 text-[15px] text-rose">
           {state.message}
         </p>
       ) : null}
@@ -118,7 +117,7 @@ export function ContactForm() {
           {NEEDS.map((n, i) => (
             <label
               key={n.value}
-              className="flex cursor-pointer items-center gap-3 rounded-xl border border-line-strong bg-surface px-4 py-3 text-[15px] text-fg transition-colors hover:border-fg/25 has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:focus-visible]:shadow-[0_0_0_4px_rgb(176_132_58_/_0.3)]"
+              className="flex cursor-pointer items-center gap-3 rounded-md border border-fg/20 bg-surface px-4 py-3 text-[15px] text-fg transition-colors hover:border-fg/40 has-[:checked]:border-walnut has-[:checked]:bg-accent-soft has-[:focus-visible]:shadow-[0_0_0_3px_rgb(176_132_58_/_0.35)]"
             >
               <input
                 type="radio"
@@ -130,9 +129,9 @@ export function ContactForm() {
               />
               <span
                 aria-hidden="true"
-                className="flex size-[18px] shrink-0 items-center justify-center rounded-full border-2 border-line-strong peer-checked:border-accent peer-checked:[&>span]:scale-100"
+                className="flex size-[18px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-fg/35 peer-checked:border-walnut peer-checked:[&>span]:scale-100"
               >
-                <span className="size-2 scale-0 rounded-full bg-accent transition-transform" />
+                <span className="size-2 scale-0 rounded-full bg-walnut transition-transform" />
               </span>
               {n.label}
             </label>
@@ -203,7 +202,7 @@ export function ContactForm() {
             </>
           )}
         </button>
-        <p className="text-sm text-muted">We reply {site.replyTime}. No spam, ever.</p>
+        <p className="text-sm text-muted">We reply {site.replyTime}.</p>
       </div>
     </form>
   );

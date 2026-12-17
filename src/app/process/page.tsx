@@ -1,6 +1,6 @@
 import { FaqList } from "@/components/faq";
 import { CtaBand, PageHero } from "@/components/page-parts";
-import { ArrowRight, ButtonLink, Check, Mark, Section, TextLink } from "@/components/ui";
+import { ArrowRight, ButtonLink, Section, TextLink } from "@/components/ui";
 import { faq } from "@/content/faq";
 import { needs, process } from "@/content/process";
 import { site } from "@/content/site";
@@ -25,13 +25,9 @@ export default function ProcessPage() {
     <main id="main">
       <PageHero
         crumbs={[{ name: "Process", path: "/process" }]}
-        label="How it works"
-        title={
-          <>
-            Simple, from the first call to <Mark>launch day</Mark>
-          </>
-        }
-        intro="A clear, predictable process. Here's what happens at each step, and what we'll need from you along the way."
+        label="Process"
+        title="How it works"
+        intro="Four steps from the first call to launch day. Here's what happens at each one, and what we'll need from you along the way."
         actions={
           <ButtonLink href="/contact">
             Book a free intro call <ArrowRight />
@@ -40,49 +36,35 @@ export default function ProcessPage() {
       />
 
       <section aria-labelledby="steps-title">
-        <div className="mx-auto max-w-6xl px-4 pb-24 sm:px-6 sm:pb-28 lg:pb-32">
+        <div className="site-wrap pb-20 sm:pb-24 lg:pb-28">
           <h2 id="steps-title" className="sr-only">
             The four steps
           </h2>
-          <div className="relative">
-            {/* The line joining the step numbers, showing in the gaps between the cards. */}
-            <div
-              aria-hidden="true"
-              className="absolute top-12 bottom-12 left-[54px] hidden w-0.5 bg-gradient-to-b from-brass via-brass-light to-brass sm:block"
-            />
-            <ol className="relative grid gap-6">
-              {process.map((step, i) => (
-                <li
-                  key={step.title}
-                  className="reveal relative grid gap-6 rounded-3xl border border-line bg-surface p-6 shadow-[0_24px_60px_-44px_rgb(28_21_16_/_0.5)] sm:grid-cols-[auto_1fr] sm:p-8 lg:grid-cols-[auto_1fr_1fr] lg:gap-10"
+          <ol className="border-b border-line-strong">
+            {process.map((step, i) => (
+              <li key={step.title} className="grid gap-x-8 gap-y-5 border-t border-line-strong py-10 lg:grid-cols-12">
+                <span
+                  aria-hidden="true"
+                  className="font-serif text-[clamp(3.5rem,6vw,5rem)] leading-[0.85] tracking-[-0.03em] text-brass lg:col-span-3"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="flex size-11 items-center justify-center rounded-full bg-walnut text-[15px] font-semibold text-accent-ink ring-8 ring-surface"
-                  >
-                    0{i + 1}
-                  </span>
-                  <div>
-                    <p className="text-[13px] font-semibold tracking-[0.16em] text-brass-deep uppercase">Step {i + 1}</p>
-                    <h3 className="mt-2 text-[clamp(1.6rem,2.6vw,2rem)] leading-tight font-semibold tracking-[-0.03em]">
-                      {step.title}
-                    </h3>
-                    <p className="mt-3 text-[17px] leading-relaxed text-muted">{step.body}</p>
-                  </div>
-                  <ul className="grid content-start gap-3 rounded-2xl bg-raised p-5 text-[15px] sm:col-start-2 lg:col-start-3">
-                    {step.details.map((d) => (
-                      <li key={d} className="flex gap-2.5">
-                        <span className="mt-px flex size-5 shrink-0 items-center justify-center rounded-full bg-honey text-walnut">
-                          <Check className="size-3" />
-                        </span>
-                        {d}
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              ))}
-            </ol>
-          </div>
+                  {i + 1}
+                </span>
+                <div className="lg:col-span-4">
+                  <p className="text-[14px] font-medium text-muted">Step {i + 1}</p>
+                  <h3 className="heading mt-2 text-[clamp(1.8rem,2.8vw,2.4rem)]">{step.title}</h3>
+                  <p className="mt-3 text-[17px] leading-relaxed text-muted">{step.body}</p>
+                </div>
+                <ul className="grid content-start gap-2.5 text-[15px] leading-snug lg:col-span-4 lg:col-start-9 lg:pt-8">
+                  {step.details.map((d) => (
+                    <li key={d} className="flex gap-3">
+                      <span aria-hidden="true" className="mt-[0.6em] h-px w-3 shrink-0 bg-brass" />
+                      {d}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
@@ -90,23 +72,13 @@ export default function ProcessPage() {
         id="what-we-need"
         label="Before we start"
         tone="cream"
-        title={
-          <>
-            What we&apos;ll <Mark>need from you</Mark>
-          </>
-        }
+        title="What we'll need from you"
         intro="Nothing has to be perfect or finished. We'll help you fill in the gaps."
       >
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {needs.map((n, i) => (
-            <li key={n.title} className="rounded-3xl border border-line bg-surface p-7">
-              <span
-                aria-hidden="true"
-                className="flex size-10 items-center justify-center rounded-xl bg-honey text-[15px] font-semibold text-walnut"
-              >
-                {i + 1}
-              </span>
-              <h3 className="mt-5 text-xl leading-snug font-semibold tracking-[-0.02em]">{n.title}</h3>
+        <ul className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          {needs.map((n) => (
+            <li key={n.title} className="border-t border-line-strong pt-4">
+              <h3 className="text-[17px] leading-snug font-semibold">{n.title}</h3>
               <p className="mt-2 text-[15px] leading-relaxed text-muted">{n.body}</p>
             </li>
           ))}
@@ -116,11 +88,7 @@ export default function ProcessPage() {
       <Section
         id="process-questions"
         label="Good to know"
-        title={
-          <>
-            Questions about <Mark>the process</Mark>
-          </>
-        }
+        title="Questions about the process"
         intro={`Still wondering about something? Ask us. We reply ${site.replyTime}.`}
         aside={
           <TextLink href="/faq">
@@ -128,8 +96,10 @@ export default function ProcessPage() {
           </TextLink>
         }
       >
-        <div className="max-w-3xl">
-          <FaqList items={faq.filter((f) => processQuestions.includes(f.q))} />
+        <div className="grid gap-x-8 lg:grid-cols-12">
+          <div className="lg:col-span-9 lg:col-start-4">
+            <FaqList items={faq.filter((f) => processQuestions.includes(f.q))} />
+          </div>
         </div>
       </Section>
 

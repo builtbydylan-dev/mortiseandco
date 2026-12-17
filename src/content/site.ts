@@ -22,14 +22,8 @@ export const site = {
   /** Close crop of the headshot for small round avatars. */
   avatar: "/dylan-hovanec-avatar.jpg",
 
-  /** Shown in the hero badge. */
-  availability: "Booking new projects now",
-
-  /** Promise shown next to the contact form. */
+  /** How soon people hear back. Shown in the hero, the contact form and the FAQ. */
   replyTime: "within one business day",
-
-  /** Short trust points under the hero buttons. */
-  promises: ["Free intro call", "Clear, written quote", "Live in a few weeks"],
 
   /** Main menu. Each item is its own page. */
   nav: [
