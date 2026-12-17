@@ -140,7 +140,7 @@ export function Note({
   );
 }
 
-/** A round sticker: "websites from $200". The same fact is in the text nearby, so it is hidden from screen readers. */
+/** A round sticker: "websites from $500". The same fact is in the text nearby, so it is hidden from screen readers. */
 export function Sticker({
   top,
   value,
