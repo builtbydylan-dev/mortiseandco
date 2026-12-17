@@ -27,7 +27,7 @@ export const site = {
    * the quotes. While it's empty, the "Choose a package" buttons stay hidden and
    * mortiseandco.com/start opens the contact page instead.
    */
-  signupUrl: "" as string,
+  signupUrl: "https://app.layer-on.com/book/mortiseandco" as string,
 
   /** How soon people hear back. Shown in the hero, the contact form and the FAQ. */
   replyTime: "within one business day",
