@@ -2,7 +2,7 @@ export type Service = {
   /** Stable id, e.g. `marketing-sites`. */
   id: string;
   title: string;
-  /** "from $400" for a starting price, or "$75/mo" for a set price. */
+  /** "from $500" for a starting price, or "$75/mo" for a set price. */
   price: string;
   summary: string;
   includes: string[];
@@ -21,16 +21,16 @@ export const services: Service[] = [
   {
     id: "marketing-sites",
     title: "Marketing websites",
-    price: "from $400",
+    price: "from $500",
     summary:
       "A custom site that explains what you do, shows up on Google, and turns visitors into calls, bookings, sign-ups and new faces through the door.",
     includes: [
-      "Custom design, no templates",
-      "Mobile-first, fast-loading build",
-      "On-page SEO, sitemap and search setup",
-      "Contact forms, booking links and analytics",
-      "Help shaping your copy and content",
-      "Launch, domain and hosting setup",
+      "Up to 5 pages, custom designed",
+      "Built for phones first, fast to load",
+      "Google setup: titles, sitemap, Business Profile",
+      "Contact form, booking or giving links, visitor stats",
+      "Help shaping your text, two rounds of changes",
+      "First year of your domain, launch and 30 days of fixes",
     ],
     goodFit:
       "You run a local business, a church or ministry, or a startup, and you need a site people trust.",
@@ -53,6 +53,76 @@ export const services: Service[] = [
       "You’d rather run your business or ministry than wrestle with your website, including sites we didn’t build.",
   },
 ];
+
+export type WebsitePackage = {
+  groups: { title: string; items: string[] }[];
+  notIncluded: { item: string; price: string }[];
+};
+
+/** Everything that comes with a website, itemized on the Services page (#website-package). */
+export const websitePackage: WebsitePackage = {
+  groups: [
+    {
+      title: "Planning",
+      items: ["A free intro call and a written quote", "A simple site plan: the pages you need and what goes on each"],
+    },
+    {
+      title: "Design and build",
+      items: [
+        "Up to 5 pages, such as Home, About, Services, Events and Contact",
+        "A custom design in your logo and colors, no off-the-shelf templates",
+        "Built for phones first, and fast to load",
+        "A live preview link while we build",
+        "Two rounds of changes",
+      ],
+    },
+    {
+      title: "Your content",
+      items: [
+        "Help shaping your text: you send the basics, we edit and organize them",
+        "Your photos sized and placed, plus free stock photos if you’re short",
+      ],
+    },
+    {
+      title: "Features",
+      items: [
+        "A contact form that emails you",
+        "Tap-to-call, a map and directions",
+        "Links to the booking, ordering or giving tools you already use",
+        "YouTube sermons, livestreams or videos, where you need them",
+        "Social media links",
+        "Visitor stats",
+      ],
+    },
+    {
+      title: "Google and search",
+      items: [
+        "Page titles and descriptions written for search",
+        "A sitemap sent to Google",
+        "Your hours and address set up so Google can read them",
+        "Your Google Business Profile linked and checked",
+      ],
+    },
+    {
+      title: "Launch",
+      items: [
+        "Your domain connected, with the first year of a standard .com included",
+        "Hosting set up, with the secure padlock (https)",
+        "Tested on phones, tablets and computers",
+        "30 days of free fixes after launch",
+        "A short walkthrough of your new site",
+        "Everything in your name: domain, code and content",
+      ],
+    },
+  ],
+  notIncluded: [
+    { item: "More than 5 pages", price: "$75 a page" },
+    { item: "Logos & branding", price: "from $250" },
+    { item: "Writing all of your text from scratch", price: "custom quote" },
+    { item: "Online stores, member logins or custom booking systems", price: "custom quote" },
+    { item: "Changes after the first 30 days", price: "care plan or quote" },
+  ],
+};
 
 export const extras: Extra[] = [
   {

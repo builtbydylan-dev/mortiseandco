@@ -13,7 +13,7 @@ export type FaqItem = {
 export const faq: FaqItem[] = [
   {
     q: "How much does a website cost?",
-    a: "Websites start at $400 and logos and branding at $250. Our monthly care plan, with SEO included, is $75 a month. After a free intro call, we’ll send a quote that spells out exactly what’s included for your project.",
+    a: "Websites start at $500 for up to 5 pages, and logos and branding start at $250. Our monthly care plan, with SEO included, is $75 a month. The Services page lists everything a website includes, and after a free intro call we’ll send a written quote for your project.",
     category: "Pricing & timing",
     home: true,
   },
@@ -64,7 +64,7 @@ export const faq: FaqItem[] = [
   },
   {
     q: "Do you handle domains and hosting?",
-    a: "Yes. We’ll set up fast, reliable hosting and connect your domain, and everything stays in your name.",
+    a: "Yes. We’ll connect your domain and set up fast, reliable hosting, and everything stays in your name. The first year of a standard .com is included with every website.",
     category: "Your website",
     home: true,
   },

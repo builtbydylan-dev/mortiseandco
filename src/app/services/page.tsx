@@ -1,7 +1,7 @@
 import { FaqList } from "@/components/faq";
 import { CtaBand, JsonLd, PageHero } from "@/components/page-parts";
 import { Process } from "@/components/process";
-import { ExtrasList, price, ServiceList } from "@/components/services";
+import { ExtrasList, price, ServiceList, WebsitePackage } from "@/components/services";
 import { ArrowRight, ButtonLink, Section, TextLink } from "@/components/ui";
 import { faq } from "@/content/faq";
 import { getProject } from "@/content/projects";
@@ -13,7 +13,7 @@ import { siteUrl } from "@/lib/site-url";
 export const metadata = pageMetadata({
   title: "Services and pricing",
   description:
-    "Websites from $400, a $75/mo care plan with SEO included, plus logos, digital business cards and email, for small businesses, churches & ministries, and startups.",
+    "Websites from $500 for up to 5 pages, a $75/mo care plan with SEO included, plus logos, digital business cards and email, for small businesses, churches & ministries, and startups.",
   path: "/services",
 });
 
@@ -88,10 +88,11 @@ export default function ServicesPage() {
         </p>
       </Section>
 
+      <WebsitePackage />
+
       <Section
         id="who-we-build-for"
         label="Who we work with"
-        tone="cream"
         title="Small businesses, churches and startups"
         intro={`Based in ${site.location} and working with clients anywhere online.`}
       >
@@ -127,6 +128,7 @@ export default function ServicesPage() {
       <Section
         id="extras"
         label="Extras"
+        tone="cream"
         title="A few extras for your brand"
         intro="Add any of these to a website project, or ask for them on their own."
       >
