@@ -8,7 +8,7 @@ import { siteUrl } from "@/lib/site-url";
 export const metadata = pageMetadata({
   title: "Our work",
   description:
-    "Websites we've designed and built for small businesses and ministries, including Ministry Roots, The Well Productions, MAVON Beauty and Samudio Auto. All live now.",
+    "Websites we’ve designed and built for small businesses and ministries, including Ministry Roots, The Well Productions, MAVON Beauty and Samudio Auto. All live now.",
   path: "/work",
 });
 
@@ -19,7 +19,8 @@ export default function WorkPage() {
         crumbs={[{ name: "Work", path: "/work" }]}
         label="Our work"
         title="Our work"
-        intro="Websites we've designed and built for businesses and ministries. Every one is live, so you can click through and try it yourself."
+        mark={{ word: "work", kind: "circle" }}
+        intro="Websites we’ve designed and built for businesses and ministries. Every one is live, so you can click through and try it yourself."
         actions={
           <ButtonLink href="/contact">
             Start a project <ArrowRight />

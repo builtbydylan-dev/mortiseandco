@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { site } from "@/content/site";
 import { siteUrl } from "@/lib/site-url";
+import { Mark, type MarkKind } from "./marks";
 import { ArrowRight, ButtonLink, RiseWords, TextLink } from "./ui";
 
 /** Structured data for search engines (schema.org JSON-LD). */
@@ -64,6 +65,7 @@ export function PageHero({
   crumbs,
   label,
   title,
+  mark,
   intro,
   actions,
   children,
@@ -71,6 +73,8 @@ export function PageHero({
   crumbs: Crumb[];
   label: string;
   title: string;
+  /** One word of the title to underline or circle by hand once it lands. */
+  mark?: { word: string; kind: MarkKind };
   intro?: ReactNode;
   actions?: ReactNode;
   /** Anything shown under the intro, still inside the hero (an image, a list). */
@@ -84,7 +88,7 @@ export function PageHero({
           <p className="text-[14px] font-medium text-muted lg:col-span-3 lg:pt-3">{label}</p>
           <div className="lg:col-span-9">
             <h1 id="page-title" className="display text-[clamp(2.9rem,6.6vw,6rem)]">
-              <RiseWords text={title} />
+              <RiseWords text={title} mark={mark} />
             </h1>
             {intro ? <p className="mt-7 max-w-2xl text-[19px] leading-relaxed text-muted">{intro}</p> : null}
             {actions ? <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">{actions}</div> : null}
@@ -96,7 +100,7 @@ export function PageHero({
   );
 }
 
-/** The honey "start a project" band at the bottom of inner pages. */
+/** The walnut "start a project" band at the bottom of inner pages. "project" gets circled. */
 export function CtaBand({
   title = "Have a project in mind?",
   secondary = { label: "See our work", href: "/work" },
@@ -105,24 +109,32 @@ export function CtaBand({
   secondary?: { label: string; href: string } | null;
 }) {
   return (
-    <section aria-labelledby="cta-title" className="bg-honey">
+    <section aria-labelledby="cta-title" data-header="dark" className="bg-walnut text-cream">
       <div className="site-wrap py-20 sm:py-24 lg:py-28">
-        <div className="grid gap-x-8 gap-y-4 border-t border-fg/80 pt-5 lg:grid-cols-12">
-          <p className="text-[14px] font-medium text-muted lg:col-span-3 lg:pt-3">Start a project</p>
+        <div className="grid gap-x-8 gap-y-4 border-t border-cream/25 pt-5 lg:grid-cols-12">
+          <p className="text-[14px] font-medium text-cream-muted lg:col-span-3 lg:pt-3">Start a project</p>
           <div className="lg:col-span-9">
             <h2 id="cta-title" className="heading text-[clamp(2.6rem,5.6vw,5rem)]">
-              {title}
+              {title.split(/(project)/).map((part, i) =>
+                part === "project" ? (
+                  <Mark key={i} kind="circle" className="text-honey">
+                    {part}
+                  </Mark>
+                ) : (
+                  part
+                ),
+              )}
             </h2>
-            <p className="mt-5 max-w-2xl text-[18px] leading-relaxed text-fg/75">
-              Tell us about your business or ministry. The intro call is free, and you&apos;ll hear back{" "}
+            <p className="mt-5 max-w-2xl text-[18px] leading-relaxed text-cream-muted">
+              Tell us about your business or ministry. The intro call is free, and you’ll hear back{" "}
               {site.replyTime}.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
-              <ButtonLink href="/contact">
+              <ButtonLink href="/contact" variant="light">
                 Start a project <ArrowRight />
               </ButtonLink>
               {secondary ? (
-                <TextLink href={secondary.href}>
+                <TextLink tone="dark" href={secondary.href}>
                   {secondary.label} <ArrowRight />
                 </TextLink>
               ) : null}

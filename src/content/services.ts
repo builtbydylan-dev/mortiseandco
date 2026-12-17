@@ -50,7 +50,7 @@ export const services: Service[] = [
       "A short monthly report in plain English",
     ],
     goodFit:
-      "You'd rather run your business or ministry than wrestle with your website, including sites we didn't build.",
+      "You’d rather run your business or ministry than wrestle with your website, including sites we didn’t build.",
   },
 ];
 
@@ -60,7 +60,7 @@ export const extras: Extra[] = [
     title: "Digital business cards",
     price: "custom quote",
     summary:
-      "A shareable card page with your contact details and links, plus an Apple Wallet pass so you're always one tap away.",
+      "A shareable card page with your contact details and links, plus an Apple Wallet pass so you’re always one tap away.",
   },
   {
     id: "branding",

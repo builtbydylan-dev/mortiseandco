@@ -39,9 +39,9 @@ export function ContactForm() {
         <p className="flex items-center gap-2 text-[14px] font-medium text-muted">
           <Check className="size-4 text-walnut" /> Message sent
         </p>
-        <p className="heading mt-4 text-[clamp(1.9rem,3vw,2.5rem)]">Thanks, we&apos;ve got it.</p>
+        <p className="heading mt-4 text-[clamp(1.9rem,3vw,2.5rem)]">Thanks, we’ve got it.</p>
         <p className="mt-3 max-w-md text-[17px] leading-relaxed text-muted">
-          We&apos;ll write back to <span className="font-semibold text-fg">{state.email}</span> {site.replyTime}.
+          We’ll write back to <span className="font-semibold text-fg">{state.email}</span> {site.replyTime}.
         </p>
       </div>
     );

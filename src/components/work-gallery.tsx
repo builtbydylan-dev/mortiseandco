@@ -131,6 +131,7 @@ export function WorkGallery({ projects }: { projects: Project[] }) {
                 href={`/work/${project.slug}`}
                 tabIndex={-1}
                 aria-hidden="true"
+                data-cursor="View"
                 className="group relative mb-8 block sm:mb-10"
               >
                 <ScreenFrame tone="dark">

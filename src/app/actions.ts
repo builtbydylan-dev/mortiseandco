@@ -34,7 +34,7 @@ export async function sendInquiry(_prev: InquiryState, formData: FormData): Prom
     console.error("[contact] Failed to send inquiry", err);
     return {
       status: "error",
-      message: "Sorry, your message didn't go through. Please try again in a minute.",
+      message: "Sorry, your message didn’t go through. Please try again in a minute.",
       values: inquiry,
     };
   }

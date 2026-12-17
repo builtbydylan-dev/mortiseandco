@@ -1,4 +1,5 @@
 import { extras, services } from "@/content/services";
+import { Mark } from "./marks";
 import { ArrowRight, Section, TextLink } from "./ui";
 
 /**
@@ -13,15 +14,21 @@ export function price(text: string) {
   return { label: from ? "Starting at" : "Price", value, unit: u, text: `${from ? "from " : ""}${value}${u}` };
 }
 
-/** A price set large, like a menu: "from $400", "$75 / month". */
-function PriceTag({ text }: { text: string }) {
+/** A price set large, like a menu: "from $400", "$75 a month". `circled` draws a loop around the amount. */
+function PriceTag({ text, circled = false }: { text: string; circled?: boolean }) {
   const p = price(text);
-  const small = "font-sans text-[14px] font-medium tracking-normal text-muted";
+  const small = "font-sans text-[15px] font-medium tracking-normal text-muted";
   return (
-    <p className="font-serif text-[clamp(1.75rem,2.8vw,2.4rem)] leading-none tracking-[-0.02em] whitespace-nowrap text-walnut">
-      {p.label === "Starting at" ? <span className={`${small} mr-2`}>from</span> : null}
-      {p.value}
-      {p.unit === "/mo" ? <span className={`${small} ml-1.5`}>a month</span> : null}
+    <p className="font-serif text-[clamp(2.5rem,4.6vw,4rem)] leading-none tracking-[-0.025em] whitespace-nowrap text-walnut">
+      {p.label === "Starting at" ? <span className={`${small} mr-3`}>from</span> : null}
+      {circled ? (
+        <Mark kind="circle" delay={250} className="text-brass [--mark-weight:5]">
+          {p.value}
+        </Mark>
+      ) : (
+        p.value
+      )}
+      {p.unit === "/mo" ? <span className={`${small} ml-2`}>a month</span> : null}
     </p>
   );
 }
@@ -33,7 +40,7 @@ export function Services() {
       id="services"
       label="Services"
       title="What we make, and what it costs"
-      intro="Most projects start with a website. Add the care plan and we'll keep it current and help more people find you on Google."
+      intro="Most projects start with a website. Add the care plan and we’ll keep it current and help more people find you on Google."
       aside={
         <TextLink href="/services">
           Services &amp; pricing <ArrowRight />
@@ -57,11 +64,11 @@ export function Services() {
 export function ServiceList({ detailed = false }: { detailed?: boolean }) {
   return (
     <div className="grid gap-12 sm:gap-14">
-      {services.map((service) => (
+      {services.map((service, i) => (
         <article key={service.id} id={service.id} className="scroll-mt-28 border-t border-fg/80 pt-6">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-4">
             <h3 className="heading text-[clamp(1.9rem,3.4vw,3rem)]">{service.title}</h3>
-            <PriceTag text={service.price} />
+            <PriceTag text={service.price} circled={i === 0} />
           </div>
 
           <div className="mt-6 grid gap-x-8 gap-y-6 lg:grid-cols-12">

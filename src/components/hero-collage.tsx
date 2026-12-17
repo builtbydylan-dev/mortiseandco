@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { Sticker } from "./marks";
 import { PhoneFrame, ScreenFrame } from "./ui";
 
 /**
@@ -71,6 +72,13 @@ export function HeroCollage() {
   return (
     <figure>
       <div ref={ref} className="relative aspect-[16/11] w-full">
+        {/* A block of honey behind the screenshots, running off the right edge of the page. */}
+        <div
+          aria-hidden="true"
+          className="settle absolute top-[8%] -right-[100vw] -bottom-[7%] left-[6%] rounded-l-[1.75rem] bg-honey"
+          style={{ "--delay": "300ms" } as CSSProperties}
+        />
+
         <Layer depth={0.4} delay={450} className="top-0 left-0 w-[56%]">
           <Shot
             src="/work/the-well-productions.jpg"
@@ -99,8 +107,15 @@ export function HeroCollage() {
             sizes="(min-width: 1024px) 150px, 19vw"
           />
         </Layer>
+
+        <div
+          className="absolute -top-[7%] -left-[2%] z-30 text-[clamp(11px,1.15vw,16px)] transition-[translate] duration-700 ease-out sm:-left-[5%]"
+          style={{ translate: "calc(var(--px, 0) * 22px) calc(var(--py, 0) * 16px)" }}
+        >
+          <Sticker top="websites from" value="$400" style={{ "--delay": "1350ms" } as CSSProperties} />
+        </div>
       </div>
-      <figcaption className="mt-6 text-[13px] leading-snug text-muted lg:text-right">
+      <figcaption className="mt-14 text-[13px] leading-snug text-muted lg:text-right">
         Recent sites for MAVON Beauty, The Well Productions, Ministry Roots and Samudio Auto.
       </figcaption>
     </figure>

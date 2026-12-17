@@ -33,6 +33,4 @@ export const site = {
     { label: "About", href: "/about" },
     { label: "FAQ", href: "/faq" },
   ],
-
-  socials: [{ label: "Instagram", href: "https://www.instagram.com/dylanhovaneccc/" }],
 } as const;

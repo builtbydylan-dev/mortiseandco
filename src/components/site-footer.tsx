@@ -1,7 +1,7 @@
 import { cacheLife } from "next/cache";
 import { site } from "@/content/site";
 import { NavLink } from "./nav-link";
-import { ArrowRight, ArrowUpRight, LogoMark, TextLink, Wordmark } from "./ui";
+import { ArrowRight, LogoMark, TextLink, Wordmark } from "./ui";
 
 async function CurrentYear() {
   "use cache";
@@ -60,13 +60,6 @@ export function SiteFooter() {
                   Start a project
                 </NavLink>
               </li>
-              {site.socials.map((s) => (
-                <li key={s.href}>
-                  <a href={s.href} target="_blank" rel="noreferrer me" className={`inline-flex items-center gap-1 ${linkClass}`}>
-                    {s.label} <ArrowUpRight className="size-3.5" />
-                  </a>
-                </li>
-              ))}
               <li className="text-cream-muted">{site.serviceArea}</li>
             </ul>
           </div>

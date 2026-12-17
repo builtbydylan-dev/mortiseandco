@@ -49,6 +49,7 @@ export default function ServicesPage() {
         crumbs={[{ name: "Services", path: "/services" }]}
         label="Services"
         title="Services and pricing"
+        mark={{ word: "pricing", kind: "underline" }}
         intro="We design, build and look after websites for small businesses, churches & ministries, and startups, plus the logos, cards and emails that round out your brand."
         actions={
           <>

@@ -52,7 +52,7 @@ export function ProjectCard({ project, headingLevel = "h2" }: { project: Project
   const Heading = headingLevel;
   return (
     <article className="flex flex-col">
-      <Link href={`/work/${project.slug}`} tabIndex={-1} aria-hidden="true" className="group block">
+      <Link href={`/work/${project.slug}`} tabIndex={-1} aria-hidden="true" data-cursor="View" className="group block">
         <ProjectShowcase project={project} sizes="(min-width: 1024px) 580px, 100vw" phoneSizes="(min-width: 1024px) 130px, 24vw" />
       </Link>
       <p className="mt-7 text-[14px] text-muted">

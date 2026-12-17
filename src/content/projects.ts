@@ -106,7 +106,7 @@ export const projects: Project[] = [
     name: "Samudio Auto",
     client: "Mobile mechanic · Knoxville, TN",
     summary:
-      "A site for Jayden's mobile auto repair business: prices posted up front, one-tap call and text buttons, day-or-night roadside help and a built-in booking calendar, so it's easy to see the cost and get on the schedule.",
+      "A site for Jayden’s mobile auto repair business: prices posted up front, one-tap call and text buttons, day-or-night roadside help and a built-in booking calendar, so it’s easy to see the cost and get on the schedule.",
     description:
       "The website we built for Samudio Auto, a mobile mechanic in Knoxville, TN: up-front prices, one-tap calling and a built-in booking calendar.",
     goal: "Make it easy to see what a repair costs and get on the schedule.",

@@ -1,9 +1,14 @@
 import Image from "next/image";
 import { Fragment, type ComponentProps, type CSSProperties, type ReactNode, type SVGProps } from "react";
+import { Mark, type MarkKind } from "./marks";
 import { NavLink } from "./nav-link";
 
 const buttonBase =
-  "inline-flex items-center justify-center gap-2.5 rounded-md leading-none font-semibold transition-colors duration-200";
+  "inline-flex items-center justify-center gap-2.5 rounded-md leading-none font-semibold transition-[color,background-color,border-color,box-shadow,translate] duration-200";
+
+/** Solid buttons sit on a brass edge: they lift a little on hover and press in when clicked. */
+const press =
+  "shadow-[3px_3px_0_0_var(--color-brass)] hover:-translate-x-px hover:-translate-y-px hover:shadow-[5px_5px_0_0_var(--color-brass)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_0_var(--color-brass)]";
 
 const buttonSizes = {
   md: "px-5 py-3.5 text-[15px]",
@@ -12,11 +17,11 @@ const buttonSizes = {
 
 const buttonVariants = {
   /** Walnut, for light backgrounds. */
-  primary: "bg-walnut text-cream hover:bg-ink",
+  primary: `bg-walnut text-cream hover:bg-accent-hover ${press}`,
   /** An outline, for a second choice on light backgrounds. */
   secondary: "border border-fg/25 text-fg hover:border-fg hover:bg-fg hover:text-bg",
   /** Honey, for dark backgrounds. */
-  light: "bg-honey text-ink hover:bg-cream",
+  light: `bg-honey text-ink hover:bg-honey-hover ${press}`,
   /** An outline, for a second choice on dark backgrounds. */
   ghost: "border border-cream/35 text-cream hover:border-cream hover:bg-cream hover:text-ink",
 } as const;
@@ -133,21 +138,52 @@ export function Wordmark({ tone = "light", className = "" }: { tone?: "light" | 
 /**
  * A heading's words, rising into place one after another when the page loads (still, for anyone
  * who prefers less motion). Screen readers get the plain sentence.
+ * `mark` underlines or circles one word once it has landed; `accent` styles one word differently.
  */
-export function RiseWords({ text }: { text: string }) {
+export function RiseWords({
+  text,
+  mark,
+  accent,
+}: {
+  text: string;
+  mark?: { word: string; kind: MarkKind; className?: string };
+  accent?: { word: string; className: string };
+}) {
   const words = text.split(" ");
   return (
     <>
       <span className="sr-only">{text}</span>
       <span aria-hidden="true" className="rise-words">
-        {words.map((word, i) => (
-          <Fragment key={i}>
+        {words.map((word, i) => {
+          const risen = (
             <span className="w">
-              <span style={{ "--i": i } as CSSProperties}>{word}</span>
+              <span
+                style={{ "--i": i } as CSSProperties}
+                className={accent?.word === word ? accent.className : undefined}
+              >
+                {word}
+              </span>
             </span>
-            {i < words.length - 1 ? " " : null}
-          </Fragment>
-        ))}
+          );
+          return (
+            <Fragment key={i}>
+              {mark?.word === word ? (
+                <Mark
+                  kind={mark.kind}
+                  chars={word.length}
+                  trigger="load"
+                  delay={60 + i * 45 + 750}
+                  className={mark.className ?? "text-brass"}
+                >
+                  {risen}
+                </Mark>
+              ) : (
+                risen
+              )}
+              {i < words.length - 1 ? " " : null}
+            </Fragment>
+          );
+        })}
       </span>
     </>
   );
@@ -191,13 +227,6 @@ export const Check = (p: SVGProps<SVGSVGElement>) => (
 export const Plus = (p: SVGProps<SVGSVGElement>) => (
   <Icon strokeWidth={1.5} {...p}>
     <path d="M12 4v16M4 12h16" />
-  </Icon>
-);
-export const Instagram = (p: SVGProps<SVGSVGElement>) => (
-  <Icon {...p}>
-    <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
-    <circle cx="12" cy="12" r="3.8" />
-    <path d="M17 7h.01" />
   </Icon>
 );
 
@@ -305,12 +334,18 @@ export function Section({
   title: ReactNode;
   intro?: ReactNode;
   children: ReactNode;
-  tone?: "plain" | "cream" | "honey" | "dark";
+  tone?: "plain" | "cream" | "honey" | "dark" | "walnut";
   /** Optional element shown to the right of the heading on wide screens (a link or button). */
   aside?: ReactNode;
 }) {
-  const dark = tone === "dark";
-  const shell = { plain: undefined, cream: "bg-raised", honey: "bg-honey", dark: "bg-ink text-cream" }[tone];
+  const dark = tone === "dark" || tone === "walnut";
+  const shell = {
+    plain: undefined,
+    cream: "bg-raised",
+    honey: "bg-honey",
+    dark: "bg-ink text-cream",
+    walnut: "bg-walnut text-cream",
+  }[tone];
   return (
     <section
       id={id}

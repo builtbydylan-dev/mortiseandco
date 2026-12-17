@@ -26,7 +26,8 @@ export default function FaqPage() {
         crumbs={[{ name: "FAQ", path: "/faq" }]}
         label="FAQ"
         title="Frequently asked questions"
-        intro={`Straight answers about pricing, timing and how we work. Don't see your question? Ask us. We reply ${site.replyTime}.`}
+        mark={{ word: "questions", kind: "circle" }}
+        intro={`Straight answers about pricing, timing and how we work. Don’t see your question? Ask us. We reply ${site.replyTime}.`}
         actions={
           <ButtonLink href="/contact">
             Ask a question <ArrowRight />

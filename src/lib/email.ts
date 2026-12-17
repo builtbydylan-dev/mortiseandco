@@ -23,7 +23,7 @@ export async function sendInquiryEmail(inquiry: Inquiry) {
 
   if (!apiKey || !to) {
     if (process.env.NODE_ENV !== "production") {
-      console.info("\n[contact] Email isn't configured, so here's the inquiry:\n" + formatText(inquiry));
+      console.info("\n[contact] Email isn’t configured, so here’s the inquiry:\n" + formatText(inquiry));
       return;
     }
     throw new Error("Contact form email is not configured: set RESEND_API_KEY and CONTACT_TO_EMAIL.");

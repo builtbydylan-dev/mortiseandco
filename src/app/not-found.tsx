@@ -12,7 +12,7 @@ export default function NotFound() {
         <p className="text-[14px] font-medium text-muted lg:col-span-3 lg:pt-3">Error 404</p>
         <div className="lg:col-span-9">
           <h1 className="display text-[clamp(3rem,8vw,7rem)]">
-            <RiseWords text="This page is missing." />
+            <RiseWords text="This page is missing." mark={{ word: "missing.", kind: "underline" }} />
           </h1>
           <p className="mt-6 max-w-xl text-[18px] leading-relaxed text-muted">
             It may have moved, or the link might have a typo.

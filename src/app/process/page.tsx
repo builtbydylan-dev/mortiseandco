@@ -27,7 +27,8 @@ export default function ProcessPage() {
         crumbs={[{ name: "Process", path: "/process" }]}
         label="Process"
         title="How it works"
-        intro="Four steps from the first call to launch day. Here's what happens at each one, and what we'll need from you along the way."
+        mark={{ word: "works", kind: "underline" }}
+        intro="Four steps from the first call to launch day. Here’s what happens at each one, and what we’ll need from you along the way."
         actions={
           <ButtonLink href="/contact">
             Book a free intro call <ArrowRight />
@@ -45,7 +46,7 @@ export default function ProcessPage() {
               <li key={step.title} className="grid gap-x-8 gap-y-5 border-t border-line-strong py-10 lg:grid-cols-12">
                 <span
                   aria-hidden="true"
-                  className="font-serif text-[clamp(3.5rem,6vw,5rem)] leading-[0.85] tracking-[-0.03em] text-brass lg:col-span-3"
+                  className="font-serif text-[clamp(4rem,7vw,6rem)] leading-[0.8] tracking-[-0.04em] text-walnut italic lg:col-span-3"
                 >
                   {i + 1}
                 </span>
@@ -72,8 +73,8 @@ export default function ProcessPage() {
         id="what-we-need"
         label="Before we start"
         tone="cream"
-        title="What we'll need from you"
-        intro="Nothing has to be perfect or finished. We'll help you fill in the gaps."
+        title="What we’ll need from you"
+        intro="Nothing has to be perfect or finished. We’ll help you fill in the gaps."
       >
         <ul className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {needs.map((n) => (

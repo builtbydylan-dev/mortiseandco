@@ -33,7 +33,7 @@ All copy lives in `src/content/`, so you rarely need to touch components:
 
 | File | What it controls |
 | --- | --- |
-| `site.ts` | Name, legal name, tagline, location and service area, photos, SEO title/description, reply time, nav, social links |
+| `site.ts` | Name, legal name, tagline, location and service area, photos, SEO title/description, reply time, nav |
 | `services.ts` | The services list with starting prices, plus the "also available" extras (also used by the moving band under the hero) |
 | `projects.ts` | The Work gallery and the project pages (see below) |
 | `testimonials.ts` | Client quotes. The Testimonials section appears once this has an entry |
@@ -53,9 +53,11 @@ The numbers under the hero are in `src/components/hero.tsx`. "The problem & the 
 
 ## Brand
 
-- **Look:** editorial and plain-spoken. A warm white page, large serif headings, real client sites up front, and a ruled 12-column grid: each section opens with a thin rule, a small label on the left and the heading beside it (`SectionHead` in `src/components/ui.tsx`). Lists are ruled rows with short brass dashes rather than cards or check marks.
-- **Colors** (Walnut & Brass) are Tailwind tokens at the top of `src/app/globals.css`: page `#faf7f2`, walnut `#5b3a26` (buttons), brass `#b0843a`, honey `#f1dcad` (highlights), ink `#1c1510` (the work section and footer).
-- **Type:** Fraunces (serif) for headings and the wordmark, Libre Franklin for text, buttons and labels. Both are self-hosted in `src/app/fonts/`.
+- **Look:** editorial and plain-spoken, with a few things done by hand. A warm white page, large serif headings, real client sites up front, and a ruled 12-column grid: each section opens with a thin rule, a small label on the left and the heading beside it (`SectionHead` in `src/components/ui.tsx`). Lists are ruled rows with short brass dashes rather than cards or check marks.
+- **Hand-drawn marks** (`src/components/marks.tsx`): one word in each page title gets a marker underline or a loose circle (`mark` on `PageHero`), plus the "$400" price, "Dylan" and "project" in the contact headings. There are short handwritten notes with arrows, a round "websites from $400" sticker on the hero, and Dylan's photo as a taped instant photo.
+- **Color blocks:** a tilted honey band of services across the top of the walnut "What we do" section, a honey block behind the hero screenshots, honey for the process steps, walnut for the contact section and the closing "Have a project in mind?" band. Solid buttons sit on a brass edge and press in when clicked.
+- **Colors** (Walnut & Brass) are Tailwind tokens at the top of `src/app/globals.css`: page `#faf7f2`, walnut `#5b3a26` (buttons and the walnut sections), brass `#b0843a` (marks and details), honey `#f1dcad` (the band, process and highlights), ink `#1c1510` (the work section and footer).
+- **Type:** Fraunces (serif) for headings and the wordmark, Libre Franklin for text, buttons and labels, Caveat for the handwritten notes and the sticker. All three are self-hosted in `src/app/fonts/`.
 - **Logo:** "The Joint", two pieces that fit together. `LogoMark` and `Wordmark` in `src/components/ui.tsx` draw it in code (it also separates the items in the moving band); the browser-tab icon is `src/app/icon.svg`.
 
 ## Email signature
@@ -66,9 +68,11 @@ The numbers under the hero are in `src/components/hero.tsx`. "The problem & the 
 
 - **Hero:** the headline rises in word by word, then the intro and a collage of client sites settle in (`hero-collage.tsx`). With a mouse, the collage layers drift gently with the pointer.
 - **Work:** on large screens the section pins and the projects slide sideways as you scroll (`work-gallery.tsx`). On phones it's a simple list.
-- **Smaller touches:** the services band drifts across the page, the "What we do" statement lights up word by word as you scroll, project screenshots and the founder photo open up as they come into view, and the process line draws itself.
+- **Hand-drawn marks** draw themselves in: in page titles once the words have landed, everywhere else the first time they scroll into view (`reveal.tsx` marks them as seen). The "they look you up." underline draws as that part of the statement lights up. The price sticker pops on after the hero settles.
+- **View label:** with a mouse, a round "View" label follows the pointer over project screenshots (`cursor-label.tsx`; anything with `data-cursor="View"`).
+- **Smaller touches:** the services band drifts across the page, the "What we do" statement lights up word by word as you scroll, project screenshots open up as they come into view, and the process line draws itself.
 
-All of it respects "reduce motion": those visitors see a still page with everything fully visible.
+All of it respects "reduce motion": those visitors see a still page with everything fully visible (marks drawn, sticker in place, no View label). Without JavaScript the marks are simply there.
 
 ## Link preview image
 
@@ -120,11 +124,12 @@ src/
     globals.css           brand tokens, type styles, motion
     opengraph-image.png   link preview image (logo, headline and project collage)
     icon.svg, robots.ts, sitemap.ts, not-found.tsx
-    fonts/                self-hosted Fraunces and Libre Franklin (no Google Fonts request)
-  components/             one file per section, plus ui.tsx primitives (logo, buttons, frames, section shell)
-                          and page-parts.tsx (page hero, breadcrumbs, closing call to action)
+    fonts/                self-hosted Fraunces, Libre Franklin and Caveat (no Google Fonts request)
+  components/             one file per section, plus ui.tsx primitives (logo, buttons, frames, section shell),
+                          page-parts.tsx (page hero, breadcrumbs, closing call to action), marks.tsx (hand-drawn
+                          underlines, circles, notes and the sticker), reveal.tsx and cursor-label.tsx
   content/                editable copy (see above)
   lib/                    form validation, Resend email sender, site URL, page metadata
 ```
 
-Fonts: [Fraunces](https://github.com/undercasetype/Fraunces) and [Libre Franklin](https://github.com/impallari/Libre-Franklin), both under the SIL Open Font License.
+Fonts: [Fraunces](https://github.com/undercasetype/Fraunces), [Libre Franklin](https://github.com/impallari/Libre-Franklin) and [Caveat](https://github.com/googlefonts/caveat), all under the SIL Open Font License. Caveat is cut down to letters, digits and punctuation to keep it small.

@@ -5,7 +5,7 @@ import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata({
   title: "Contact us for a free quote",
-  description: `Tell us about your business or ministry and what you need. The intro call is free, and you'll hear back ${site.replyTime}.`,
+  description: `Tell us about your business or ministry and what you need. The intro call is free, and you’ll hear back ${site.replyTime}.`,
   path: "/contact",
 });
 
@@ -16,7 +16,8 @@ export default function ContactPage() {
         crumbs={[{ name: "Contact", path: "/contact" }]}
         label="Contact"
         title="Start a project"
-        intro="Tell us a little about your business or ministry and what you need. A few lines is plenty, and there's no commitment."
+        mark={{ word: "project", kind: "circle" }}
+        intro="Tell us a little about your business or ministry and what you need. A few lines is plenty, and there’s no commitment."
       >
         <div className="mt-14 sm:mt-16">
           <ContactPanel headingLevel="h2" />

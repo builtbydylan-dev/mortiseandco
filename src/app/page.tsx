@@ -31,9 +31,7 @@ const jsonLd = {
         name: site.owner,
         jobTitle: "Web developer",
         image: `${siteUrl}${site.photo}`,
-        sameAs: site.socials.map((s) => s.href),
       },
-      sameAs: site.socials.map((s) => s.href),
       hasOfferCatalog: {
         "@type": "OfferCatalog",
         name: "Web development services",

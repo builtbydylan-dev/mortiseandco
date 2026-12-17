@@ -107,7 +107,7 @@ export function HeaderShell({ pathname }: { pathname: string | null }) {
         <div className="flex items-center gap-2">
           <div className="hidden sm:block">
             <NavLink href="/contact" className={buttonClass(onDark ? "light" : "primary", "", "sm")}>
-              Let&apos;s talk
+              Let’s talk
             </NavLink>
           </div>
           <button
@@ -152,7 +152,7 @@ export function HeaderShell({ pathname }: { pathname: string | null }) {
           })}
           <li className="pt-6">
             <NavLink href="/contact" onClick={() => setOpen(false)} className={buttonClass("primary", "w-full")}>
-              Let&apos;s talk
+              Let’s talk
             </NavLink>
           </li>
         </ul>

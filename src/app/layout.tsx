@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Suspense } from "react";
+import { CursorLabel } from "@/components/cursor-label";
+import { RevealObserver } from "@/components/reveal";
 import { SiteFooter } from "@/components/site-footer";
 import { HeaderShell, SiteHeader } from "@/components/site-header";
 import { site } from "@/content/site";
@@ -23,6 +25,14 @@ const fraunces = localFont({
   ],
   variable: "--font-fraunces",
   weight: "100 900",
+  display: "swap",
+});
+
+/** Handwritten notes and the price sticker: Caveat (letters, digits and punctuation only). */
+const caveat = localFont({
+  src: "./fonts/caveat.woff2",
+  variable: "--font-caveat",
+  weight: "400 700",
   display: "swap",
 });
 
@@ -60,7 +70,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // data-scroll-behavior: jump straight to the top of a new page instead of smooth-scrolling up from
     // where you were (CSS smooth scrolling stays on for links within a page).
-    <html lang="en" data-scroll-behavior="smooth" className={`${franklin.variable} ${fraunces.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${franklin.variable} ${fraunces.variable} ${caveat.variable}`}>
       <body className="min-h-dvh antialiased">
         <a
           href="#main"
@@ -73,6 +83,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </Suspense>
         {children}
         <SiteFooter />
+        <RevealObserver />
+        <CursorLabel />
       </body>
     </html>
   );

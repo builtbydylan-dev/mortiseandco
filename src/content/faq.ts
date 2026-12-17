@@ -13,24 +13,24 @@ export type FaqItem = {
 export const faq: FaqItem[] = [
   {
     q: "How much does a website cost?",
-    a: "Websites start at $400 and logos and branding at $250. Our monthly care plan, with SEO included, is $75 a month. After a free intro call, we'll send a quote that spells out exactly what's included for your project.",
+    a: "Websites start at $400 and logos and branding at $250. Our monthly care plan, with SEO included, is $75 a month. After a free intro call, we’ll send a quote that spells out exactly what’s included for your project.",
     category: "Pricing & timing",
     home: true,
   },
   {
     q: "How long does it take?",
-    a: "Most marketing sites take a few weeks from kickoff to launch, depending on size and how quickly content comes together. You'll get a timeline along with your quote.",
+    a: "Most marketing sites take a few weeks from kickoff to launch, depending on size and how quickly content comes together. You’ll get a timeline along with your quote.",
     category: "Pricing & timing",
     home: true,
   },
   {
     q: "Do I have to sign up for a care plan?",
-    a: "No. Care plans are optional. Your site is yours either way, and you can add a plan any time if you'd like us to keep it up to date.",
+    a: "No. Care plans are optional. Your site is yours either way, and you can add a plan any time if you’d like us to keep it up to date.",
     category: "Pricing & timing",
   },
   {
     q: "Do you work with churches and ministries?",
-    a: "Yes. Our founder, Dylan, studies youth ministry at Johnson University and built Ministry Roots, an app for church youth teams, so we understand how churches and ministries work. We'll build a site that helps new people find you and keeps your community in the loop.",
+    a: "Yes. Our founder, Dylan, studies youth ministry at Johnson University and built Ministry Roots, an app for church youth teams, so we understand how churches and ministries work. We’ll build a site that helps new people find you and keeps your community in the loop.",
     category: "Working with us",
     home: true,
   },
@@ -42,7 +42,7 @@ export const faq: FaqItem[] = [
   },
   {
     q: "What do you need from me to get started?",
-    a: "Just a short message about your business and what you're looking for. For the build itself, it helps to have your logo, a few photos and the basics like your services, prices and hours. If you don't have all of that yet, we'll help you pull it together.",
+    a: "Just a short message about your business and what you’re looking for. For the build itself, it helps to have your logo, a few photos and the basics like your services, prices and hours. If you don’t have all of that yet, we’ll help you pull it together.",
     category: "Working with us",
   },
   {
@@ -52,19 +52,19 @@ export const faq: FaqItem[] = [
   },
   {
     q: "Can I update the site myself?",
-    a: "Yes, if you want to. We can set up a simple editor for the parts you'll change often, like hours, events or blog posts. Or leave it to us with a care plan.",
+    a: "Yes, if you want to. We can set up a simple editor for the parts you’ll change often, like hours, events or blog posts. Or leave it to us with a care plan.",
     category: "Your website",
     home: true,
   },
   {
     q: "I already have a website. Can you help?",
-    a: "Yes. We can refresh, speed up or rebuild an existing site, or take over its upkeep with a care plan, even if we didn't build it.",
+    a: "Yes. We can refresh, speed up or rebuild an existing site, or take over its upkeep with a care plan, even if we didn’t build it.",
     category: "Your website",
     home: true,
   },
   {
     q: "Do you handle domains and hosting?",
-    a: "Yes. We'll set up fast, reliable hosting and connect your domain, and everything stays in your name.",
+    a: "Yes. We’ll set up fast, reliable hosting and connect your domain, and everything stays in your name.",
     category: "Your website",
     home: true,
   },
@@ -75,7 +75,7 @@ export const faq: FaqItem[] = [
   },
   {
     q: "Will my website show up on Google?",
-    a: "We set up what search engines look for: clear page titles and descriptions, a sitemap, fast pages and your site's listing with Google. Where you rank depends on your competition and takes time, so we won't promise a spot, but your site will be built to be found. For ongoing SEO after launch, it's included in our $75-a-month care plan.",
+    a: "We set up what search engines look for: clear page titles and descriptions, a sitemap, fast pages and your site’s listing with Google. Where you rank depends on your competition and takes time, so we won’t promise a spot, but your site will be built to be found. For ongoing SEO after launch, it’s included in our $75-a-month care plan.",
     category: "Your website",
   },
 ];

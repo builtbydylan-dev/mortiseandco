@@ -27,6 +27,7 @@
 
   --font-sans: var(--font-franklin), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-hand: var(--font-caveat), "Bradley Hand", "Segoe Print", cursive;
 }
 
 /* The page's content column. */
@@ -315,6 +316,281 @@
     }
     to {
       transform: scaleX(1);
+    }
+  }
+
+  /* ---------- hand-drawn marks (see marks.tsx) ---------- */
+
+  .mark-host {
+    position: relative;
+    display: inline-block;
+    isolation: isolate;
+    white-space: nowrap;
+  }
+
+  .rise-words .mark-host {
+    vertical-align: top;
+  }
+
+  .mark {
+    position: absolute;
+    overflow: visible;
+    pointer-events: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--mark-weight, 4.5);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* pathLength="1" on every path, so one dash covers the whole line. */
+  .mark path {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 0;
+  }
+
+  /* Under the word, behind any letters that dip below the line. */
+  .mark-underline {
+    z-index: -1;
+    left: -3%;
+    top: calc(100% - 0.2em);
+    width: 106%;
+    height: 0.34em;
+  }
+
+  /* A loop around the word, with a little extra room so it clears the words beside it. */
+  .mark-host-circle {
+    margin-inline: 0.16em;
+  }
+
+  .mark-circle {
+    left: -0.22em;
+    top: -0.2em;
+    width: calc(100% + 0.44em);
+    height: calc(100% + 0.42em);
+  }
+
+  /* A handwritten note with an arrow. */
+  .note {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    font-family: var(--font-hand);
+    font-size: 1.7rem;
+    font-weight: 600;
+    line-height: 1;
+    rotate: -3deg;
+  }
+
+  .note-arrow {
+    position: relative;
+    width: 4.25rem;
+    height: 2.85rem;
+    --mark-weight: 2.6;
+  }
+
+  .note-up-right,
+  .note-up-left {
+    flex-direction: column-reverse;
+  }
+
+  .note-up-right .note-arrow {
+    scale: 1 -1;
+  }
+
+  .note-up-left .note-arrow {
+    scale: -1 -1;
+  }
+
+  .note-down-left .note-arrow {
+    scale: -1 1;
+  }
+
+  .note-right {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0.4rem;
+  }
+
+  .note-right .note-arrow {
+    margin-top: 0.35em;
+  }
+
+  /* A round price sticker, slapped on at an angle. */
+  .sticker {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2em;
+    width: 9em;
+    height: 9em;
+    border-radius: 9999px;
+    background: var(--color-walnut);
+    color: var(--color-cream);
+    text-align: center;
+    rotate: var(--tilt, -12deg);
+    box-shadow:
+      inset 0 0 0 0.4em var(--color-walnut),
+      inset 0 0 0 0.5em rgb(226 190 116 / 0.55),
+      0 14px 26px -16px rgb(28 21 16 / 0.7);
+  }
+
+  /* An instant photo, taped to the page. */
+  .polaroid {
+    position: relative;
+    background: #fff;
+    padding: 0.8rem 0.8rem 4rem;
+    rotate: -2.5deg;
+    box-shadow:
+      0 1px 2px rgb(28 21 16 / 0.12),
+      0 26px 44px -24px rgb(28 21 16 / 0.5);
+    transition: rotate 0.6s cubic-bezier(0.3, 0.7, 0.3, 1);
+  }
+
+  .polaroid:hover {
+    rotate: -0.75deg;
+  }
+
+  .tape {
+    position: absolute;
+    top: -0.85rem;
+    left: 50%;
+    width: 7.5rem;
+    height: 1.85rem;
+    translate: -50% 0;
+    rotate: 3deg;
+    background: rgb(241 220 173 / 0.8);
+    box-shadow: 0 1px 2px rgb(28 21 16 / 0.1);
+  }
+
+  /* The "View" label that follows the mouse over project screenshots (cursor-label.tsx). */
+  .cursor-label {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    width: 5.5rem;
+    height: 5.5rem;
+    margin: -2.75rem 0 0 -2.75rem;
+    border-radius: 9999px;
+    background: var(--color-honey);
+    color: var(--color-ink);
+    font-size: 15px;
+    font-weight: 600;
+    pointer-events: none;
+    opacity: 0;
+    scale: 0.3;
+    transition:
+      opacity 0.2s ease,
+      scale 0.35s cubic-bezier(0.3, 0.7, 0.3, 1);
+  }
+
+  .cursor-label[data-show] {
+    opacity: 1;
+    scale: 1;
+  }
+
+  [data-cursor-label] [data-cursor] {
+    cursor: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Page titles: the mark draws itself once its word has risen into place. */
+    .mark-load path {
+      animation: mark-draw 0.75s cubic-bezier(0.5, 0, 0.3, 1) both;
+      animation-delay: var(--mark-delay, 0.9s);
+    }
+
+    .note-load .note-text {
+      animation: note-in 0.6s ease-out both;
+      animation-delay: var(--mark-delay, 0.9s);
+    }
+
+    .sticker {
+      animation: sticker-pop 0.8s cubic-bezier(0.34, 1.45, 0.64, 1) both;
+      animation-delay: var(--delay, 1.3s);
+    }
+  }
+
+  /* Everything else draws in the first time it scrolls into view (data-seen, from reveal.tsx).
+     Without JavaScript the marks are simply there. */
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .mark-view path {
+      stroke-dashoffset: 1.05;
+    }
+
+    [data-seen] > .mark-view path {
+      animation: mark-draw 0.75s cubic-bezier(0.5, 0, 0.3, 1) both;
+      animation-delay: var(--mark-delay, 0.1s);
+    }
+
+    .note-view .note-text {
+      opacity: 0;
+    }
+
+    .note-view[data-seen] .note-text {
+      animation: note-in 0.6s ease-out both;
+      animation-delay: var(--mark-delay, 0.1s);
+    }
+  }
+
+  /* The statement's underline draws in once its words have lit up, on the same scroll timeline. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .lit-words .mark path {
+        animation: mark-draw linear both;
+        animation-timeline: --lit;
+        animation-range: cover 34% cover 44%;
+      }
+    }
+  }
+
+  /* An arrow's head goes on after its line. */
+  .note-arrow path:nth-child(2) {
+    animation-delay: calc(var(--mark-delay, 0.1s) + 0.55s) !important;
+    animation-duration: 0.3s !important;
+  }
+
+  @media print {
+    .mark path {
+      animation: none !important;
+      stroke-dashoffset: 0 !important;
+    }
+  }
+
+  @keyframes mark-draw {
+    from {
+      stroke-dashoffset: 1.05;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes note-in {
+    from {
+      opacity: 0;
+      translate: 0 6px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  @keyframes sticker-pop {
+    from {
+      opacity: 0;
+      scale: 0.3;
+      rotate: calc(var(--tilt, -12deg) - 50deg);
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+      rotate: var(--tilt, -12deg);
     }
   }
 

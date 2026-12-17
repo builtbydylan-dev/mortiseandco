@@ -1,4 +1,4 @@
-import { AboutBody } from "@/components/about";
+import { AboutBody, workWithTitle } from "@/components/about";
 import { CtaBand, PageHero } from "@/components/page-parts";
 import { ArrowRight, ButtonLink, Section, TextLink } from "@/components/ui";
 import { site } from "@/content/site";
@@ -31,6 +31,7 @@ export default function AboutPage() {
         crumbs={[{ name: "About", path: "/about" }]}
         label="About"
         title="A small studio that builds solid websites"
+        mark={{ word: "solid", kind: "underline" }}
         intro={`Mortise & Co. is a small web studio in ${site.location}. We design, build and look after websites for small businesses, churches & ministries, and startups, nearby and anywhere online.`}
         actions={
           <>
@@ -42,7 +43,7 @@ export default function AboutPage() {
         }
       />
 
-      <Section id="founder" label="Founder" tone="cream" title="You'll work with Dylan">
+      <Section id="founder" label="Founder" tone="cream" title={workWithTitle}>
         <AboutBody />
       </Section>
 
@@ -50,7 +51,7 @@ export default function AboutPage() {
         id="team"
         label="The team"
         title="A small team, on purpose"
-        intro="You won't be passed between departments. Dylan is your contact from start to finish, with our designer on hand for logos and branding."
+        intro="You won’t be passed between departments. Dylan is your contact from start to finish, with our designer on hand for logos and branding."
       >
         <ul className="border-b border-line-strong">
           {team.map((person) => (

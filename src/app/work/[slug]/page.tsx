@@ -116,7 +116,7 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
                 Built for phones first
               </h2>
               <p className="mt-5 max-w-xl text-[18px] leading-relaxed text-muted">
-                Every site we build is designed for phones first, then for tablets and computers, so it&apos;s quick
+                Every site we build is designed for phones first, then for tablets and computers, so it’s quick
                 and easy to use wherever people find you.
               </p>
               {project.url ? (
@@ -144,7 +144,7 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
           <ul className="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {others.map((p) => (
               <li key={p.slug}>
-                <Link href={`/work/${p.slug}`} className="group block">
+                <Link href={`/work/${p.slug}`} data-cursor="View" className="group block">
                   <ScreenFrame>
                     <span className="relative block aspect-[16/10]">
                       {p.image ? (

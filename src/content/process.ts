@@ -4,14 +4,14 @@ export const process = [
     title: "Intro call",
     body: "A free, no-pressure chat about your business, your customers and what the website needs to do for you.",
     details: [
-      "We learn about your business or ministry and who you're trying to reach",
+      "We learn about your business or ministry and who you’re trying to reach",
       "We look at your current website, if you have one",
       "You ask anything you like about how we work",
     ],
   },
   {
     title: "Plan & quote",
-    body: "We map out the pages, features and timeline, then send a clear quote with exactly what's included. No surprises later.",
+    body: "We map out the pages, features and timeline, then send a clear quote with exactly what’s included. No surprises later.",
     details: [
       "A list of the pages and features your site needs",
       "A timeline that works for you",
@@ -44,7 +44,7 @@ export const needs = [
   { title: "Your logo and colors", body: "If you have them. If not, we can design them with you." },
   { title: "A few photos", body: "Your work, your team or your space. Phone photos are a fine place to start." },
   { title: "The basics", body: "What you offer, prices if you share them, hours, and how people reach you." },
-  { title: "Your domain login", body: "If you already own one. If you don't, we'll help you pick and register one." },
+  { title: "Your domain login", body: "If you already own one. If you don’t, we’ll help you pick and register one." },
 ];
 
 /** "How we work", in the About section. */
@@ -59,10 +59,10 @@ export const principles = [
   },
   {
     title: "Updates you can follow",
-    body: "No jargon. You'll know what's happening, what's next and why.",
+    body: "No jargon. You’ll know what’s happening, what’s next and why.",
   },
   {
     title: "You own it",
-    body: "Your domain, your code and your content. No lock-in, and no monthly fees you didn't agree to.",
+    body: "Your domain, your code and your content. No lock-in, and no monthly fees you didn’t agree to.",
   },
 ];

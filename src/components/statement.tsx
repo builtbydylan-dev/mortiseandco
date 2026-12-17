@@ -1,17 +1,21 @@
-import type { CSSProperties } from "react";
+import { Fragment, type CSSProperties } from "react";
+import { Mark } from "./marks";
 
 /**
- * What we do, in one breath. The statement lights up word by word as it scrolls into view
- * (CSS scroll-driven animation; browsers without it, or with reduced motion, show it fully lit).
+ * What we do, in one breath, on walnut. The statement lights up word by word as it scrolls into
+ * view (CSS scroll-driven animation; browsers without it, or with reduced motion, show it fully lit),
+ * and "they look you up." gets underlined once it's lit.
  */
 const parts = [
-  { text: "Before anyone calls, books an appointment or shows up on a Sunday,", className: "" },
-  { text: "they look you up.", className: "italic text-walnut" },
-  { text: "We build the website they find, and we keep looking after it once it’s live.", className: "" },
+  { text: "Before anyone calls, books an appointment or shows up on a Sunday,", marked: false },
+  { text: "they look you up.", marked: true },
+  { text: "We build the website they find, and we keep looking after it once it’s live.", marked: false },
 ];
 
-/** Every word, in order, with its styling, so each can light up in turn. */
-const words = parts.flatMap((part) => part.text.split(" ").map((word) => ({ word, className: part.className })));
+const wordCount = parts.reduce((total, part) => total + part.text.split(" ").length, 0);
+
+/** Where each part's first word falls in the whole statement, so every word lights up in turn. */
+const starts = parts.map((_, p) => parts.slice(0, p).reduce((total, part) => total + part.text.split(" ").length, 0));
 
 const points = [
   {
@@ -34,29 +38,48 @@ const points = [
 
 export function Statement() {
   return (
-    <section aria-labelledby="statement-title" data-tone="plain">
+    <section aria-labelledby="statement-title" data-header="dark" className="bg-walnut text-cream">
       <div className="site-wrap py-20 sm:py-24 lg:py-28">
-        <div className="grid gap-x-8 gap-y-4 border-t border-fg/80 pt-5 lg:grid-cols-12">
-          <h2 id="statement-title" className="text-[14px] font-medium text-muted lg:col-span-3 lg:pt-2.5">
+        <div className="grid gap-x-8 gap-y-4 border-t border-cream/25 pt-5 lg:grid-cols-12">
+          <h2 id="statement-title" className="text-[14px] font-medium text-cream-muted lg:col-span-3 lg:pt-2.5">
             What we do
           </h2>
           <p
             className="lit-words heading text-[clamp(1.9rem,3.9vw,3.4rem)] leading-[1.12] lg:col-span-9"
-            style={{ "--words": words.length } as CSSProperties}
+            style={{ "--words": wordCount } as CSSProperties}
           >
-            {words.map((w, i) => (
-              <span key={i} className={`lit-word ${w.className}`} style={{ "--i": i } as CSSProperties}>
-                {w.word}{" "}
-              </span>
-            ))}
+            {parts.map((part, p) => {
+              const words = part.text.split(" ").map((word, w) => (
+                <Fragment key={w}>
+                  <span className="lit-word" style={{ "--i": starts[p] + w } as CSSProperties}>
+                    {word}
+                  </span>
+                  {w < part.text.split(" ").length - 1 ? " " : null}
+                </Fragment>
+              ));
+              return (
+                <Fragment key={p}>
+                  {part.marked ? (
+                    <span className="text-honey italic">
+                      <Mark kind="underline" className="text-brass-light">
+                        {words}
+                      </Mark>
+                    </span>
+                  ) : (
+                    words
+                  )}
+                  {p < parts.length - 1 ? " " : null}
+                </Fragment>
+              );
+            })}
           </p>
         </div>
 
         <ul className="mt-16 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:mt-20 lg:grid-cols-4">
           {points.map((p) => (
-            <li key={p.title} className="border-t border-line-strong pt-4">
-              <h3 className="text-[17px] leading-snug font-semibold">{p.title}</h3>
-              <p className="mt-2 text-[15px] leading-relaxed text-muted">{p.body}</p>
+            <li key={p.title} className="border-t border-cream/25 pt-4">
+              <h3 className="text-[17px] leading-snug font-semibold text-cream">{p.title}</h3>
+              <p className="mt-2 text-[15px] leading-relaxed text-cream-muted">{p.body}</p>
             </li>
           ))}
         </ul>

@@ -14,7 +14,7 @@ export function Faq() {
               Common questions
             </h2>
             <p className="mt-5 max-w-sm text-[17px] leading-relaxed text-muted">
-              Don&apos;t see yours? Ask us. We reply {site.replyTime}.
+              Don’t see yours? Ask us. We reply {site.replyTime}.
             </p>
             <div className="mt-6 flex flex-col items-start gap-3">
               <TextLink href="/faq">

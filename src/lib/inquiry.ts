@@ -69,9 +69,9 @@ export function validateInquiry(i: Inquiry) {
   if (!i.name) errors.name = "Please tell us your name.";
   else if (i.name.length > LIMITS.name) errors.name = "That name is a bit long.";
 
-  if (!i.email) errors.email = "We'll need an email to reply to.";
+  if (!i.email) errors.email = "We’ll need an email to reply to.";
   else if (i.email.length > LIMITS.email || !EMAIL_RE.test(i.email))
-    errors.email = "That email doesn't look quite right.";
+    errors.email = "That email doesn’t look quite right.";
 
   if (i.business.length > LIMITS.business) errors.business = "Please shorten this a little.";
 
