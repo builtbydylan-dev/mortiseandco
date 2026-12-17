@@ -33,11 +33,11 @@ All copy lives in `src/content/`, so you rarely need to touch components:
 
 | File | What it controls |
 | --- | --- |
-| `site.ts` | Name, legal name, tagline, location, photos, SEO title/description, availability badge, reply time, hero promises, nav, social links |
+| `site.ts` | Name, legal name, tagline, location and service area, photos, SEO title/description, reply time, nav, social links |
 | `services.ts` | The services list with starting prices, plus the "also available" extras (also used by the moving band under the hero) |
 | `projects.ts` | The Work gallery and the project pages (see below) |
 | `testimonials.ts` | Client quotes. The Testimonials section appears once this has an entry |
-| `process.ts` | "How it works" steps (with the details shown on `/process`), "What we'll need from you", and "Why work with us" points |
+| `process.ts` | "How it works" steps (with the details shown on `/process`), "What we'll need from you", and the "How we work" points in the About section |
 | `faq.ts` | FAQ questions and answers, each with a topic. The ones marked `home: true` also show on the homepage. All of them are published as FAQ structured data on `/faq` |
 
 The numbers under the hero are in `src/components/hero.tsx`. "The problem & the fix" statement and cards are in `src/components/statement.tsx`. The bio and tools list are in `src/components/about.tsx`. The headshot is `public/dylan-hovanec.jpg`, with a close crop for small round photos in `public/dylan-hovanec-avatar.jpg`.
@@ -49,14 +49,14 @@ The numbers under the hero are in `src/components/hero.tsx`. "The problem & the 
    - `slug`: the page address, e.g. `river-church` → `/work/river-church`
    - `description`: one sentence for Google and share previews (about 150 characters)
    - `goal` and `highlights`: "The goal" and "What we built" on the project page
-3. That's it: the gallery, the Work page, the new project page, the sitemap and the project count under the hero all update on their own.
+3. That's it: the gallery, the Work page, the new project page, the sitemap and the gallery's project counter all update on their own.
 
 ## Brand
 
-- **Look:** light and friendly. A warm white page, bold sans-serif headings, real client sites up front, and a key word or two in each heading picked out in a honey box (`Mark` in `src/components/ui.tsx`).
+- **Look:** editorial and plain-spoken. A warm white page, large serif headings, real client sites up front, and a ruled 12-column grid: each section opens with a thin rule, a small label on the left and the heading beside it (`SectionHead` in `src/components/ui.tsx`). Lists are ruled rows with short brass dashes rather than cards or check marks.
 - **Colors** (Walnut & Brass) are Tailwind tokens at the top of `src/app/globals.css`: page `#faf7f2`, walnut `#5b3a26` (buttons), brass `#b0843a`, honey `#f1dcad` (highlights), ink `#1c1510` (the work section and footer).
-- **Type:** Geist for everything, self-hosted in `src/app/fonts/`. Fraunces is used only for the "Mortise & Co." wordmark.
-- **Logo:** "The Joint", two pieces that fit together. `LogoMark` and `Wordmark` in `src/components/ui.tsx` draw it in code (it also leads each section label and separates the moving band); the browser-tab icon is `src/app/icon.svg`.
+- **Type:** Fraunces (serif) for headings and the wordmark, Libre Franklin for text, buttons and labels. Both are self-hosted in `src/app/fonts/`.
+- **Logo:** "The Joint", two pieces that fit together. `LogoMark` and `Wordmark` in `src/components/ui.tsx` draw it in code (it also separates the items in the moving band); the browser-tab icon is `src/app/icon.svg`.
 
 ## Email signature
 
@@ -64,15 +64,15 @@ The numbers under the hero are in `src/components/hero.tsx`. "The problem & the 
 
 ## Motion
 
-- **Hero:** a collage of client sites in browser windows and on a phone (`hero-collage.tsx`). With a mouse, the layers drift gently with the pointer; the founder card and phone float, the round badge turns, and the walnut highlight wipes in.
+- **Hero:** the headline rises in word by word, then the intro and a collage of client sites settle in (`hero-collage.tsx`). With a mouse, the collage layers drift gently with the pointer.
 - **Work:** on large screens the section pins and the projects slide sideways as you scroll (`work-gallery.tsx`). On phones it's a simple list.
-- **Smaller touches:** the services band drifts across the page, the problem-and-fix statement lights up word by word, heading highlights sweep in, sections rise into view and the process line draws itself.
+- **Smaller touches:** the services band drifts across the page, the "What we do" statement lights up word by word as you scroll, project screenshots and the founder photo open up as they come into view, and the process line draws itself.
 
 All of it respects "reduce motion": those visitors see a still page with everything fully visible.
 
 ## Link preview image
 
-`src/app/opengraph-image.png` is the picture people see when the link is shared (Messages, Slack, social). It's a 1200×630 screenshot of the top of the homepage; replace it if that changes, and update `opengraph-image.alt.txt` to match.
+`src/app/opengraph-image.png` is the picture people see when the link is shared (Messages, Slack, social). It's a 1200×630 card made from the homepage's logo, headline and project collage; remake it if those change, and update `opengraph-image.alt.txt` and the `alt` in `src/lib/metadata.ts` to match.
 
 ## Domain
 
@@ -117,14 +117,14 @@ src/
     services/ work/ process/ about/ faq/ contact/
                           one folder per page (work/[slug] is the project page)
     actions.ts            contact form server action
-    globals.css           brand tokens, highlights, motion
-    opengraph-image.png   link preview image (screenshot of the hero)
+    globals.css           brand tokens, type styles, motion
+    opengraph-image.png   link preview image (logo, headline and project collage)
     icon.svg, robots.ts, sitemap.ts, not-found.tsx
-    fonts/                self-hosted Fraunces and Geist (no Google Fonts request)
+    fonts/                self-hosted Fraunces and Libre Franklin (no Google Fonts request)
   components/             one file per section, plus ui.tsx primitives (logo, buttons, frames, section shell)
                           and page-parts.tsx (page hero, breadcrumbs, closing call to action)
   content/                editable copy (see above)
   lib/                    form validation, Resend email sender, site URL, page metadata
 ```
 
-Fonts: [Fraunces](https://github.com/undercasetype/Fraunces) and [Geist](https://github.com/vercel/geist-font), both under the SIL Open Font License.
+Fonts: [Fraunces](https://github.com/undercasetype/Fraunces) and [Libre Franklin](https://github.com/impallari/Libre-Franklin), both under the SIL Open Font License.
