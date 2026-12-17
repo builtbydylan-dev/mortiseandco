@@ -253,7 +253,40 @@ export function ScreenFrame({
   );
 }
 
-/** A phone with a website on its screen. Screenshots are 1:2 (390×780 at 2x). */
+/** The status bar icons: signal, wifi and battery. */
+function StatusIcons({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 62 13" fill="currentColor" aria-hidden="true" className={className}>
+      <rect x="0" y="8" width="3" height="4" rx="0.8" />
+      <rect x="4.6" y="6" width="3" height="6" rx="0.8" />
+      <rect x="9.2" y="3.6" width="3" height="8.4" rx="0.8" />
+      <rect x="13.8" y="1.2" width="3" height="10.8" rx="0.8" />
+      <g fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+        <path d="M21.2 4.9a9 9 0 0 1 12.6 0" />
+        <path d="M23.6 7.4a5.6 5.6 0 0 1 7.8 0" />
+      </g>
+      <circle cx="27.5" cy="10.6" r="1.5" />
+      <rect x="39.5" y="1.5" width="19" height="10" rx="2.8" fill="none" stroke="currentColor" strokeOpacity="0.45" />
+      <rect x="41.2" y="3.2" width="15.6" height="6.6" rx="1.6" />
+      <path d="M60 5v3.2c.7-.2 1.2-.9 1.2-1.6S60.7 5.2 60 5Z" fillOpacity="0.45" />
+    </svg>
+  );
+}
+
+/** The side buttons: the action button and volume on the left, power on the right. */
+const sideButtons = [
+  "top-[17%] h-[4.5%] -left-[0.75cqw] rounded-l-[0.6cqw]",
+  "top-[24.5%] h-[8%] -left-[0.75cqw] rounded-l-[0.6cqw]",
+  "top-[34%] h-[8%] -left-[0.75cqw] rounded-l-[0.6cqw]",
+  "top-[27%] h-[12%] -right-[0.75cqw] rounded-r-[0.6cqw]",
+];
+
+/**
+ * A phone with a website on its screen: a thin metal edge, side buttons, the Dynamic Island, a status
+ * bar and the home indicator. Screenshots are 1:2 (390×780 at 2x). The status bar is the screenshot's
+ * top edge stretched down, so it takes on each site's header color. Everything is sized in cqw (a
+ * percentage of the phone's width), so it looks the same at any size.
+ */
 export function PhoneFrame({
   src,
   alt = "",
@@ -266,11 +299,40 @@ export function PhoneFrame({
   className?: string;
 }) {
   return (
-    <div
-      className={`rounded-[14%/7%] bg-ink p-[3%] shadow-[0_24px_48px_-20px_rgb(28_21_16_/_0.55)] ring-1 ring-white/10 ${className}`}
-    >
-      <div className="relative aspect-[1/2] overflow-hidden rounded-[11%/5.5%] bg-raised">
-        <Image src={src} alt={alt} fill sizes={sizes} className="object-cover object-top" />
+    <div className={`@container ${className}`}>
+      <div className="relative">
+        {sideButtons.map((place) => (
+          <span key={place} aria-hidden="true" className={`absolute w-[1.1cqw] bg-[#3b332c] ${place}`} />
+        ))}
+        <div className="relative rounded-[15.5cqw] bg-[linear-gradient(150deg,#6a5f55,#2a231d_28%,#3e362f_62%,#1a1410)] p-[1cqw] shadow-[0_24px_48px_-20px_rgb(28_21_16_/_0.55),inset_0_0_0_0.35cqw_rgb(255_255_255_/_0.07)]">
+          <div className="rounded-[14.5cqw] bg-black p-[2.6cqw]">
+            <div className="relative aspect-[390/844] overflow-hidden rounded-[11.9cqw] bg-black">
+              <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[11.2cqw] overflow-hidden">
+                <div className="absolute inset-x-0 top-0 h-[10000%]">
+                  <Image src={src} alt="" fill sizes={sizes} className="object-fill" />
+                </div>
+              </div>
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-0 top-0 flex h-[11.2cqw] items-center justify-between pt-[1cqw] pr-[6.5cqw] pl-[9.5cqw] text-white mix-blend-difference"
+              >
+                <span className="text-[4cqw] leading-none font-semibold">9:41</span>
+                <StatusIcons className="w-[16cqw]" />
+              </div>
+              <span
+                aria-hidden="true"
+                className="absolute top-[2.6cqw] left-1/2 h-[8.6cqw] w-[29cqw] -translate-x-1/2 rounded-full bg-black"
+              />
+              <div className="absolute inset-x-0 top-[11.2cqw] bottom-0">
+                <Image src={src} alt={alt} fill sizes={sizes} className="object-cover object-top" />
+              </div>
+              <span
+                aria-hidden="true"
+                className="absolute bottom-[1.9cqw] left-1/2 h-[1.25cqw] w-[32cqw] -translate-x-1/2 rounded-full bg-white mix-blend-difference"
+              />
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
