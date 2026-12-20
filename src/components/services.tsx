@@ -1,5 +1,5 @@
 import { extras, onePagePackage, services, websitePackage } from "@/content/services";
-import { site } from "@/content/site";
+import { bookingHref } from "@/content/site";
 import { Mark } from "./marks";
 import { ArrowRight, ArrowUpRight, ButtonLink, Section, TextLink } from "./ui";
 
@@ -121,9 +121,9 @@ function ServiceLinks({ id, detailed }: { id: string; detailed: boolean }) {
           Get a quote <ArrowRight />
         </TextLink>
       ) : null}
-      {detailed && site.signupUrl ? (
-        <TextLink href={site.signupUrl}>
-          Choose a package <ArrowUpRight />
+      {detailed && bookingHref ? (
+        <TextLink href={bookingHref}>
+          Choose a package <BookingArrow />
         </TextLink>
       ) : null}
     </div>
@@ -163,14 +163,19 @@ function PricedSeparately({ items }: { items: { item: string; price: string }[] 
   );
 }
 
-/** The buttons under a package: the Layeron signup page when `site.signupUrl` is set, otherwise /contact. */
+/** An arrow for "Choose a package": straight for the booking page here, angled when it opens Layeron. */
+export function BookingArrow() {
+  return bookingHref.startsWith("/") ? <ArrowRight /> : <ArrowUpRight />;
+}
+
+/** The buttons under a package: the booking page (or Layeron) when it's set up, otherwise /contact. */
 function PackageActions() {
   return (
     <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
-      {site.signupUrl ? (
+      {bookingHref ? (
         <>
-          <ButtonLink href={site.signupUrl}>
-            Choose a package <ArrowUpRight />
+          <ButtonLink href={bookingHref}>
+            Choose a package <BookingArrow />
           </ButtonLink>
           <TextLink href="/contact">
             Ask a question first <ArrowRight />

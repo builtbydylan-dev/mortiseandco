@@ -1,8 +1,9 @@
 import Image from "next/image";
-import { site } from "@/content/site";
+import { bookingHref, site } from "@/content/site";
 import { ContactForm } from "./contact-form";
 import { Mark } from "./marks";
-import { ArrowUpRight, Section, TextLink } from "./ui";
+import { BookingArrow } from "./services";
+import { Section, TextLink } from "./ui";
 
 const reply = site.replyTime.charAt(0).toUpperCase() + site.replyTime.slice(1);
 
@@ -80,13 +81,13 @@ export function ContactPanel({
           </p>
         </div>
 
-        {site.signupUrl ? (
+        {bookingHref ? (
           <div className={`mt-8 border-t pt-6 ${rule}`}>
             <p className={`font-semibold ${dark ? "text-cream" : "text-fg"}`}>Already know what you need?</p>
             <p className={`mt-1 text-[15px] leading-relaxed ${muted}`}>Pick a package and start your project online.</p>
             <p className="mt-3">
-              <TextLink href={site.signupUrl} tone={dark ? "dark" : "light"}>
-                Choose a package <ArrowUpRight />
+              <TextLink href={bookingHref} tone={dark ? "dark" : "light"}>
+                Choose a package <BookingArrow />
               </TextLink>
             </p>
           </div>

@@ -1,0 +1,112 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, TextLink } from "./ui";
+
+/** Layeron's embed script, from the embed code Layeron provides. */
+const EMBED_SCRIPT = "https://app.layer-on.com/embed.js";
+const EMBED_ORIGIN = new URL(EMBED_SCRIPT).origin;
+const SCRIPT_ID = "layeron-embed";
+/** How long to wait for the form before offering the link to Layeron as well. */
+const GIVE_UP_MS = 15000;
+
+declare global {
+  interface Window {
+    /** Set by Layeron's script once it has run. `mount()` fills in any new booking boxes. */
+    LayeronBooking?: { mount: () => void };
+  }
+}
+
+/**
+ * Layeron's booking form, set up the way Layeron's embed code does it: an empty
+ * `<div data-layeron-booking="…">`, then their script, which puts the form (an iframe from
+ * Layeron) inside it. The script loads once; coming back to this page later asks it to fill in
+ * the new box. React never touches what Layeron puts inside.
+ *
+ * A "Loading" note covers the space until the form has loaded. If that takes too long, or the
+ * script can't load, the note offers a link to the same booking on Layeron instead.
+ */
+export function LayeronBooking({ account, fallbackUrl }: { account: string; fallbackUrl: string }) {
+  const host = useRef<HTMLDivElement>(null);
+  const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
+
+  useEffect(() => {
+    const box = host.current;
+    if (!box) return;
+    const slot = document.createElement("div");
+    slot.dataset.layeronBooking = account;
+    box.replaceChildren(slot);
+
+    let frame: HTMLIFrameElement | null = null;
+    const timer = setTimeout(() => setState((now) => (now === "ready" ? now : "failed")), GIVE_UP_MS);
+    const ready = () => {
+      setState("ready");
+      clearTimeout(timer);
+    };
+    // Layeron's form tells the page its height once it's showing.
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin === EMBED_ORIGIN && frame && event.source === frame.contentWindow) ready();
+    };
+    window.addEventListener("message", onMessage);
+
+    // Watch for Layeron's iframe, then wait for it to load.
+    const watcher = new MutationObserver(() => {
+      const found = box.querySelector("iframe");
+      if (found && found !== frame) {
+        frame = found;
+        frame.addEventListener("load", ready);
+      } else if (!found && box.childElementCount > 0 && (slot.childElementCount > 0 || !box.contains(slot))) {
+        ready(); // Layeron showed something other than an iframe
+      }
+    });
+    watcher.observe(box, { childList: true, subtree: true });
+
+    if (window.LayeronBooking) {
+      window.LayeronBooking.mount();
+    } else if (!document.getElementById(SCRIPT_ID)) {
+      // Still loading from an earlier visit? Then it fills in this box when it runs.
+      const script = document.createElement("script");
+      script.id = SCRIPT_ID;
+      script.src = EMBED_SCRIPT;
+      script.async = true;
+      script.onerror = () => {
+        script.remove(); // so a later visit tries again
+        setState("failed");
+      };
+      document.body.appendChild(script);
+    }
+
+    return () => {
+      watcher.disconnect();
+      clearTimeout(timer);
+      window.removeEventListener("message", onMessage);
+      frame?.removeEventListener("load", ready);
+      box.replaceChildren();
+    };
+  }, [account]);
+
+  return (
+    <div className="relative min-h-60">
+      <div ref={host} className="overflow-hidden rounded-lg" />
+      {state !== "ready" ? (
+        <div
+          role="status"
+          className="absolute inset-0 flex flex-col items-center justify-center rounded-lg border border-line bg-bg px-6 py-10 text-center"
+        >
+          {state === "loading" ? (
+            <p className="text-[15px] text-muted">Loading the booking form…</p>
+          ) : (
+            <>
+              <p className="text-[17px]">The booking form didn’t load here.</p>
+              <p className="mt-4">
+                <TextLink href={fallbackUrl}>
+                  Open it on Layeron <ArrowUpRight />
+                </TextLink>
+              </p>
+            </>
+          )}
+        </div>
+      ) : null}
+    </div>
+  );
+}

@@ -29,6 +29,14 @@ export const site = {
    */
   signupUrl: "https://app.layer-on.com/book/mortiseandco" as string,
 
+  /**
+   * Your Layeron account name, from Layeron's embed code (data-layeron-booking="…"). With it set,
+   * mortiseandco.com/book shows the Layeron booking form right on the site, and the "Choose a
+   * package" buttons go there. Leave it empty to send people straight to `signupUrl` instead.
+   * After booking, Layeron should send people to mortiseandco.com/thanks.
+   */
+  layeronId: "mortiseandco" as string,
+
   /** How soon people hear back. Shown in the hero, the contact form and the FAQ. */
   replyTime: "within one business day",
 
@@ -41,3 +49,6 @@ export const site = {
     { label: "FAQ", href: "/faq" },
   ],
 } as const;
+
+/** Where the "Choose a package" buttons go: the booking page on this site, Layeron itself, or nowhere (""). */
+export const bookingHref = site.layeronId && site.signupUrl ? "/book" : site.signupUrl;

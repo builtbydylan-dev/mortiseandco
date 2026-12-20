@@ -24,6 +24,8 @@ Open http://localhost:3000. Without a Resend key, contact form submissions are p
 | `/about` | Dylan, the team and why work with us |
 | `/faq` | All the questions, grouped by topic |
 | `/contact` | The contact form on its own page |
+| `/book` | The Layeron booking form, built into the page (see "Booking with Layeron" below) |
+| `/thanks` | "Thank you for booking!", where people land after booking. Kept out of search results and the sitemap |
 
 Every page has its own title, description, canonical link, share image and breadcrumb, and is listed in the sitemap (`src/app/sitemap.ts`). The menu items are in `nav` in `src/content/site.ts`; each page's title and description are at the top of its `page.tsx` (`pageMetadata` in `src/lib/metadata.ts`).
 
@@ -33,7 +35,7 @@ All copy lives in `src/content/`, so you rarely need to touch components:
 
 | File | What it controls |
 | --- | --- |
-| `site.ts` | Name, legal name, tagline, location and service area, photos, SEO title/description, reply time, nav, and the Layeron signup link (see below) |
+| `site.ts` | Name, legal name, tagline, location and service area, photos, SEO title/description, reply time, nav, and the Layeron booking settings (see below) |
 | `services.ts` | The services list with prices, the itemized website package ("What's in a $500 website" on `/services`), the one-page package ("What's in a $200 one-page website", including its $15/mo hosting line), plus the "also available" extras (also used by the moving band under the hero) |
 | `projects.ts` | The Work gallery and the project pages (see below) |
 | `testimonials.ts` | Client quotes. The Testimonials section appears once this has an entry |
@@ -90,9 +92,16 @@ The old Built by Dylan addresses (`builtbydylan.dev` and `www.builtbydylan.dev`)
 - Structured data (JSON-LD) tells Google what each page is: the business on the homepage, services with starting prices on `/services`, the project list on `/work`, each project, the FAQ, and breadcrumbs on every inner page.
 - To get into Google faster, add the site in [Google Search Console](https://search.google.com/search-console) (a **Domain** property for `mortiseandco.com`, verified with a DNS record), then **Sitemaps → add `sitemap.xml`**.
 
-## Layeron signup link
+## Booking with Layeron
 
-People can pick a package and start a project on Layeron. Paste the Layeron link into `signupUrl` in `src/content/site.ts`, and the site adds "Choose a package" buttons on `/services` (the services list and both website packages) and on the contact panel. **www.mortiseandco.com/start** is a short link to send people: it forwards to the Layeron link (`src/app/start/route.ts`). While `signupUrl` is empty, those buttons stay hidden and `/start` opens the contact page.
+People pick a package and book a project through Layeron. Two settings in `src/content/site.ts` control it:
+
+- `signupUrl`: the Layeron booking link (`https://app.layer-on.com/book/mortiseandco`).
+- `layeronId`: the account name from Layeron's embed code (`data-layeron-booking="mortiseandco"`).
+
+With both set, **www.mortiseandco.com/book** shows the Layeron form right on the site (`src/app/book/page.tsx` and `src/components/layeron-booking.tsx`, which loads Layeron's `embed.js`). The "Choose a package" buttons on `/services` (the services list and both website packages) and on the contact panel go there, and **www.mortiseandco.com/start**, a short link to send people, forwards there too (`src/app/start/route.ts`). If the form can't load, the page offers a link to the same booking on Layeron. Clear `layeronId` to skip `/book` and send the buttons straight to Layeron; clear `signupUrl` too and the buttons are hidden and `/start` opens the contact page.
+
+**After booking:** Layeron shows its own confirmation. To send people to the thank-you page, set the booking page's redirect link in Layeron to `https://www.mortiseandco.com/thanks`. Layeron then adds a "Continue to www.mortiseandco.com" button to its confirmation, and on `/book` that button opens the thank-you page in the whole tab rather than inside the form.
 
 ## Contact form → your inbox (Resend)
 
