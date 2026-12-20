@@ -4,6 +4,7 @@ export const process = [
     title: "Intro call",
     body: "A free, no-pressure chat about your business, your customers and what the website needs to do for you.",
     details: [
+      "Book a time on our booking page, or send a message and we’ll set one up",
       "We learn about your business or ministry and who you’re trying to reach",
       "We look at your current website, if you have one",
       "You ask anything you like about how we work",

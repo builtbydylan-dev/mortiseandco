@@ -1,5 +1,5 @@
 import { cacheLife } from "next/cache";
-import { site } from "@/content/site";
+import { bookingHref, site } from "@/content/site";
 import { NavLink } from "./nav-link";
 import { ArrowRight, LogoMark, TextLink, Wordmark } from "./ui";
 
@@ -57,9 +57,16 @@ export function SiteFooter() {
             <ul className="mt-4 grid gap-2.5 text-[16px] text-cream/85">
               <li>
                 <NavLink href="/contact" className={linkClass}>
-                  Start a project
+                  Send a message
                 </NavLink>
               </li>
+              {bookingHref ? (
+                <li>
+                  <NavLink href={bookingHref} className={linkClass}>
+                    Book a package
+                  </NavLink>
+                </li>
+              ) : null}
               <li className="text-cream-muted">{site.serviceArea}</li>
             </ul>
           </div>

@@ -8,6 +8,9 @@ export const NEEDS = [
   { value: "not-sure", label: "Something else / not sure" },
 ] as const;
 
+/** Needs that match a package on the booking page, so the thank-you screen offers to book it. */
+export const BOOKABLE_NEEDS: readonly string[] = ["new-site", "one-page-site", "care", "branding"];
+
 export const TIMELINES = [
   { value: "asap", label: "As soon as possible" },
   { value: "1-3-months", label: "In the next 1–3 months" },
@@ -28,7 +31,12 @@ export type InquiryField = keyof Inquiry;
 
 export type InquiryState =
   | { status: "idle" }
-  | { status: "success"; email: string }
+  | {
+      status: "success";
+      email: string;
+      /** The booking page with their details filled in, when what they need matches a package. */
+      bookingUrl?: string;
+    }
   | {
       status: "error";
       message: string;

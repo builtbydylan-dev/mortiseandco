@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { site } from "@/content/site";
+import { bookingHref, site } from "@/content/site";
 import { siteUrl } from "@/lib/site-url";
 import { Mark, type MarkKind } from "./marks";
-import { ArrowRight, ButtonLink, RiseWords, TextLink } from "./ui";
+import { ArrowRight, ArrowUpRight, ButtonLink, RiseWords, TextLink } from "./ui";
 
 /** Structured data for search engines (schema.org JSON-LD). */
 export function JsonLd({ data }: { data: object }) {
@@ -100,10 +100,15 @@ export function PageHero({
   );
 }
 
+/** The second link in the band: the booking page when booking is set up, otherwise the work. */
+const defaultSecondary = bookingHref
+  ? { label: "Book a package", href: bookingHref }
+  : { label: "See our work", href: "/work" };
+
 /** The walnut "start a project" band at the bottom of inner pages. "project" gets circled. */
 export function CtaBand({
   title = "Have a project in mind?",
-  secondary = { label: "See our work", href: "/work" },
+  secondary = defaultSecondary,
 }: {
   title?: string;
   secondary?: { label: string; href: string } | null;
@@ -135,7 +140,7 @@ export function CtaBand({
               </ButtonLink>
               {secondary ? (
                 <TextLink tone="dark" href={secondary.href}>
-                  {secondary.label} <ArrowRight />
+                  {secondary.label} {secondary.href.startsWith("/") ? <ArrowRight /> : <ArrowUpRight />}
                 </TextLink>
               ) : null}
             </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { cleanPrefill } from "@/lib/booking-link";
 import { ArrowUpRight, TextLink } from "./ui";
 
 /** Layeron's embed script, from the embed code Layeron provides. */
@@ -23,16 +24,22 @@ declare global {
  * Layeron) inside it. The script loads once; coming back to this page later asks it to fill in
  * the new box. React never touches what Layeron puts inside.
  *
+ * Details in the page's link (/book#name=…&email=…&notes=…, made by `prefilledBookingUrl`) are
+ * passed on to Layeron's form, which fills them in, and then cleared from the address bar.
+ *
  * A "Loading" note covers the space until the form has loaded. If that takes too long, or the
  * script can't load, the note offers a link to the same booking on Layeron instead.
  */
 export function LayeronBooking({ account, fallbackUrl }: { account: string; fallbackUrl: string }) {
   const host = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
+  // Read once, before the address bar is cleared. Only used after the page has loaded.
+  const [prefill] = useState(() => (typeof window === "undefined" ? "" : cleanPrefill(window.location.hash)));
 
   useEffect(() => {
     const box = host.current;
     if (!box) return;
+    if (prefill) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
     const slot = document.createElement("div");
     slot.dataset.layeronBooking = account;
     box.replaceChildren(slot);
@@ -54,6 +61,8 @@ export function LayeronBooking({ account, fallbackUrl }: { account: string; fall
       const found = box.querySelector("iframe");
       if (found && found !== frame) {
         frame = found;
+        // Hand the details on before the form loads (Layeron's iframe waits until it's near the screen).
+        if (prefill && !frame.src.includes("#")) frame.src = `${frame.src}#${prefill}`;
         frame.addEventListener("load", ready);
       } else if (!found && box.childElementCount > 0 && (slot.childElementCount > 0 || !box.contains(slot))) {
         ready(); // Layeron showed something other than an iframe
@@ -83,7 +92,7 @@ export function LayeronBooking({ account, fallbackUrl }: { account: string; fall
       frame?.removeEventListener("load", ready);
       box.replaceChildren();
     };
-  }, [account]);
+  }, [account, prefill]);
 
   return (
     <div className="relative min-h-60">
@@ -99,7 +108,7 @@ export function LayeronBooking({ account, fallbackUrl }: { account: string; fall
             <>
               <p className="text-[17px]">The booking form didn’t load here.</p>
               <p className="mt-4">
-                <TextLink href={fallbackUrl}>
+                <TextLink href={prefill ? `${fallbackUrl.split("#")[0]}#${prefill}` : fallbackUrl}>
                   Open it on Layeron <ArrowUpRight />
                 </TextLink>
               </p>

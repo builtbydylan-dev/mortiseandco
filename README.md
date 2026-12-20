@@ -101,6 +101,10 @@ People pick a package and book a project through Layeron. Two settings in `src/c
 
 With both set, **www.mortiseandco.com/book** shows the Layeron form right on the site (`src/app/book/page.tsx` and `src/components/layeron-booking.tsx`, which loads Layeron's `embed.js`). The "Choose a package" buttons on `/services` (the services list and both website packages) and on the contact panel go there, and **www.mortiseandco.com/start**, a short link to send people, forwards there too (`src/app/start/route.ts`). If the form can't load, the page offers a link to the same booking on Layeron. Clear `layeronId` to skip `/book` and send the buttons straight to Layeron; clear `signupUrl` too and the buttons are hidden and `/start` opens the contact page.
 
+**From the contact form to a booking:** every contact-form email ends with a booking link that already has the person's name, email and project details filled in, so you can paste it into your reply when they're ready. When someone asks for a full website, a one-page website, the care plan or branding, the form's thank-you screen offers them the same link. The details go after the `#` in the link (`/book#name=…&email=…&notes=…`), which Layeron's form reads. That part of a link never reaches a server, and `/book` clears it from the address bar once it has passed the details on (`src/lib/booking-link.ts`).
+
+`/book` also lists "How booking works" beside the form, which explains that the time people pick is their free intro call and what to put in the notes. Edit those steps at the top of `src/app/book/page.tsx`.
+
 **After booking:** Layeron shows its own confirmation. To send people to the thank-you page, set the booking page's redirect link in Layeron to `https://www.mortiseandco.com/thanks`. Layeron then adds a "Continue to www.mortiseandco.com" button to its confirmation, and on `/book` that button opens the thank-you page in the whole tab rather than inside the form.
 
 ## Contact form → your inbox (Resend)

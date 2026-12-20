@@ -47,7 +47,7 @@ export const faq: FaqItem[] = [
   },
   {
     q: "What do you need from me to get started?",
-    a: "Just a short message about your business and what you’re looking for. For the build itself, it helps to have your logo, a few photos and the basics like your services, prices and hours. If you don’t have all of that yet, we’ll help you pull it together.",
+    a: "If you know which package you want, pick it on our booking page along with a time for a free intro call. If you’d rather ask a few questions first, send a short message about your business and what you’re looking for. For the build itself, it helps to have your logo, a few photos and the basics like your services, prices and hours. If you don’t have all of that yet, we’ll help you pull it together.",
     category: "Working with us",
   },
   {

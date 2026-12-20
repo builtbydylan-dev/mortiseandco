@@ -1,4 +1,6 @@
+import { prefilledBookingUrl } from "./booking-link";
 import { NEEDS, TIMELINES, labelFor, type Inquiry } from "./inquiry";
+import { siteUrl } from "./site-url";
 
 /**
  * Sends a new project inquiry to your inbox through Resend (https://resend.com).
@@ -54,6 +56,7 @@ export async function sendInquiryEmail(inquiry: Inquiry) {
 }
 
 function formatText(i: Inquiry) {
+  const bookingUrl = prefilledBookingUrl(i, siteUrl);
   return [
     `Name:      ${i.name}`,
     `Email:     ${i.email}`,
@@ -65,5 +68,12 @@ function formatText(i: Inquiry) {
     "",
     "—",
     "Sent from the contact form on the Mortise & Co. website. Reply to this email to answer directly.",
+    ...(bookingUrl
+      ? [
+          "",
+          "When they’re ready to book, send them this link. Their name, email and project details are already filled in:",
+          bookingUrl,
+        ]
+      : []),
   ].join("\n");
 }

@@ -43,6 +43,18 @@ export function ContactForm() {
         <p className="mt-3 max-w-md text-[17px] leading-relaxed text-muted">
           We’ll write back to <span className="font-semibold text-fg">{state.email}</span> {site.replyTime}.
         </p>
+        {state.bookingUrl ? (
+          <div className="mt-8 border-t border-line pt-6">
+            <p className="text-[17px] font-semibold text-fg">Already know what you want?</p>
+            <p className="mt-2 max-w-md text-[16px] leading-relaxed text-muted">
+              Pick your package and a time for your free intro call now. We’ve filled in your details for you.
+            </p>
+            {/* A full page load, so the booking page can pass the details in the link on to Layeron. */}
+            <a href={state.bookingUrl} className={buttonClass("secondary", "mt-5")}>
+              Book it now <ArrowRight />
+            </a>
+          </div>
+        ) : null}
       </div>
     );
   }

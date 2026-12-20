@@ -84,7 +84,7 @@ export function ContactPanel({
         {bookingHref ? (
           <div className={`mt-8 border-t pt-6 ${rule}`}>
             <p className={`font-semibold ${dark ? "text-cream" : "text-fg"}`}>Already know what you need?</p>
-            <p className={`mt-1 text-[15px] leading-relaxed ${muted}`}>Pick a package and start your project online.</p>
+            <p className={`mt-1 text-[15px] leading-relaxed ${muted}`}>Pick a package and a time for your free intro call.</p>
             <p className="mt-3">
               <TextLink href={bookingHref} tone={dark ? "dark" : "light"}>
                 Choose a package <BookingArrow />

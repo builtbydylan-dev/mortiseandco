@@ -1,7 +1,8 @@
 "use server";
 
+import { prefilledBookingUrl } from "@/lib/booking-link";
 import { sendInquiryEmail } from "@/lib/email";
-import { parseInquiry, validateInquiry, type InquiryState } from "@/lib/inquiry";
+import { BOOKABLE_NEEDS, parseInquiry, validateInquiry, type InquiryState } from "@/lib/inquiry";
 
 /** Submissions faster than this after the form loaded are almost certainly bots. */
 const MIN_FILL_MS = 2500;
@@ -39,5 +40,7 @@ export async function sendInquiry(_prev: InquiryState, formData: FormData): Prom
     };
   }
 
-  return { status: "success", email: inquiry.email };
+  // If what they need matches a package, the thank-you screen offers to book it with their details filled in.
+  const bookingUrl = BOOKABLE_NEEDS.includes(inquiry.need) ? prefilledBookingUrl(inquiry) : "";
+  return { status: "success", email: inquiry.email, bookingUrl };
 }
