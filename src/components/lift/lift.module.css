@@ -1,0 +1,482 @@
+/*
+ * The 404 page: a lift. The measurements below place everything. The 3D is drawn around the doors, wherever
+ * they end up (see ride.ts), and `cabin` is the same lift drawn with styles and still pictures, for until the 3D
+ * is there, and for when it can't be.
+ */
+
+/** How far the doors are open: 0 to 1. */
+@property --open {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+.lift {
+  container: lift / size;
+  position: relative;
+  height: max(100svh, 22rem);
+  overflow: hidden;
+  background: #7a1220;
+  isolation: isolate;
+}
+
+.stage {
+  /* The ceiling is behind the site's header. The floor starts at the foot of the doors. */
+  --ceiling: 5.5rem;
+  --foot: 9.5cqh;
+  --tall: min(64cqh, 42cqw);
+  --wide: calc(var(--tall) * 1.07);
+  --middle: 41cqw;
+  /* Where the side walls are, as parts of the window. Only for the 3D. */
+  --left-wall: 0.043;
+  --right-wall: 0.988;
+  /* A meter on the wall, and the brass frame around the doors. */
+  --m: calc(var(--tall) / 2.05);
+  --trim: calc(var(--m) * 0.085);
+  --over: calc(100cqh - var(--foot) - var(--tall) - var(--trim) - var(--ceiling));
+  --dial: min(var(--over) - 1.5rem, var(--u) * 7.5);
+  /* The buttons and the dial are measured in these. */
+  --u: clamp(0.86rem, max(min(2.22cqh, 1rem), 1.78cqh), 1.5rem);
+  --aside: 0px;
+  --up: 0px;
+  --gone: 0;
+
+  position: absolute;
+  inset: 0;
+  --open: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage {
+    animation: open 1.05s cubic-bezier(0.6, 0, 0.3, 1) 1.5s backwards;
+  }
+}
+
+@keyframes open {
+  from {
+    --open: 0;
+  }
+}
+
+/* ---------- the drawn lift ---------- */
+
+.cabin,
+.canvas,
+.fixtures {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ceiling {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--ceiling);
+  background: linear-gradient(#f8ecd3, #f4e3c3);
+  border-bottom: calc(var(--m) * 0.03) solid #d9b06a;
+}
+
+.wall {
+  --rib: 14px;
+  position: absolute;
+  inset: calc(var(--ceiling) - 1px) 0 var(--foot);
+  background:
+    linear-gradient(#d3ab69, #a87a3c) bottom / 100% calc(var(--m) * 0.17) no-repeat,
+    linear-gradient(#d3ab69, #d3ab69) left 0 bottom calc(var(--m) * 0.3) / 100% calc(var(--m) * 0.018) no-repeat,
+    linear-gradient(#d3ab69, #d3ab69) left 0 bottom calc(var(--m) * 0.345) / 100% calc(var(--m) * 0.018) no-repeat,
+    linear-gradient(#d3ab69, #d3ab69) left 0 bottom calc(var(--m) * 0.39) / 100% calc(var(--m) * 0.018) no-repeat,
+    linear-gradient(rgb(255 190 150 / 0.16), rgb(20 0 0 / 0.3)),
+    repeating-linear-gradient(
+      90deg,
+      #54040f 0,
+      #7d101e calc(var(--rib) * 0.2),
+      #8f1727 calc(var(--rib) * 0.45),
+      #7d101e calc(var(--rib) * 0.8),
+      #54040f var(--rib)
+    );
+}
+
+.floor {
+  position: absolute;
+  inset: calc(100cqh - var(--foot)) 0 0;
+  /* The picture is 5.52 meters wide where it touches the wall, and the camera is in the middle of it. */
+  background: #cbb291 url("./floor.webp") calc(var(--middle) - var(--m) * 2.76) 0 / calc(var(--m) * 5.52) auto repeat-x;
+}
+
+.frame,
+.doorway,
+.door {
+  position: absolute;
+  left: calc(var(--middle) - var(--wide) / 2);
+  bottom: var(--foot);
+  width: var(--wide);
+  height: var(--tall);
+}
+
+.frame::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--trim) * -1) calc(var(--trim) * -1) 0;
+  background: linear-gradient(#ecca8c, #b88a48);
+  box-shadow:
+    inset 0 0 0 1px #8a6129,
+    inset 0 0 0 calc(var(--trim) * 0.3) rgb(255 235 190 / 0.25);
+}
+
+/* What's outside, between the sides of the doorway, seen in perspective. */
+.doorway {
+  overflow: hidden;
+  border: solid;
+  border-width: calc(var(--tall) * 0.0395) calc(var(--wide) * 0.0405) calc(var(--tall) * 0.0415);
+  border-color: #a77b40 #d2a765 #e0bd80 #f0d3a0;
+  background: url("./outside.webp") 50% 45% / cover;
+}
+
+.leaf {
+  position: absolute;
+  inset: calc(var(--tall) * -0.0395) 50% calc(var(--tall) * -0.0415) calc(var(--wide) * -0.0405);
+  background: url("./leaf.webp") 0 0 / 100% 100%;
+  transform: translateX(calc(var(--open) * -100%));
+}
+
+.leaf + .leaf {
+  inset-inline: 50% calc(var(--wide) * -0.0405);
+  transform: translateX(calc(var(--open) * 100%)) scaleX(-1);
+}
+
+/* ---------- the 3D ---------- */
+
+.canvas {
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+
+.stage[data-live] {
+  .canvas {
+    opacity: 1;
+  }
+
+  .cabin {
+    visibility: hidden;
+    transition: visibility 0s 0.4s;
+  }
+}
+
+/* ---------- what's in front of it ---------- */
+
+.fixtures {
+  pointer-events: none;
+
+  a {
+    pointer-events: auto;
+  }
+}
+
+.door {
+  clip-path: inset(-1px calc((1 - var(--open)) * 50% - 1px));
+}
+
+.words {
+  position: absolute;
+  inset: calc(var(--tall) * 0.215) 7% auto;
+  translate: var(--aside) var(--up);
+  text-align: center;
+
+  h1 {
+    max-width: 6.4em; /* two lines */
+    margin-inline: auto;
+    font-family: var(--font-serif);
+    font-size: min(var(--wide) * 0.108, var(--tall) * 0.118);
+    font-weight: 560;
+    line-height: 0.98;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+
+  p {
+    max-width: 25em;
+    margin: 0.7em auto 0;
+    font-size: clamp(min(0.9375rem, var(--wide) * 0.0475), var(--wide) * 0.033, 1.7rem);
+    font-weight: 500;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  a {
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-decoration-color: var(--color-rose);
+    text-underline-offset: 3px;
+  }
+}
+
+/* The name of the page they're going to, behind the doors when they open again. */
+.arrived {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-bottom: 8%;
+  font-family: var(--font-serif);
+  font-size: calc(var(--wide) * 0.13);
+  font-weight: 560;
+  letter-spacing: -0.022em;
+  visibility: hidden;
+}
+
+.dial {
+  position: absolute;
+  bottom: calc(var(--foot) + var(--tall) + var(--trim) + (var(--over) - var(--dial)) * 0.4);
+  left: var(--middle);
+  height: var(--dial);
+  translate: -50%;
+  overflow: visible;
+  filter: drop-shadow(0 2px 2px rgb(40 0 5 / 0.45));
+}
+
+.numeral {
+  fill: #2a180c;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 650;
+  text-anchor: middle;
+}
+
+.scribble {
+  fill: var(--color-rose);
+  font-family: var(--font-hand);
+  font-size: 21px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.needle {
+  transform: rotate(var(--to));
+  transform-origin: 100px 100px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .needle {
+    animation: rise 1.5s cubic-bezier(0.35, 0, 0.3, 1.12) backwards;
+    transition: transform 0.7s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: rotate(-74deg);
+  }
+}
+
+/* The buttons are on the wall to the right of the doors. */
+.side {
+  position: absolute;
+  inset: var(--ceiling) calc(100cqw * (1 - var(--right-wall))) var(--foot)
+    calc(var(--middle) + var(--wide) / 2 + var(--trim));
+  display: grid;
+  place-content: center;
+}
+
+.plate {
+  --screw: radial-gradient(circle at 40% 35%, #f6dfae, #8c642b 70%, #5d3f16 72%, transparent 76%) no-repeat;
+  position: relative;
+  padding: calc(var(--u) * 1.15) calc(var(--u) * 1.5) calc(var(--u) * 1.05);
+  border-radius: calc(var(--u) * 0.6);
+  background:
+    var(--screw) calc(var(--u) * 0.5) calc(var(--u) * 0.5) / calc(var(--u) * 0.5) calc(var(--u) * 0.5),
+    var(--screw) calc(100% - var(--u) * 0.5) calc(var(--u) * 0.5) / calc(var(--u) * 0.5) calc(var(--u) * 0.5),
+    var(--screw) calc(var(--u) * 0.5) calc(100% - var(--u) * 0.5) / calc(var(--u) * 0.5) calc(var(--u) * 0.5),
+    var(--screw) calc(100% - var(--u) * 0.5) calc(100% - var(--u) * 0.5) / calc(var(--u) * 0.5) calc(var(--u) * 0.5),
+    repeating-linear-gradient(90deg, rgb(255 245 215 / 0.1) 0 1px, transparent 1px 3px, rgb(90 55 10 / 0.05) 3px 4px),
+    linear-gradient(#ecd09a, #d2aa68 38%, #c79b57 62%, #d8b375);
+  box-shadow:
+    inset 0 1px 0 #fff0cf,
+    inset 0 0 0 1px #9a7133,
+    0 2px 2px rgb(40 0 5 / 0.5),
+    0 14px 22px -8px rgb(40 0 5 / 0.6);
+  color: #2a180c;
+
+  > p {
+    margin-bottom: calc(var(--u) * 0.35);
+    font-family: var(--font-serif);
+    font-size: calc(var(--u) * 1.0625);
+    font-style: italic;
+    text-align: center;
+  }
+
+  /* The lobby is at the bottom, like in any lift. */
+  ul {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 0.85);
+    min-height: calc(var(--u) * 3.25);
+    padding-right: calc(var(--u) * 0.75);
+    border-radius: calc(var(--u) * 1.625);
+    font-size: calc(var(--u) * 1.0625);
+    font-weight: 600;
+    outline-offset: 0;
+  }
+
+  a:focus-visible {
+    outline: 2px solid #2a180c;
+  }
+
+  /* The buttons themselves. */
+  a > span {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: calc(var(--u) * 2.75);
+    height: calc(var(--u) * 2.75);
+    border: 2px solid #8a6129;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 30%, #fffdf6, #f1e6cf 70%, #dccba8);
+    box-shadow:
+      0 0 0 3px #e9cb92,
+      0 0 0 4px #8a6129,
+      0 2px 3px 3px rgb(60 30 0 / 0.35);
+    font-family: var(--font-serif);
+    font-size: calc(var(--u) * 1.1875);
+    font-weight: 650;
+    transition:
+      background-color 0.15s,
+      translate 0.1s;
+  }
+
+  a:hover > span,
+  a:focus-visible > span,
+  a[data-lit] > span {
+    background: radial-gradient(circle at 50% 35%, #fff7d8, #ffd873 75%, #f3b63f);
+  }
+
+  a:active > span {
+    translate: 0 1px;
+  }
+}
+
+/* Short windows, like a phone held sideways. */
+@container lift (height < 37rem) {
+  .stage {
+    --ceiling: 4.6rem;
+    --foot: 7cqh;
+    --tall: calc(100cqh - var(--foot) - var(--trim) - var(--ceiling) - 0.6rem);
+    --m: calc((100cqh - 7cqh - 5.2rem) / 2.135);
+    --wide: min(var(--tall) * 1.2, 42cqw);
+    --middle: 34cqw;
+  }
+
+  .dial {
+    display: none;
+  }
+
+  .plate {
+    padding-block: calc(var(--u) * 0.6) calc(var(--u) * 0.7);
+
+    ul {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--u);
+    }
+
+    a {
+      min-height: calc(var(--u) * 3);
+    }
+
+    a > span {
+      width: calc(var(--u) * 2.375);
+      height: calc(var(--u) * 2.375);
+    }
+  }
+}
+
+/* Phones, and tablets held upright: the buttons are below the doors. */
+@media (max-aspect-ratio: 21 / 20) {
+  .lift {
+    height: max(100svh, 34rem);
+  }
+
+  .stage {
+    --ceiling: 4.75rem;
+    --u: clamp(1rem, 2.5cqw, 1.5rem);
+    --under: calc(var(--u) * 11.5 + 0.8rem);
+    --above: max(9.8rem, 21cqh);
+    --wide: min(100cqw - 2.8rem, 40rem);
+    --space: calc(100cqh - var(--above) - var(--under));
+    --tall: min(var(--space), var(--wide) * 1.16);
+    --foot: calc(var(--under) + (var(--space) - var(--tall)) * 0.4);
+    --middle: 50cqw;
+    --left-wall: -0.02;
+    --right-wall: 1.02;
+  }
+
+  .wall {
+    --rib: 9px;
+  }
+
+  .side {
+    inset: auto 0.75rem 0.75rem;
+    display: block;
+  }
+
+  .plate {
+    max-width: calc(var(--u) * 30);
+    margin-inline: auto;
+    padding: calc(var(--u) * 0.5) calc(var(--u) * 0.5) calc(var(--u) * 0.6);
+
+    > p {
+      margin-bottom: calc(var(--u) * 0.1);
+      font-size: calc(var(--u) * 0.9375);
+    }
+
+    ul {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    a {
+      flex-direction: column;
+      gap: calc(var(--u) * 0.42);
+      min-height: calc(var(--u) * 4.2);
+      padding: calc(var(--u) * 0.3) 0 0;
+      border-radius: calc(var(--u) * 0.5);
+      font-size: calc(var(--u) * 0.8125);
+      line-height: 1.2;
+    }
+
+    a > span {
+      width: calc(var(--u) * 2.5);
+      height: calc(var(--u) * 2.5);
+    }
+  }
+}
+
+/* Small phones: no room for the dial. */
+@media (max-aspect-ratio: 21 / 20) and (max-height: 38rem) {
+  .stage {
+    --above: 6.5rem;
+  }
+
+  .dial {
+    display: none;
+  }
+}
+
+/* ---------- on the way to another floor ---------- */
+
+.stage[data-there] {
+  .words {
+    visibility: hidden;
+  }
+
+  .arrived {
+    opacity: calc(1 - var(--gone));
+    visibility: visible;
+  }
+}

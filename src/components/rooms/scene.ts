@@ -1,6 +1,6 @@
 import { breathe, loadPicture } from "@/lib/canvas";
+import { createProgram, createShape, createTexture, paintTexture, type GL } from "@/lib/gl";
 import { createPace } from "@/lib/pace";
-import { createProgram, createShape, createTexture, paintTexture, type GL } from "./gl";
 import { paintLeaves } from "./leaves";
 import {
   AWAY,

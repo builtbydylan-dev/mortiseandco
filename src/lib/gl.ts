@@ -1,6 +1,9 @@
-import { breathe } from "@/lib/canvas";
+import { breathe } from "./canvas";
 
-/* The few WebGL chores scene.ts needs. The rooms are boxes with one kind of surface, so there's no library. */
+/*
+ * The few WebGL chores the rooms (About page) and the lift (404 page) need. Both are mostly flat sides with one
+ * kind of surface, so they do without a 3D library.
+ */
 
 export type GL = WebGL2RenderingContext;
 
