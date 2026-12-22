@@ -7,6 +7,9 @@ import type { Site } from "./sites";
  * which a shader then shows as a big curved monitor. Without WebGL the canvas is shown as it is.
  */
 
+/** How much the glass bends the picture. */
+const CURVE = 0.06;
+
 const VERTEX = `
 attribute vec2 corner;
 varying vec2 at;
@@ -30,7 +33,7 @@ float random(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5
 
 void main() {
   vec2 q = at * 2. - 1.;
-  q *= 1. + dot(q, q) * .06;         // the curve of the glass
+  q *= 1. + dot(q, q) * ${CURVE};
   vec2 p = q * .5 + .5;
   if (p.x < 0. || p.x > 1. || p.y < 0. || p.y > 1.) {
     gl_FragColor = vec4(0., 0., 0., 1.);
@@ -102,6 +105,9 @@ function curvedGlass(canvas: HTMLCanvasElement, list: HTMLCanvasElement) {
 
 export type LibraryScreen = ReturnType<typeof createLibraryScreen>;
 
+/** The button on every site, in the same words as elsewhere on our pages. */
+const VISIT = "Visit the site";
+
 export function createLibraryScreen({
   frame,
   sites,
@@ -109,6 +115,7 @@ export function createLibraryScreen({
   start,
   still,
   onCurrent,
+  onAim,
 }: {
   /** The element to fill. */
   frame: HTMLElement;
@@ -118,8 +125,10 @@ export function createLibraryScreen({
   start: number;
   /** For visitors who prefer less motion: no noise, no moving light. */
   still: boolean;
-  /** The site at the top of the screen has changed. */
+  /** Another site is at the top of the screen, or on its way there. */
   onCurrent: (index: number) => void;
+  /** The site under the mouse or the finger. */
+  onAim: (index: number) => void;
 }) {
   const [list, pen] = makeCanvas(1, 1);
   let canvas = document.createElement("canvas");
@@ -146,23 +155,36 @@ export function createLibraryScreen({
   let strip = 200;
   let offset = 0;
   let speed = 0;
+  /** The strip it's on its way to, after an arrow key. */
+  let goal: number | undefined;
   let noise = still ? 0 : 1;
-  let hand: { y: number; speed: number; moved: number } | undefined;
+  /** A drag: where it began, where it is now, and how far away it has been. */
+  let hand: { from: { x: number; y: number }; y: number; speed: number; far: number } | undefined;
+  /** What the mouse or the finger is on, in pixels from the top of the list as drawn. */
+  let aim: number | undefined;
+  /** The keyboard is on the site at the top. */
+  let keys = false;
   let current = -1;
+  let aimed = -1;
   let request = 0;
   const opened = performance.now();
   let last = opened;
 
-  const siteAt = (y: number) => {
-    const i = Math.floor((offset + y) / strip) % sites.length;
-    return i < 0 ? i + sites.length : i;
-  };
+  const stripAt = (y: number) => Math.floor((offset + y) / strip);
+  const siteOf = (i: number) => ((i % sites.length) + sites.length) % sites.length;
+  const topStrip = () => goal ?? Math.round(offset / strip);
 
-  function drawStrip(index: number, y: number) {
+  /** Tells the page which site is at the top. */
+  function report() {
+    const index = siteOf(topStrip());
+    if (index !== current) onCurrent((current = index));
+  }
+
+  function drawStrip(index: number, y: number, lit: boolean) {
     const site = sites[index];
     const narrow = width < 640;
     const pad = Math.max(16, width * 0.05);
-    pen.fillStyle = index % 2 ? "#130e0b" : "#1a1410";
+    pen.fillStyle = lit ? "#33261b" : index % 2 ? "#130e0b" : "#1a1410";
     pen.fillRect(0, y, width, strip);
     pen.fillStyle = "#2e241c";
     pen.fillRect(0, y, width, 1);
@@ -183,6 +205,38 @@ export function createLibraryScreen({
       pen.fillRect(left, top, w, h);
     }
     pen.restore();
+    if (lit) {
+      pen.strokeStyle = site.accent;
+      pen.lineWidth = 3;
+      roundedRect(pen, left, top, w, h, 8);
+      pen.stroke();
+    }
+
+    // What a click does: a button, which lights up with the strip. It goes beside the screenshot, or
+    // under the number where the name needs that room.
+    const type = Math.max(12.5, Math.min(16, strip * 0.055));
+    pen.font = `500 ${type}px ${fonts.mono}`;
+    const buttonWidth = pen.measureText(VISIT).width + type * 3.3;
+    const buttonHeight = type * 2.3;
+    const roomy = left - pad > strip * 2.1 + buttonWidth;
+    const buttonLeft = roomy ? left - pad * 0.6 - buttonWidth : pad;
+    const buttonTop = roomy ? top + h - buttonHeight : y + strip * 0.35;
+    pen.lineWidth = 1.5;
+    pen.strokeStyle = pen.fillStyle = site.accent;
+    roundedRect(pen, buttonLeft, buttonTop, buttonWidth, buttonHeight, 4);
+    if (lit) pen.fill();
+    pen.stroke();
+    pen.strokeStyle = pen.fillStyle = lit ? "#130e0b" : site.accent;
+    pen.textBaseline = "middle";
+    pen.fillText(VISIT, buttonLeft + type, buttonTop + buttonHeight / 2 + 1);
+    const [arrowLeft, arrowTop] = [buttonLeft + buttonWidth - type * 1.75, buttonTop + buttonHeight / 2 - type * 0.36];
+    pen.beginPath();
+    pen.moveTo(arrowLeft, arrowTop + type * 0.72);
+    pen.lineTo(arrowLeft + type * 0.72, arrowTop);
+    pen.moveTo(arrowLeft + type * 0.1, arrowTop);
+    pen.lineTo(arrowLeft + type * 0.72, arrowTop);
+    pen.lineTo(arrowLeft + type * 0.72, arrowTop + type * 0.62);
+    pen.stroke();
 
     // Number, name (made smaller if it's too long), then what kind of business and the year.
     const room = narrow ? width - pad * 2 : left - pad * 2;
@@ -207,10 +261,12 @@ export function createLibraryScreen({
     last = now;
 
     if (!hand) {
+      if (goal !== undefined) speed = (goal * strip - offset) * 0.1; // just enough to end up there
       offset += speed * dt * 60;
       speed *= 0.9 ** (dt * 60);
       if (Math.abs(speed) < 0.4) {
         // Nearly still: settle on the closest site.
+        goal = undefined;
         speed = 0;
         offset += (Math.round(offset / strip) * strip - offset) * Math.min(1, dt * 6);
       }
@@ -220,14 +276,11 @@ export function createLibraryScreen({
 
     pen.fillStyle = "#0c0907";
     pen.fillRect(0, 0, width, height);
-    const first = Math.floor(offset / strip);
-    for (let i = first; i * strip - offset < height; i++) drawStrip(siteAt(i * strip - offset + 1), i * strip - offset);
-
-    const top = siteAt(strip / 2);
-    if (top !== current) {
-      current = top;
-      onCurrent(current);
-    }
+    const lit = aim !== undefined ? stripAt(aim) : keys ? topStrip() : undefined;
+    for (let i = stripAt(0); i * strip - offset < height; i++) drawStrip(siteOf(i), i * strip - offset, i === lit);
+    report();
+    // The list may have moved under a mouse that didn't.
+    if (aim !== undefined && siteOf(stripAt(aim)) !== aimed) onAim((aimed = siteOf(stripAt(aim))));
 
     if (glass) return glass.draw(still ? 0 : (now - opened) / 1000, noise);
     const flat = canvas.getContext("2d");
@@ -261,33 +314,60 @@ export function createLibraryScreen({
   return {
     /** Scrolls the list by a number of pixels, as with a mouse wheel. */
     scroll(pixels: number) {
+      goal = undefined;
       speed += pixels * 0.1;
     },
 
     /** Moves on by one site (or back, with -1). */
     step(by: number) {
-      speed += by * strip * 0.087;
+      goal = topStrip() + by;
+      aim = undefined;
+      report();
     },
 
-    /** Dragging: the list follows the finger, and keeps going when it lets go. */
-    grab(y: number) {
-      hand = { y, speed: 0, moved: 0 };
+    /** Goes to a site, the short way round. */
+    show(index: number) {
+      const by = siteOf(index - topStrip());
+      if (by) this.step(by > sites.length / 2 ? by - sites.length : by);
+    },
+
+    /** Whether the keyboard is on the site at the top, which lights it up. */
+    keyboard(on: boolean) {
+      keys = on;
+    },
+
+    /** The mouse or the finger is here (in the window). While it holds on to the list, that drags it along. */
+    point(x: number, y: number) {
+      const box = frame.getBoundingClientRect();
+      const across = ((x - box.left) / box.width) * 2 - 1;
+      const down = ((y - box.top) / box.height) * 2 - 1;
+      const bend = glass ? 1 + (across ** 2 + down ** 2) * CURVE : 1;
+      aim = clamp((down * bend + 1) / 2) * (height - 1);
+      if (hand) {
+        hand.speed = hand.y - y;
+        hand.y = y;
+        hand.far = Math.max(hand.far, Math.hypot(x - hand.from.x, y - hand.from.y));
+        offset += hand.speed;
+      }
+      onAim((aimed = siteOf(stripAt(aim))));
+    },
+    /** It has left the screen. */
+    leave() {
+      aim = undefined;
+    },
+
+    /** Holds on to the list. Let go of while moving, it keeps going. */
+    grab(x: number, y: number) {
+      goal = undefined;
       speed = 0;
+      hand = { from: { x, y }, y, speed: 0, far: 0 };
     },
-    drag(y: number) {
-      if (!hand) return;
-      hand.speed = hand.y - y;
-      hand.moved += Math.abs(hand.speed);
-      hand.y = y;
-      offset += hand.speed;
-    },
-    /** Returns the site under the finger if this was a tap rather than a drag. */
+    /** Lets go. Returns whether it was a drag, rather than a click. */
     drop() {
-      if (!hand) return;
-      const { y, moved } = hand;
-      speed = moved < 6 ? 0 : hand.speed;
+      const dragged = !!hand && hand.far > 8;
+      if (hand && dragged) speed = hand.speed;
       hand = undefined;
-      return moved < 6 ? siteAt(y - frame.getBoundingClientRect().top) : undefined;
+      return dragged;
     },
 
     close() {

@@ -9,9 +9,9 @@ import { clamp, smooth } from "./ease";
  * Nothing here draws anything; screen.ts paints what `screen` says.
  */
 
-/** Seconds a site stays up, and how much longer one that somebody picked does. */
+/** Seconds a site stays up, and how much longer one that somebody flipped to does. */
 const HOLD = 5;
-const PICKED = 4;
+const LONGER = 4;
 /** Seconds before a site starts scrolling down, and how long that takes. */
 const READ = 1.9;
 const SCROLL = 1.3;
@@ -65,7 +65,7 @@ export function createPlayer({
   /** The site for the top of the page, and how many sites the scroll has moved on from it. */
   let first = 0;
   let step = 0;
-  /** Seconds this has been up: the startup, then each site. Below zero for one that was picked. */
+  /** Seconds this has been up: the startup, then each site. Below zero for one that somebody flipped to. */
   let time = 0;
   /** The pictures have loaded, so startup can finish. */
   let loaded = false;
@@ -75,13 +75,13 @@ export function createPlayer({
   let wasMoving = false;
   let warned = false;
 
-  function show(index: number, direction: number, y: number, progress: number, cut = false) {
+  function show(index: number, direction: number, y: number, progress: number) {
     const i = wrap(index);
     time = 0;
     warned = false;
     startY = y;
     startAt = progress;
-    if (still || cut) {
+    if (still) {
       Object.assign(screen, { from: i, to: i, roll: 1, toY: y });
     } else if (screen.roll < 1 && i === screen.from) {
       // Turned back halfway through a roll: roll back out the way it came.
@@ -128,15 +128,7 @@ export function createPlayer({
       if (screen.to < 0) return start(progress);
       first = wrap(first + direction);
       show(first + step, direction, 0, progress);
-      time = -PICKED;
-    },
-    /** Put this site up right away. */
-    pick(index: number, progress: number) {
-      step = cutsPassed(progress);
-      first = wrap(index - step);
-      if (!loaded) return;
-      show(index, 1, 0, progress, true);
-      time = -PICKED;
+      time = -LONGER;
     },
     /**
      * Moves everything on by `dt` seconds. `progress` is how far the page has scrolled through the

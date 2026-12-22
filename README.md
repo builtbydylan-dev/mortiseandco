@@ -84,7 +84,7 @@ All of it respects "reduce motion": those visitors see a still page with everyth
 ### The computer
 
 - It browses by itself: a site sits for a moment, scrolls down, and the next one rolls up. The times are at the top of `player.ts`. Scrolling the page turns the computer to the front, moves in through its screen and flips through the sites on the way.
-- ← and → (its own keys, or the ones on a keyboard) flip through the sites, and Enter opens **the library**: every project full screen, to scroll or drag through. Picking one there puts it on the computer. The "Open the library" link in the work section and the globe open it too.
+- ← and → (its own keys, or the ones on a keyboard) flip through the sites, and Enter opens **the library**: every project full screen, to scroll or drag through. Picking one there opens the live website in a new tab. The "Open the library" link in the work section and the globe open it too.
 - It makes a soft clack when someone presses a key, and never by itself. The speaker button in the header turns that off.
 - three.js only loads on the homepage, after the text. Until it's ready, a **still picture** of the computer stands in. Browsers without a graphics card to draw it (and visitors with data saver on) keep the picture, with a site on its screen, and the hero is one screen tall.
 - **If you change how the computer looks,** remake the still pictures in `src/components/computer/stills/`, or it will jump when the 3D takes over. They are the 3D canvas saved as a picture while the computer is at rest: from a 1600×1000 window, cropped to x 460–1204 and y 208–832; and from a 600×1052 window, cropped to x 56–600 and y 228–652 (the `-tall` ones). `off` has the screen off, `on` has the first site on it.

@@ -8,6 +8,8 @@ export type Site = {
   /** Kind of business, e.g. "Youth ministry software". */
   kind: string;
   year: number;
+  /** The live website, or our page about the project if it isn't online. */
+  url: string;
   /** The desktop screenshot, and a small copy of it for the library. */
   image: string;
   thumb: string;
@@ -33,6 +35,7 @@ export const sites: Site[] = projects.flatMap((p) => {
       name: p.name,
       kind: p.client,
       year: p.year,
+      url: p.url ?? `/work/${p.slug}`,
       image: p.image,
       thumb: smaller(p.image, 640),
       tall,

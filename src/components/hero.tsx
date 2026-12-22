@@ -123,7 +123,7 @@ export function Hero({
         suppressHydrationWarning
         dangerouslySetInnerHTML={{ __html: settleHeight }}
       />
-      <div ref={rootRef} tabIndex={-1} className="hero-stage" data-live={live ? "" : undefined}>
+      <div ref={rootRef} className="hero-stage" data-live={live ? "" : undefined}>
         <div data-part="picture" className="hero-picture">
           {children}
         </div>

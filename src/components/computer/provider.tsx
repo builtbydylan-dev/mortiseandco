@@ -1,9 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode, RefObject } from "react";
-import { flushSync } from "react-dom";
 import { Library } from "./library";
 import type { Site } from "./sites";
 import type { Stage } from "./stage";
@@ -30,7 +28,6 @@ export function useComputer() {
 
 /** Goes around the homepage. It holds the library too, which opens over the whole page. */
 export function ComputerProvider({ sites, children }: { sites: Site[]; children: ReactNode }) {
-  const router = useRouter();
   const stageRef = useRef<Stage>(null);
   const [flat, setFlat] = useState(false);
   const [open, setOpen] = useState(false);
@@ -44,24 +41,11 @@ export function ComputerProvider({ sites, children }: { sites: Site[]; children:
   // Nothing to draw on the computer while the library covers it.
   useEffect(() => stageRef.current?.hold(open), [open]);
 
-  const pick = (index: number) => {
-    flushSync(() => setOpen(false)); // closing puts the focus back where it was, so that goes first
-    if (flat) router.push(`/work/${sites[index].slug}`);
-    else stageRef.current?.show(index);
-  };
-
   const computer = useMemo(() => ({ sites, stageRef, openLibrary, flat, setFlat }), [sites, openLibrary, flat]);
   return (
     <ComputerContext value={computer}>
       {children}
-      <Library
-        sites={sites}
-        open={open}
-        start={start}
-        picking={flat ? "Pick a site to see the project" : "Pick a site to put it on the computer"}
-        onClose={() => setOpen(false)}
-        onPick={pick}
-      />
+      <Library sites={sites} open={open} start={start} onClose={() => setOpen(false)} />
     </ComputerContext>
   );
 }

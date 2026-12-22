@@ -319,7 +319,6 @@
     height: 100svh;
     container-type: size;
     overflow: hidden;
-    outline: none; /* it only gets the focus from us, to carry on from here (see show() in stage.ts) */
     background: var(--color-bg);
   }
 
@@ -538,16 +537,13 @@
     color: var(--color-cream);
   }
 
-  .library-list {
+  /* The link over the whole screen. The site it goes to lights up instead. */
+  .library-screen {
+    display: block;
     height: 100%;
-    cursor: pointer;
     touch-action: none;
     user-select: none;
-  }
-
-  .library-list:focus-visible {
-    outline: 2px solid var(--color-brass);
-    outline-offset: -6px;
+    -webkit-tap-highlight-color: transparent;
   }
 
   /* The page behind it stays where it is. */

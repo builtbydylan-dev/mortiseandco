@@ -299,17 +299,6 @@ export function createStage({
       return running && !held && progress <= 0.4 && hero.getBoundingClientRect().bottom >= window.innerHeight * 0.6;
     },
 
-    /** Puts a site on the screen. If none of the computer can be seen from here, the page goes up to it. */
-    show(index: number) {
-      if (!visible || progress === 1) {
-        window.scrollTo({ top: 0, behavior: "instant" });
-        root.focus({ preventScroll: true });
-        progress = scrolled();
-      }
-      player.pick(index, progress);
-      wake();
-    },
-
     /** The key under the mouse, if any. */
     keyAt(clientX: number, clientY: number) {
       const box = canvas.getBoundingClientRect();
