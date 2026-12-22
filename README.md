@@ -158,8 +158,8 @@ src/
   components/             one file per section, plus ui.tsx primitives (logo, buttons, frames, section shell),
                           page-parts.tsx (page hero, breadcrumbs, closing call to action), marks.tsx (hand-drawn
                           underlines, circles and notes), reveal.tsx and cursor-label.tsx
-  components/computer/    the homepage computer: stage.ts runs it as the page scrolls, player.ts decides which
-                          site is up, model.ts and stickers.ts build it, scene.ts lights and draws it, screen.ts is
+  components/computer/    the homepage computer: can-draw.ts decides who gets the 3D (the rest keep a still picture),
+                          stage.ts runs it as the page scrolls, player.ts decides which site is up, model.ts and stickers.ts build it, scene.ts lights and draws it, screen.ts is
                           its screen, still.tsx the picture before the 3D is ready, library.tsx the library
   content/                editable copy (see above)
   lib/                    form validation, Resend email sender, site URL, page metadata

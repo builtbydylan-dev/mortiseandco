@@ -1,3 +1,4 @@
+import { canDraw } from "./can-draw";
 import { fontsLoaded, pageFonts } from "./draw";
 import { between, clamp, swoop } from "./ease";
 import type { Key } from "./model";
@@ -13,31 +14,6 @@ import type { Site } from "./sites";
  */
 
 export type Stage = ReturnType<typeof createStage>;
-
-/** What draws the 3D when there's no graphics card to do it: too slow for this. */
-const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render/i;
-
-/** The name of the graphics card. Chrome and Safari only tell through an extension. */
-function graphicsCard(gl: WebGL2RenderingContext) {
-  const name = String(gl.getParameter(gl.RENDERER));
-  const info = name === "WebKit WebGL" ? gl.getExtension("WEBGL_debug_renderer_info") : null;
-  return info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : name;
-}
-
-/** Whether this browser can draw the computer (quickly), and the visitor isn't saving data. */
-function canDraw() {
-  const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
-  if (connection?.saveData) return false;
-  try {
-    const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
-    if (!gl) return false;
-    const fast = !SOFTWARE.test(graphicsCard(gl));
-    gl.getExtension("WEBGL_lose_context")?.loseContext();
-    return fast;
-  } catch {
-    return false;
-  }
-}
 
 function fade(elements: Iterable<HTMLElement>, amount: number) {
   const opacity = amount > 0.98 ? "" : amount.toFixed(3);
@@ -231,7 +207,7 @@ export function createStage({
   /** Loads the 3D and switches the computer on. Resolves to false if it can't be done here. */
   async function load() {
     if (scene || loading) return true;
-    if (!canDraw()) return false;
+    if (hero.hasAttribute("data-flat") || !canDraw()) return false;
     loading = true;
     try {
       const fonts = pageFonts();

@@ -79,6 +79,7 @@ export function SiteFooter() {
         <p
           aria-hidden="true"
           data-reveal
+          suppressHydrationWarning // reveal.tsx may have marked it as seen already
           className="big-name -mb-[0.06em] font-serif text-[21.2cqw] leading-[0.9] font-normal tracking-[-0.045em] whitespace-nowrap text-cream select-none [font-variation-settings:'opsz'_144]"
         >
           <span>

@@ -78,6 +78,7 @@ export function Mark({
     <span
       className={`mark-host ${kind === "circle" ? "mark-host-circle" : ""}`}
       data-reveal={trigger === "view" ? "" : undefined}
+      suppressHydrationWarning // reveal.tsx may have marked it as seen already
     >
       {children}
       <svg
@@ -121,7 +122,13 @@ export function Note({
 }) {
   const style = delay !== undefined ? ({ "--mark-delay": `${delay}ms` } as CSSProperties) : undefined;
   return (
-    <span aria-hidden="true" className={`note note-view note-${arrow} ${className}`} data-reveal="" style={style}>
+    <span
+      aria-hidden="true"
+      className={`note note-view note-${arrow} ${className}`}
+      data-reveal=""
+      suppressHydrationWarning // as above
+      style={style}
+    >
       <span className="note-text">{children}</span>
       <Arrow />
     </span>
