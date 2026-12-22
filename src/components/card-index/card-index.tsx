@@ -77,6 +77,14 @@ export function CardIndex({
   const kind = chosen !== "all" && count(chosen) ? chosen : "all";
   const shown = matches.length ? matches.filter((c) => kind === "all" || c.kind === kind) : [blankCard(asked)];
 
+  // The cards that are made for a question stay around after it, so that they can be put away like the others.
+  const made = shown.find((c) => !cards.includes(c));
+  const [spares, setSpares] = useState(made ? [made] : []);
+  if (made && spares.find((c) => c.id === made.id)?.title !== made.title)
+    setSpares(
+      spares.some((c) => c.id === made.id) ? spares.map((c) => (c.id === made.id ? made : c)) : [...spares, made],
+    );
+
   const search = `${kind} ${asked}`;
   const turned = flipped.search === search ? flipped.count : 0;
   const front = shown[((turned % shown.length) + shown.length) % shown.length];
@@ -168,7 +176,7 @@ export function CardIndex({
     setExample({ n, letters: window.matchMedia(wide).matches ? 1 : examples[n].length });
   };
 
-  const all = [...cards, ...shown.filter((c) => !cards.includes(c))];
+  const all = [...cards, ...spares.map((c) => (c.id === made?.id ? made : c))];
   return (
     <section
       aria-labelledby="page-title"
