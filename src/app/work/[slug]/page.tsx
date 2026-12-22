@@ -8,6 +8,9 @@ import { getProject, projects } from "@/content/projects";
 import { pageMetadata } from "@/lib/metadata";
 import { siteUrl } from "@/lib/site-url";
 
+/** Every project's page is made ahead of time and comes at once, so links to it can do without a placeholder. */
+export const instant = false;
+
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
 }

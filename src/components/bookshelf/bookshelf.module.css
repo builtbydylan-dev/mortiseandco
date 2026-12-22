@@ -544,7 +544,7 @@
 
 /* ---------- without 3D: the title and a picture of the shelf ---------- */
 
-.shelf[data-flat] :is(.canvas, .list, .details, .reader, [data-live-only]) {
+.shelf[data-flat] :is(.canvas, .list, .details, .reader, .note, [data-live-only]) {
   display: none;
 }
 
@@ -553,6 +553,7 @@
   .list,
   .details,
   .reader,
+  .layout > .note,
   .intro [data-live-only] {
     display: none;
   }

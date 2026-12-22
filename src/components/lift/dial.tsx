@@ -8,9 +8,11 @@ const TO = 34;
 const PAST = 66;
 const angleOf = (i: number) => (i < floors.length ? FROM + ((TO - FROM) * i) / (floors.length - 1) : PAST);
 
+/** Servers and browsers work out sines a little differently, so the numbers are rounded to come out the same. */
+const round = (v: number) => Math.round(v * 100) / 100;
 const around = (angle: number, radius: number) => {
   const a = (angle * Math.PI) / 180;
-  return { x: 100 + Math.sin(a) * radius, y: 100 - Math.cos(a) * radius };
+  return { x: round(100 + Math.sin(a) * radius), y: round(100 - Math.cos(a) * radius) };
 };
 
 /**
@@ -40,7 +42,7 @@ export function Dial({ at }: { at?: number }) {
         return (
           <g key={floor}>
             <path d={`M${from.x} ${from.y}L${to.x} ${to.y}`} stroke="#2a180c" strokeWidth="1.8" />
-            <text x={name.x} y={name.y + 5.4} className={styles.numeral}>
+            <text x={name.x} y={round(name.y + 5.4)} className={styles.numeral}>
               {floor}
             </text>
           </g>
@@ -52,7 +54,7 @@ export function Dial({ at }: { at?: number }) {
           404
         </text>
       </g>
-      <g className={styles.needle} style={{ "--to": `${angleOf(at ?? floors.length)}deg` } as CSSProperties}>
+      <g className={styles.needle} style={{ "--to": `${round(angleOf(at ?? floors.length))}deg` } as CSSProperties}>
         <path d="M98 100L99.4 34H100.6L102 100Z" fill="#a3283a" />
       </g>
       <circle cx="100" cy="100" r="7.5" fill={`url(#${rim})`} stroke="#6b4a1d" strokeWidth=".8" />
