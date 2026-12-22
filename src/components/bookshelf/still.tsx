@@ -15,7 +15,8 @@ export function ShelfStill() {
     <img
       src={large.src}
       srcSet={`${small.src} ${small.width}w, ${large.src} ${large.width}w`}
-      sizes="(min-width: 64rem) 40vw, 75vw"
+      // Phones make do with the small one, so it's there sooner. That's why this says less than it's wide.
+      sizes="(min-width: 64rem) 40vw, 47vw"
       width={large.width}
       height={large.height}
       alt=""

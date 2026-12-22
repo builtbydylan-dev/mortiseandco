@@ -25,23 +25,25 @@ import { shuffle, type Places } from "./shuffle";
 /** How many cards show at once: the one in front and the ones peeking out behind it. */
 const SHOWN = 7;
 
-/** Typed into the search for show, one at a time. */
+/** Asked for show, one at a time. The page opens with the first one, answer and all. */
 const examples = [
   "how much for 7 pages?",
+  "how long until it’s live?",
   "do you build sites for churches?",
   "can you fix my old site?",
-  "sermon videos",
   "will people find me on Google?",
+  "sermon videos",
   "who owns the website?",
 ];
 
+/** Where the cards glide to their new places. Elsewhere they are just there, so nothing changes by itself. */
 const wide = "(width >= 1024px) and (prefers-reduced-motion: no-preference)";
 
 /**
  * The FAQ page's search: a stack of index cards with everything the site can answer. The card that fits
  * best comes to the front while you type, with your words lit up, and the next best peek out behind it.
- * It types one example by itself to show how it works. Without JavaScript only the title is shown, above
- * the plain list of questions further down the page.
+ * It opens with an example, and on wide screens it types one more by itself to show how it works. Without
+ * JavaScript only the title is shown, above the plain list of questions further down the page.
  */
 export function CardIndex({
   cards,
@@ -57,7 +59,10 @@ export function CardIndex({
   const formRef = useRef<HTMLFormElement>(null);
   const deckRef = useRef<HTMLUListElement>(null);
   const [query, setQuery] = useState("");
-  const [example, setExample] = useState<{ n: number; letters: number }>();
+  const [example, setExample] = useState<{ n: number; letters: number } | undefined>({
+    n: 0,
+    letters: examples[0].length,
+  });
   const [chosen, setChosen] = useState<Kind | "all">("all");
   /** How many cards have been flipped to the back, for the search it was counted in. */
   const [flipped, setFlipped] = useState({ search: "", count: 0 });
@@ -91,20 +96,29 @@ export function CardIndex({
   // A search that came with the link: /faq?q=domain
   useEffect(() => {
     const given = new URLSearchParams(window.location.search).get("q");
+    if (!given) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the page is the same for everyone until it's opened
-    if (given) setQuery(given.slice(0, 80));
+    setQuery(given.slice(0, 80));
+    setExample(undefined);
   }, []);
 
-  // One example, typed in by itself the first time the page is opened.
-  const greeted = useRef(false);
+  // One more example types itself, soon after the mouse first moves. Not if they're already busy with the cards.
+  const busy = useRef(false);
   useEffect(() => {
-    if (greeted.current || window.location.search || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-      return;
-    const timer = setTimeout(() => {
-      greeted.current = true;
-      if (document.activeElement !== inputRef.current) setExample({ n: 0, letters: 0 });
-    }, 1100);
-    return () => clearTimeout(timer);
+    if (busy.current || window.location.search || !window.matchMedia(wide).matches) return;
+    let timer = 0;
+    const greet = () => {
+      timer = window.setTimeout(() => {
+        if (busy.current || deckRef.current?.matches(":hover")) return;
+        busy.current = true;
+        setExample({ n: 1, letters: 0 });
+      }, 900);
+    };
+    window.addEventListener("pointermove", greet, { once: true, passive: true });
+    return () => {
+      window.removeEventListener("pointermove", greet);
+      window.clearTimeout(timer);
+    };
   }, []);
   useEffect(() => {
     if (!example || example.letters >= examples[example.n].length) return;
@@ -150,15 +164,18 @@ export function CardIndex({
 
   const tryExample = () => {
     const n = example ? (example.n + 1) % examples.length : 0;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    greeted.current = true;
     setQuery("");
-    setExample({ n, letters: still ? examples[n].length : 1 });
+    setExample({ n, letters: window.matchMedia(wide).matches ? 1 : examples[n].length });
   };
 
   const all = [...cards, ...shown.filter((c) => !cards.includes(c))];
   return (
-    <section aria-labelledby="page-title" className={styles.index}>
+    <section
+      aria-labelledby="page-title"
+      className={styles.index}
+      onPointerDown={() => (busy.current = true)}
+      onFocus={() => (busy.current = true)}
+    >
       <div className={styles.ask}>
         {children}
 

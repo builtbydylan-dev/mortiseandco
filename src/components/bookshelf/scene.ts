@@ -210,12 +210,14 @@ export async function createScene({
   const holders: Group[] = [];
   for (const [i, book] of books.entries()) {
     const picture = book.picture ? await loadPicture(book.picture).catch(() => undefined) : undefined;
-    const model = createBook({
-      front: paintFront(book, picture, fonts, coverScale),
-      back: paintBack(book, coverScale),
-      spine: paintSpine(book, fonts, coverScale),
-      cloth: book.look.cloth,
-    });
+    // One side at a time, so a slow phone can answer a tap in between.
+    const front = paintFront(book, picture, fonts, coverScale);
+    await breathe();
+    const back = paintBack(book, coverScale);
+    await breathe();
+    const spine = paintSpine(book, fonts, coverScale);
+    await breathe();
+    const model = createBook({ front, back, spine, cloth: book.look.cloth });
     const slot = new Group();
     const holder = new Group();
     slot.rotation.x = i * step;

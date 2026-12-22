@@ -8,7 +8,7 @@ import type { IndexCard } from "./cards";
 /** Words that say nothing about what someone is looking for. */
 const FILLER = new Set(
   `a about am an and any are as ask asked asking at be been but by can could did do does for from get got had has have hello hey hi how i if in into is it
-  just let like make makes me my of on or our please question questions should site sites so some tell that the their them then there these they thing this to
+  just let like make makes me my of on or our please question questions should site sites so some take tell that the their them then there these they thing this to
   too us want was we website websites were what which will with work would you your`.split(/\s+/),
 );
 
@@ -19,6 +19,8 @@ const ALIKE = `
   church churches ministry ministries pastor pastors worship youth congregation parish
   sermon sermons livestream livestreams youtube video videos stream streaming
   google seo search ranking rank bing
+  find finds finding found
+  people customers visitors
   phone phones mobile iphone android tablet tablets responsive
   logo logos brand branding rebrand
   domain domains url dotcom

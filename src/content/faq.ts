@@ -66,7 +66,7 @@ export const faq: FaqItem[] = [
     a: "If you know which package you want, pick it on our booking page along with a time for a free intro call. If you’d rather ask a few questions first, send a short message about your business and what you’re looking for. For the build itself, it helps to have your logo, a few photos and the basics like your services, prices and hours. If you don’t have all of that yet, we’ll help you pull it together.",
     category: "Working with us",
     link: { label: "Check what you have", href: "/process#what-we-need" },
-    words: "begin prepare photos content first next step",
+    words: "begin prepare photos content copy writing writes first next step",
   },
   {
     q: "Do you design logos too?",
@@ -89,7 +89,7 @@ export const faq: FaqItem[] = [
     category: "Your website",
     home: true,
     link: { label: "Send us your link", href: "/contact" },
-    words: "old outdated slow broken redo redesign rebuild fix replace switch move wix squarespace wordpress shopify godaddy weebly",
+    words: "over old outdated slow broken redo redesign rebuild fix replace switch move wix squarespace wordpress shopify godaddy weebly",
   },
   {
     q: "Do you handle domains and hosting?",
@@ -111,6 +111,6 @@ export const faq: FaqItem[] = [
     a: "We set up what search engines look for: clear page titles and descriptions, a sitemap, fast pages and your site’s listing with Google. Where you rank depends on your competition and takes time, so we won’t promise a spot, but your site will be built to be found. For ongoing SEO after launch, it’s included in our $75-a-month care plan.",
     category: "Your website",
     link: { label: "What the care plan covers", href: "/services#care-and-maintenance" },
-    words: "seo search engine ranking first page found maps bing",
+    words: "seo search engine ranking first page found people maps bing",
   },
 ];
