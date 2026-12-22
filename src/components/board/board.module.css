@@ -1,0 +1,636 @@
+/*
+ * The project board (board.tsx). First as it is in the page: cards under each other, joined by a line.
+ * Then the wide board, which stays put while the page scrolls through it. play.ts sets --tick on every
+ * task, --done on every card and --near on the board.
+ */
+
+.board {
+  position: relative;
+  background: var(--color-honey);
+  --paper: #fffdf9;
+}
+
+.stage {
+  padding-block: 5rem;
+}
+
+.view {
+  margin-top: 4rem;
+  padding-inline: 1.25rem;
+}
+
+.end {
+  margin-top: 5rem;
+}
+
+.world {
+  position: relative;
+  max-width: 25rem;
+  margin-inline: auto;
+  font-size: 16px;
+}
+
+.numeral,
+.far {
+  display: none;
+}
+
+/* ---------- lines ---------- */
+
+.lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.lines g[data-hidden] {
+  display: none;
+}
+
+.track,
+.ink {
+  fill: none;
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+}
+
+.track {
+  stroke: rgb(91 58 38 / 0.28);
+}
+
+.optionalLine .track {
+  stroke-dasharray: 1 8;
+}
+
+.ink {
+  stroke: var(--color-brass);
+  stroke-width: 3px;
+}
+
+.optionalLine .ink {
+  opacity: 0;
+}
+
+/* The piece that fits the slot in the next card. */
+.tenon {
+  x: -0.75em;
+  y: -0.5em;
+  width: 1.5em;
+  height: 1em;
+  rx: 0.18em;
+  fill: var(--color-brass);
+  stroke: var(--color-walnut);
+  stroke-width: 1px;
+  opacity: 0;
+}
+
+/* ---------- cards ---------- */
+
+.cards {
+  position: relative;
+  display: grid;
+  gap: 5rem;
+}
+
+.card {
+  position: relative;
+  border: 1px solid rgb(31 24 19 / 0.16);
+  border-radius: 0.95em;
+  background: var(--paper);
+  /* How far the text has gone from dark to light. Quick, so it's never gray for long. */
+  --turned: clamp(0%, (var(--done, 0) - 0.3) * 600%, 100%);
+  color: color-mix(in oklab, var(--color-fg), var(--color-cream) var(--turned));
+  box-shadow: 0 1.1em 1.8em -1.3em rgb(60 38 20 / 0.55);
+  transition:
+    background-color 0.45s,
+    border-color 0.45s,
+    box-shadow 0.45s;
+}
+
+.optional {
+  border-style: dashed;
+  border-color: rgb(31 24 19 / 0.4);
+}
+
+/* Still waiting for the card before it. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .card[data-state="waiting"] {
+    background: rgb(255 253 249 / 0.42);
+    border-color: rgb(91 58 38 / 0.34);
+    box-shadow: 0 0 0 0 rgb(60 38 20 / 0);
+  }
+}
+
+/* A finished card turns walnut, starting from its last task. */
+.flood {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: var(--color-walnut);
+  clip-path: circle(calc(var(--done, 0) * 125%) at 2.4em calc(100% - 3em));
+}
+
+/* Where the brass piece goes in. */
+.slot {
+  position: absolute;
+  z-index: 1;
+  top: -1px;
+  left: 34px;
+  width: 1.3em;
+  height: 0.62em;
+  translate: -50% 0;
+  border-radius: 0 0 0.2em 0.2em;
+  background: #2f1f14;
+}
+
+.near {
+  position: relative;
+  padding: 1.5em 1.5em 1.6em;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5em;
+  font-size: 0.875em;
+  line-height: 1.5;
+  font-weight: 500;
+  color: color-mix(in oklab, var(--color-muted), var(--color-cream-muted) var(--turned));
+}
+
+/* "After the call", then "Ready", then "Done": three lines, one showing. */
+.status {
+  height: 1.5em;
+  overflow: hidden;
+  text-align: right;
+}
+
+.status span {
+  display: block;
+  transition: translate 0.55s cubic-bezier(0.3, 0.8, 0.25, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  /* "it's live!" goes on once it is. */
+  .note-launch {
+    opacity: 0;
+    transition:
+      opacity 0.25s,
+      scale 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  .card[data-state="done"] .note-launch {
+    opacity: 1;
+  }
+
+  .card[data-state="ready"]:not(:first-child) .status span {
+    translate: 0 -100%;
+  }
+
+  .card[data-state="done"] .status span {
+    translate: 0 -200%;
+  }
+}
+
+.title {
+  margin-top: 0.35em;
+  font-family: var(--font-serif);
+  font-size: 2em;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.tasks {
+  display: grid;
+  gap: 0.72em;
+  margin-top: 1.15em;
+}
+
+.task {
+  display: grid;
+  grid-template-columns: 1.2em 1fr;
+  gap: 0.75em;
+  line-height: 1.42;
+  transition: opacity 0.3s;
+}
+
+.task b {
+  font-weight: 700;
+  color: color-mix(in oklab, var(--color-brass-deep), var(--color-honey) var(--turned));
+}
+
+.task[data-who="We"] b {
+  color: inherit;
+}
+
+.box {
+  width: 1.2em;
+  height: 1.2em;
+  margin-top: 0.1em;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+}
+
+.box rect {
+  stroke-width: 1.4;
+  opacity: 0.5;
+}
+
+.box path {
+  stroke: color-mix(in oklab, var(--color-walnut), var(--color-brass-light) var(--turned));
+  stroke-width: 2.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1.1;
+  stroke-dashoffset: calc(1.05 - 1.05 * var(--tick, 0));
+}
+
+.link {
+  margin-top: 1.35em;
+  padding-left: 1.95em;
+}
+
+.linkText {
+  color: color-mix(in oklab, var(--color-walnut), var(--color-honey) var(--turned));
+}
+
+/* "Show my part": your tasks marked up, ours stepped back. */
+.board[data-mine] .task[data-who="We"] {
+  opacity: 0.34;
+}
+
+.board[data-mine] .task[data-who="You"] span {
+  background: linear-gradient(transparent 0.12em, color-mix(in oklab, var(--color-honey), rgb(226 190 116 / 0.3) var(--turned)) 0.12em 1.3em, transparent 1.3em) 0 0 / 100% 1.42em;
+  box-decoration-break: clone;
+  justify-self: start;
+}
+
+/* ---------- notes ---------- */
+
+.note {
+  position: absolute;
+  font-family: var(--font-hand);
+  font-size: 1.6em;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-walnut);
+  white-space: nowrap;
+}
+
+.note-call {
+  top: -1.35em;
+  right: 0.6em;
+  rotate: -3deg;
+}
+
+.note-build {
+  bottom: calc(100% + 0.95em);
+  left: 3.1em;
+  rotate: -2deg;
+}
+
+.note-launch {
+  bottom: calc(100% + 0.7em);
+  right: 0.5em;
+  rotate: -4deg;
+}
+
+/* ---------- the step names and the switch ---------- */
+
+.bar {
+  max-width: 25rem;
+  margin: 1.75rem auto 0;
+  padding-inline: 0.4rem;
+}
+
+/* The switch needs JavaScript. */
+@media (scripting: none) {
+  .bar {
+    display: none;
+  }
+}
+
+.rail {
+  display: none;
+}
+
+.mine {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0.7em 1.05em 0.7em 0.9em;
+  border-radius: 0.4rem;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-walnut);
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.mine:hover {
+  background: rgb(91 58 38 / 0.09);
+}
+
+.mine .box {
+  margin-top: 0;
+}
+
+.mine .box path {
+  transition: stroke-dashoffset 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.mine[aria-pressed="true"] .box path {
+  stroke-dashoffset: 0;
+}
+
+/* Where there's room, the cards zigzag. */
+@media (width >= 44rem) {
+  .view {
+    padding-inline: 2rem;
+  }
+
+  .world,
+  .bar {
+    max-width: 47rem;
+  }
+
+  .bar {
+    padding-inline: 0;
+  }
+
+  .mine {
+    margin-left: -0.9em;
+  }
+
+  .card {
+    width: 25rem;
+  }
+
+  /* In the open space beside the card. */
+  .note-build {
+    top: 42%;
+    right: calc(100% + 1.3em);
+    bottom: auto;
+    left: auto;
+  }
+
+  .card:nth-child(even) {
+    justify-self: end;
+  }
+
+  .slot {
+    left: 50%;
+  }
+
+  .cards {
+    gap: 5.5rem;
+  }
+}
+
+/* ---------- the wide board (the same places as PINNED in src/lib/pinned.ts) ---------- */
+
+@media (width >= 1024px) and (height >= 640px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .board {
+    height: calc((1 + var(--screens)) * 100svh);
+  }
+
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding: 0;
+    overflow: clip;
+  }
+
+  .head,
+  .end {
+    position: absolute;
+    inset: 6.2rem 0 auto;
+    z-index: 2;
+    margin-top: 0;
+  }
+
+  .end {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .view {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    perspective: 1500px;
+  }
+
+  /* The sheet everything is on. One em is the size of the text up close, so it's sharp there. */
+  .world {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 203em;
+    max-width: none;
+    height: 82em;
+    margin: 0;
+    border-radius: 1.6em;
+    font-size: clamp(15px, min(1.26vw, 2.2svh), 25px);
+    background: radial-gradient(circle, #d9cbb3 0.085em, transparent 0.11em) 0 0 / 1.7em 1.7em #fdf9f1;
+    box-shadow:
+      0 0 0 1px rgb(91 58 38 / 0.12),
+      0 3em 5em -2em rgb(91 58 38 / 0.5);
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+
+  .cards {
+    display: block;
+    position: static;
+  }
+
+  .card {
+    position: absolute;
+    top: calc((var(--y) + 9) * 1em);
+    left: calc((var(--x) + 9) * 1em);
+    width: 27em;
+    min-height: 14em;
+    border-width: max(1px, 0.1em);
+    translate: 0 -50%;
+    cursor: pointer;
+  }
+
+  .card[data-state="waiting"] {
+    background: rgb(253 249 241 / 0.8);
+    border-color: rgb(91 58 38 / calc(0.55 - 0.2 * var(--near, 0)));
+  }
+
+  .slot {
+    top: 50%;
+    left: -1px;
+    width: 0.62em;
+    height: 1.4em;
+    translate: 0 -50%;
+    border-radius: 0 0.22em 0.22em 0;
+  }
+
+  .optional .slot {
+    top: -1px;
+    left: 50%;
+    width: 1.4em;
+    height: 0.62em;
+    translate: -50% 0;
+    border-radius: 0 0 0.22em 0.22em;
+  }
+
+  .near {
+    opacity: var(--near, 0);
+  }
+
+  /* From far away: just the name. */
+  .far {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 0.3em;
+    font-family: var(--font-serif);
+    font-size: 3.75em;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    text-align: center;
+    text-wrap: balance;
+    opacity: calc(1 - var(--near, 0));
+    pointer-events: none;
+  }
+
+  .track {
+    stroke-width: 0.17em;
+    stroke-dasharray: 0.1em 0.62em;
+  }
+
+  .ink {
+    stroke-width: 0.24em;
+  }
+
+  .tenon {
+    x: -1em;
+    y: -0.55em;
+    width: 2em;
+    height: 1.1em;
+    rx: 0.2em;
+    stroke-width: 0.08em;
+  }
+
+  .numeral {
+    position: absolute;
+    top: calc((var(--y) + 9) * 1em / 13);
+    left: calc((var(--x) + 9) * 1em / 13);
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 13em;
+    font-style: italic;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    color: #e6d8c0;
+  }
+
+  /* From far away the notes are written larger. */
+  .note {
+    font-size: 2.1em;
+    scale: calc(1 + (1 - var(--near, 0)) * 0.85);
+    transform-origin: 0 100%;
+  }
+
+  .note-call {
+    top: -1.5em;
+    right: -0.4em;
+    transform-origin: 100% 100%;
+  }
+
+  .note-build {
+    top: auto;
+    right: auto;
+    bottom: calc(100% + 0.55em);
+    left: 0.9em;
+  }
+
+  .note-launch {
+    bottom: calc(100% + 0.4em);
+    right: -0.6em;
+    font-size: 2.7em;
+    scale: 0.7;
+    transform-origin: 100% 100%;
+  }
+
+  .card[data-state="done"] .note-launch {
+    scale: calc(1 + (1 - var(--near, 0)) * 0.6);
+  }
+
+  .bar {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3rem;
+    max-width: none;
+    margin: 0;
+    padding: 1rem max(3rem, calc((100% - 74rem) / 2)) 1.1rem;
+    background: var(--color-honey);
+  }
+
+  .mine {
+    margin: 0;
+  }
+
+  .rail {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    flex: 1;
+    max-width: 50rem;
+    padding-top: 0.85rem;
+  }
+
+  .railLine {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: rgb(91 58 38 / 0.22);
+  }
+
+  .railInk {
+    position: absolute;
+    inset: 0;
+    background: var(--color-walnut);
+    transform: scaleX(var(--along, 0));
+    transform-origin: 0 0;
+  }
+
+  .stop {
+    justify-self: start;
+    padding-block: 0.35rem;
+    font-size: 15px;
+    font-weight: 600;
+    color: rgb(91 58 38 / 0.78);
+    cursor: pointer;
+    transition: color 0.25s;
+  }
+
+  .stop:hover,
+  .stop[aria-current] {
+    color: var(--color-fg);
+  }
+
+  .stop[aria-current] {
+    text-decoration: underline;
+    text-decoration-color: var(--color-brass);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+}

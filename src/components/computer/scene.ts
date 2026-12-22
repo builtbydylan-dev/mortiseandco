@@ -16,7 +16,7 @@ import {
 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { breathe, type Fonts } from "./draw";
-import { mix, swoop } from "./ease";
+import { mix, swoop } from "@/lib/ease";
 import { buildComputer, KEY_REST, type Key } from "./model";
 import type { Screen } from "./player";
 import { createScreen } from "./screen";

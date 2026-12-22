@@ -1,4 +1,4 @@
-import { clamp, smooth } from "./ease";
+import { clamp, smooth } from "@/lib/ease";
 
 /*
  * Decides what is on the computer's screen. It starts up with a few lines of text, then browses: a

@@ -55,6 +55,26 @@ export function HeaderShell({ pathname }: { pathname: string | null }) {
   }, [pathname]);
 
   useEffect(() => {
+    const { style } = document.documentElement;
+    let landed = 0;
+    const onPopState = (e: PopStateEvent) => {
+      if (!e.state) {
+        // A plain link to a section of this page. The router has to know about it, or coming Back to it
+        // later from another page would leave that other page on screen.
+        window.history.replaceState(null, "", window.location.href);
+        return;
+      }
+      // Back and Forward land where you were, instead of scrolling all the way there. The smooth scrolling
+      // in globals.css is for links within a page.
+      style.scrollBehavior = "auto";
+      clearTimeout(landed);
+      landed = window.setTimeout(() => style.removeProperty("scroll-behavior"), 800);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     const onResize = () => window.innerWidth >= 768 && setOpen(false);

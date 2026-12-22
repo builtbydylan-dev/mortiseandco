@@ -1,6 +1,6 @@
 import { canDraw } from "./can-draw";
 import { fontsLoaded, pageFonts } from "./draw";
-import { between, clamp, swoop } from "./ease";
+import { between, clamp, swoop } from "@/lib/ease";
 import type { Key } from "./model";
 import { createPlayer } from "./player";
 import type { ComputerScene } from "./scene";

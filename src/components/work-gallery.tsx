@@ -4,12 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { Project } from "@/content/projects";
+import { PINNED } from "@/lib/pinned";
 import { useComputer } from "./computer/provider";
 import { ArrowRight, ArrowUpRight, PhoneFrame, ScreenFrame, SectionHead, TextLink, textLinkClass } from "./ui";
-
-/** Where the section pins, as in the "pinned" variant in globals.css. */
-const PINNED =
-  "(width >= 1024px) and (height >= 640px) and (prefers-reduced-motion: no-preference) and (scripting: enabled)";
 
 const twoDigits = (n: number) => String(n).padStart(2, "0");
 
