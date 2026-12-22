@@ -26,6 +26,21 @@ export function ContactForm() {
     if (startedRef.current && !startedRef.current.value) startedRef.current.value = String(Date.now());
   }, []);
 
+  // Filled in from a link (src/lib/contact-link.ts). The address is cleaned up after, so a reload starts fresh.
+  useEffect(() => {
+    const given = new URLSearchParams(window.location.hash.slice(1));
+    const [message, need] = [given.get("message"), given.get("need")];
+    const form = formRef.current;
+    if (!form || (!message && !need)) return;
+    const box = form.querySelector<HTMLTextAreaElement>("#message");
+    if (message && box && !box.value.includes(message)) {
+      box.value = [box.value, message].filter(Boolean).join("\n\n").slice(0, LIMITS.message);
+    }
+    const choice = NEEDS.findIndex((n) => n.value === need);
+    if (choice !== -1) form.querySelectorAll<HTMLInputElement>("[name=need]")[choice].checked = true;
+    window.history.replaceState(null, "", window.location.pathname);
+  }, []);
+
   // Move focus to the first field with a problem.
   useEffect(() => {
     if (state.status !== "error") return;

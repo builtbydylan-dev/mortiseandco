@@ -50,7 +50,14 @@ export function FaqList({ items, firstRule = true }: { items: FaqItem[]; firstRu
             </span>
             <Plus className="faq-marker mt-1 size-5 shrink-0 text-walnut" />
           </summary>
-          <p className="max-w-2xl pr-10 pb-6 text-[16px] leading-relaxed text-muted">{item.a}</p>
+          <div className="max-w-2xl pr-10 pb-6">
+            <p className="text-[16px] leading-relaxed text-muted">{item.a}</p>
+            {item.link ? (
+              <TextLink href={item.link.href} className="mt-3 text-[15px]">
+                {item.link.label} <ArrowRight />
+              </TextLink>
+            ) : null}
+          </div>
         </details>
       ))}
     </div>
