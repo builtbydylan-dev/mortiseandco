@@ -4,7 +4,8 @@ import { LogoMark } from "./ui";
 /**
  * A tilted honey band of what we offer, sliding slowly sideways, every other item in italic with
  * the mark between. It sits across the seam between the hero and the walnut statement below it
- * (half page color, half walnut behind it), and is cut off at the sides of the page.
+ * (half page color, half walnut behind it; see .marquee in globals.css), and is cut off at the
+ * sides of the page.
  */
 export function Marquee() {
   const items = [...services, ...extras].map((s) => s.title);
@@ -21,7 +22,7 @@ export function Marquee() {
   );
 
   return (
-    <div className="overflow-x-clip bg-[linear-gradient(to_bottom,var(--color-bg)_50%,var(--color-walnut)_50%)]">
+    <div className="marquee">
       <div className="relative z-10 -mx-[5vw] -rotate-[2.5deg] border-y-2 border-ink bg-honey py-3.5 text-ink sm:py-5">
         <p className="sr-only">What we offer: {items.join(", ")}.</p>
         <div

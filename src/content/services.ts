@@ -71,6 +71,61 @@ export const services: Service[] = [
   },
 ];
 
+export type Plan = {
+  /** The service it sums up (an id from the list above), which sets the price. */
+  service: string;
+  title: string;
+  /** Goes after the price, e.g. "+ $15/mo". */
+  priceNote?: string;
+  summary: string;
+  includes: string[];
+  button: string;
+};
+
+/** The three price cards on the homepage: the services above in fewer words. The second one stands out. */
+export const plans: Plan[] = [
+  {
+    service: "one-page-sites",
+    title: "One-page website",
+    priceNote: "+ $15/mo",
+    summary: "One scrolling page with what you do, your hours, where to find you and a button to call.",
+    includes: [
+      "Services, photos, reviews, hours and a map",
+      "Your logo and colors on a proven layout",
+      "Call and directions buttons, a simple contact form",
+      "Live within a week of getting your content",
+      "Hosting and small updates for $15 a month",
+    ],
+    button: "Book a one-page site",
+  },
+  {
+    service: "marketing-sites",
+    title: "Full website",
+    summary:
+      "A custom site that explains what you do, shows up on Google and turns visitors into calls and bookings.",
+    includes: [
+      "Up to 5 pages, custom designed",
+      "Built for phones first, fast to load",
+      "Google setup: titles, sitemap, Business Profile",
+      "First year of your domain, launch and 30 days of fixes",
+    ],
+    button: "Book a website",
+  },
+  {
+    service: "care-and-maintenance",
+    title: "Care, maintenance & SEO",
+    summary:
+      "One monthly plan that keeps your site fast, secure and up to date, and helps more people find you on Google.",
+    includes: [
+      "Content and copy updates on request",
+      "Security updates, backups and uptime monitoring",
+      "Ongoing SEO for the searches that matter",
+      "A short monthly report in plain English",
+    ],
+    button: "Add care",
+  },
+];
+
 export type WebsitePackage = {
   groups: { title: string; items: string[] }[];
   notIncluded: { item: string; price: string }[];
@@ -190,7 +245,7 @@ export const extras: Extra[] = [
     title: "Logos & branding",
     price: "from $250",
     summary:
-      "Logos, colors and type that make you look established, designed with our designer and ready for web, social and print.",
+      "Logos, colors and type that make you look established, ready for web, social and print.",
   },
   {
     id: "email-automations",
@@ -200,6 +255,14 @@ export const extras: Extra[] = [
       "Newsletters, announcement emails, reminders and automated follow-ups that save you time every week.",
   },
 ];
+
+/** Pages past the first five on a full website. Listed with the extras on the homepage. */
+export const extraPages: Extra = {
+  id: "extra-pages",
+  title: "Extra pages",
+  price: "$75 a page",
+  summary: "More room on a full website once you outgrow the first five pages.",
+};
 
 /** "Who we build for", on the Services page. `projects` are slugs from src/content/projects.ts. */
 export const audiences = [

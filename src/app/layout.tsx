@@ -28,12 +28,21 @@ const fraunces = localFont({
   display: "swap",
 });
 
-/** Handwritten notes and the price sticker: Caveat (letters, digits and punctuation only). */
+/** Handwritten notes and the caption on Dylan’s photo: Caveat (letters, digits and punctuation only). */
 const caveat = localFont({
   src: "./fonts/caveat.woff2",
   variable: "--font-caveat",
   weight: "400 700",
   display: "swap",
+});
+
+/** The homepage computer and its library: Geist Mono (basic letters, digits and arrows only), fetched when used. */
+const geistMono = localFont({
+  src: "./fonts/geist-mono.woff2",
+  variable: "--font-geist-mono",
+  weight: "500 600",
+  display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -70,7 +79,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // data-scroll-behavior: jump straight to the top of a new page instead of smooth-scrolling up from
     // where you were (CSS smooth scrolling stays on for links within a page).
-    <html lang="en" data-scroll-behavior="smooth" className={`${franklin.variable} ${fraunces.variable} ${caveat.variable}`}>
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      className={`${franklin.variable} ${fraunces.variable} ${caveat.variable} ${geistMono.variable}`}
+    >
       <body className="min-h-dvh antialiased">
         <a
           href="#main"

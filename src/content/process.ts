@@ -52,7 +52,7 @@ export const needs = [
 export const principles = [
   {
     title: "One person to talk to",
-    body: "No account managers or hand-offs. Dylan is your contact from start to finish, with our designer on hand for logos and branding.",
+    body: "No account managers or hand-offs. Dylan is your contact from start to finish.",
   },
   {
     title: "Quick to load",

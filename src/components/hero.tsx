@@ -1,62 +1,165 @@
-import type { CSSProperties } from "react";
+"use client";
+
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { site } from "@/content/site";
-import { HeroCollage } from "./hero-collage";
-import { Note } from "./marks";
-import { ArrowRight, ButtonLink, RiseWords, TextLink } from "./ui";
+import type { Key } from "./computer/model";
+import { useComputer } from "./computer/provider";
+import { playSound } from "./computer/sound";
+import { createStage } from "./computer/stage";
+import { buttonClass, RiseWords } from "./ui";
 
-/** The short facts beside the hero, set like a spec sheet. */
-const facts = [
-  { label: "One-page websites", value: "$200" },
-  { label: "Full websites", value: "from $500" },
-  { label: "Care, maintenance & SEO", value: "$75 a month" },
-  { label: "Intro call", value: "Free" },
-  { label: "Replies", value: site.replyTime.replace(/^within/, "Within") },
-];
+/** Keys on a real keyboard, and the ones on the computer that they press. */
+const keyboard: Record<string, Key | undefined> = { ArrowLeft: "left", ArrowRight: "right", Enter: "enter" };
 
-export function Hero() {
+/** Where a key press already means something else. */
+const typing = "input, textarea, select, dialog, [contenteditable]";
+const clickable = `a, button, summary, ${typing}`;
+
+/**
+ * The top of the homepage: a computer that flips through our work. It turns to the front as you scroll,
+ * then the page moves in through its screen (see computer/stage.ts). It starts as a still picture, and
+ * stays one where there's no 3D.
+ */
+export function Hero({
+  price,
+  children,
+}: {
+  /** The lowest price, for the sticker and the ticker, e.g. "$200". */
+  price: string;
+  /** The still picture of the computer. */
+  children: ReactNode;
+}) {
+  const { sites, stageRef, openLibrary, flat, setFlat } = useComputer();
+  const rootRef = useRef<HTMLDivElement>(null);
+  /** The 3D is up, and has taken over from the still picture. */
+  const [live, setLive] = useState(false);
+  const [playing, setPlaying] = useState(true);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    if (!stageRef.current) {
+      const ticker = [site.name, site.tagline.replace(/\.$/, ""), site.serviceArea, `one-page sites for ${price}`];
+      stageRef.current = createStage({
+        root,
+        sites,
+        price,
+        ticker: ticker.map((text) => `${text.toLowerCase()}  ·  `).join(""),
+        onLive: setLive,
+      });
+    }
+    const stage = stageRef.current;
+    stage.start();
+    void stage.load().then((loaded) => {
+      if (loaded) return;
+      // The hero gets shorter: keep anyone who has already scrolled past it where they were.
+      const next = root.parentElement?.nextElementSibling;
+      const before = next?.getBoundingClientRect().bottom ?? 0;
+      flushSync(() => setFlat(true));
+      const after = next?.getBoundingClientRect().bottom ?? 0;
+      if (before < window.innerHeight / 2) window.scrollBy({ top: after - before, behavior: "instant" });
+    });
+    return () => stage.stop();
+  }, [sites, price, stageRef, setFlat]);
+
+  /** Presses one of the computer's keys: ← and → flip through the sites, Enter opens the library. */
+  const press = (key: Key) => {
+    playSound(key);
+    stageRef.current?.press(key, () => openLibrary());
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const key = keyboard[e.key];
+      if (!key || e.defaultPrevented || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.target instanceof Element && e.target.closest(key === "enter" ? clickable : typing)) return;
+      const stage = stageRef.current;
+      if (!stage?.inReach) return;
+      e.preventDefault();
+      playSound(key);
+      stage.press(key, () => openLibrary());
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [openLibrary, stageRef]);
+
+  /** A first nudge into the computer. Where the page doesn't move through it, this is a plain link. */
+  const explore = (e: MouseEvent) => {
+    const root = rootRef.current;
+    if (!root?.parentElement || root.parentElement.offsetHeight <= root.offsetHeight) return;
+    e.preventDefault();
+    window.scrollBy({ top: window.innerHeight * 1.1, behavior: "smooth" });
+  };
+
   return (
-    <section id="top" aria-labelledby="hero-title" className="overflow-hidden">
-      <div className="site-wrap pt-32 pb-20 sm:pt-36 sm:pb-24 lg:pt-44">
-        <h1 id="hero-title" className="display text-[clamp(3rem,7.4vw,7.25rem)]">
-          <RiseWords
-            text="Solid websites for small businesses & churches."
-            mark={{ word: "Solid", kind: "underline" }}
-            accent={{ word: "&", className: "italic text-brass" }}
-          />
-        </h1>
+    <section id="top" aria-labelledby="hero-title" className="hero" data-flat={flat ? "" : undefined}>
+      <div ref={rootRef} tabIndex={-1} className="hero-stage" data-live={live ? "" : undefined}>
+        <div data-part="picture" className="hero-picture">
+          {children}
+        </div>
+        <canvas
+          data-part="computer"
+          aria-hidden="true"
+          className="hero-canvas"
+          onPointerMove={(e) => {
+            if (e.pointerType !== "mouse") return;
+            e.currentTarget.style.cursor = stageRef.current?.keyAt(e.clientX, e.clientY) ? "pointer" : "";
+          }}
+          onClick={(e) => {
+            const key = stageRef.current?.keyAt(e.clientX, e.clientY);
+            if (key) press(key);
+          }}
+        />
+        <canvas data-part="squares" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full" />
 
-        <div className="mt-12 grid grid-cols-1 gap-16 sm:mt-14 lg:grid-cols-12 lg:gap-8">
-          <div className="settle lg:col-span-4" style={{ "--delay": "350ms" } as CSSProperties}>
-            <p className="max-w-md text-[18px] leading-relaxed text-muted">
-              Mortise &amp; Co. is a small web studio in {site.location}. We design and build websites for local
-              businesses, churches and startups, and look after them once they’re live.
+        <div className="site-wrap pointer-events-none absolute inset-0">
+          <div className="relative h-full">
+            <p data-part="label" className="hero-side left-0">
+              Small businesses, churches &amp; startups
             </p>
-
-            <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
-              <ButtonLink href="#contact">
-                Start a project <ArrowRight />
-              </ButtonLink>
-              <TextLink href="#work">See our work</TextLink>
+            <p data-part="label" className="hero-side right-0 text-right">
+              Northeast&nbsp;Ohio &amp;&nbsp;remote
+            </p>
+            <h1 id="hero-title" data-part="label" className="hero-title display">
+              <RiseWords
+                text={"Solid websites, built\u00a0right."}
+                mark={{ word: "Solid", kind: "underline" }}
+                accent={{ word: "built\u00a0right.", className: "italic" }}
+              />
+            </h1>
+            <p data-part="label" className="hero-hint">
+              <kbd>←</kbd> <kbd>→</kbd> flip through our work · <kbd>Enter</kbd> opens the library
+            </p>
+            <div className="hero-actions">
+              <a
+                data-part="label"
+                href="#what-we-do"
+                onClick={explore}
+                className={buttonClass("light", "pointer-events-auto")}
+              >
+                Scroll to explore
+                <svg viewBox="0 0 12 12" aria-hidden="true" className="size-3">
+                  <path d="M6 2v8M2.5 6.5L6 10l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                </svg>
+              </a>
+              <button
+                data-part="play"
+                type="button"
+                className="hero-play pointer-events-auto"
+                aria-label={playing ? "Pause the computer" : "Play the computer"}
+                title={playing ? "Pause the computer" : "Play the computer"}
+                onClick={() => {
+                  setPlaying(!playing);
+                  stageRef.current?.setPlaying(!playing);
+                }}
+              >
+                <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" className="size-4">
+                  <path d={playing ? "M4 3h3v10H4zM9 3h3v10H9z" : "M5 2.8v10.4L13.2 8z"} />
+                </svg>
+              </button>
             </div>
-
-            <dl className="mt-12 max-w-md border-b border-line text-[14px]">
-              {facts.map((f) => (
-                <div key={f.label} className="flex items-baseline justify-between gap-6 border-t border-line py-2.5">
-                  <dt className="text-muted">{f.label}</dt>
-                  <dd className="text-right font-medium">{f.value}</dd>
-                </div>
-              ))}
-            </dl>
-
-            <div className="mt-14 hidden justify-end lg:-mr-10 lg:flex">
-              <Note trigger="load" delay={1900} arrow="right" className="text-walnut">
-                all real, all live
-              </Note>
-            </div>
-          </div>
-
-          <div className="lg:col-span-8">
-            <HeroCollage />
           </div>
         </div>
       </div>

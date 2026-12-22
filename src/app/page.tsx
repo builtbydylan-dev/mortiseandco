@@ -1,11 +1,16 @@
 import { About } from "@/components/about";
+import { ComputerProvider } from "@/components/computer/provider";
+import { sites } from "@/components/computer/sites";
+import { ComputerStill } from "@/components/computer/still";
 import { Contact } from "@/components/contact";
+import { CursorTrail } from "@/components/cursor-trail";
 import { Faq } from "@/components/faq";
 import { Hero } from "@/components/hero";
 import { Marquee } from "@/components/marquee";
 import { Process } from "@/components/process";
-import { Services } from "@/components/services";
+import { price, Services } from "@/components/services";
 import { Statement } from "@/components/statement";
+import { Studio } from "@/components/studio";
 import { Testimonials } from "@/components/testimonials";
 import { Work } from "@/components/work";
 import { services } from "@/content/services";
@@ -51,22 +56,29 @@ const jsonLd = {
   ],
 };
 
+/** What the smallest website costs, for the computer's price sticker. */
+const lowestPrice = price(services.find((s) => s.id === "one-page-sites")?.price ?? services[0].price).value;
+
 export default function Home() {
   return (
-    <>
+    <ComputerProvider sites={sites}>
       <main id="main">
-        <Hero />
+        <Hero price={lowestPrice}>
+          <ComputerStill />
+        </Hero>
         <Marquee />
         <Statement />
         <Services />
         <Work />
         <Testimonials />
+        <Studio />
         <Process />
         <About />
         <Faq />
         <Contact />
       </main>
+      <CursorTrail />
       <JsonLd data={jsonLd} />
-    </>
+    </ComputerProvider>
   );
 }

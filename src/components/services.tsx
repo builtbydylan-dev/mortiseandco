@@ -1,5 +1,6 @@
-import { extras, onePagePackage, services, websitePackage } from "@/content/services";
+import { extraPages, extras, onePagePackage, plans, services, websitePackage, type Plan } from "@/content/services";
 import { bookingHref } from "@/content/site";
+import { ExtrasScenes } from "./extras-scenes";
 import { Mark } from "./marks";
 import { ArrowRight, ArrowUpRight, ButtonLink, Section, TextLink } from "./ui";
 
@@ -34,7 +35,7 @@ function PriceTag({ text, circled = false }: { text: string; circled?: boolean }
   );
 }
 
-/** Homepage section: the main services and the extras, with a link to the full Services page. */
+/** Homepage section: the three price cards and the extras, with a link to the full Services page. */
 export function Services() {
   return (
     <Section
@@ -48,22 +49,91 @@ export function Services() {
         </TextLink>
       }
     >
-      <ServiceList />
-      <h3 className="mt-14 text-[14px] font-medium text-muted">Also available</h3>
-      <ExtrasList className="mt-4" />
-      <p className="mt-8 text-[15px] text-muted">
+      <div className="grid gap-4 min-[900px]:grid-cols-3">
+        {plans.map((plan, i) => (
+          <PlanCard key={plan.service} plan={plan} main={i === 1} />
+        ))}
+      </div>
+
+      <h3 className="mt-[clamp(4rem,7vw,6rem)] text-[14px] font-medium text-muted">Also available</h3>
+      <ExtrasScenes>
+        <ul className="mt-3 border-t border-fg">
+          {alsoAvailable.map((extra) => (
+            <li
+              key={extra.id}
+              data-scene={extra.id}
+              className="group grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-5 gap-y-3 border-b border-line-strong py-[22px] min-[701px]:grid-cols-[minmax(0,1.1fr)_minmax(0,1.3fr)_auto]"
+            >
+              <h4 className="font-serif text-[clamp(26px,3.2vw,42px)] leading-[1.05] tracking-[-0.02em] transition-transform duration-300 group-hover:translate-x-2.5 motion-reduce:transition-none">
+                {extra.title}
+              </h4>
+              <p className="col-span-full row-start-2 text-[16px] leading-relaxed text-muted min-[701px]:col-start-2 min-[701px]:col-end-3 min-[701px]:row-start-1">
+                {extra.summary}
+              </p>
+              <p className="text-right text-[15px] font-semibold whitespace-nowrap">{price(extra.price).text}</p>
+            </li>
+          ))}
+        </ul>
+      </ExtrasScenes>
+      <p className="mt-6 text-[14px] leading-relaxed text-muted">
         Prices marked “from” are starting points. Every project gets a clear, written quote after a free intro call.
       </p>
     </Section>
   );
 }
 
+const extra = (id: string) => extras.filter((e) => e.id === id);
+
+/** The homepage's order: the most asked for first. */
+const alsoAvailable = [...extra("branding"), extraPages, ...extra("business-cards"), ...extra("email-automations")];
+
+/** One price card. The main one stands out in walnut, with its price circled. */
+function PlanCard({ plan, main }: { plan: Plan; main: boolean }) {
+  const { label, value, unit } = price(services.find((s) => s.id === plan.service)?.price ?? "");
+  const small = "font-sans text-[14px] font-medium tracking-normal opacity-75";
+  return (
+    <article
+      className={`flex flex-col gap-[18px] rounded-[10px] border p-7 ${
+        main ? "border-walnut bg-walnut text-cream shadow-[8px_8px_0_0_var(--color-honey)]" : "border-line-strong bg-[#fffdf9]"
+      }`}
+    >
+      <h3 className="text-[15px] leading-tight font-semibold">{plan.title}</h3>
+      <p className="font-serif text-[clamp(48px,5vw,68px)] leading-[0.95] tracking-[-0.03em] whitespace-nowrap">
+        {label === "Starting at" ? <span className={`${small} mr-3`}>from</span> : null}
+        {main ? (
+          <Mark kind="circle" delay={250} className="text-honey [--mark-weight:3.5]">
+            {value}
+          </Mark>
+        ) : (
+          value
+        )}
+        {unit === "/mo" ? <span className={`${small} ml-2`}>a month</span> : null}
+        {plan.priceNote ? <span className={`${small} ml-2`}>{plan.priceNote}</span> : null}
+      </p>
+      <p className={`text-[15.5px] leading-[1.55] ${main ? "text-cream-muted" : "text-muted"}`}>{plan.summary}</p>
+      <ul className={`mb-1 grid gap-[9px] border-t pt-[18px] text-[15px] leading-[1.45] ${main ? "border-cream/20" : "border-line"}`}>
+        {plan.includes.map((item) => (
+          <li key={item} className="flex gap-2.5">
+            <span
+              aria-hidden="true"
+              className={`mt-[0.72em] h-px w-3 shrink-0 ${main ? "bg-brass-light" : "bg-brass"}`}
+            />
+            {item}
+          </li>
+        ))}
+      </ul>
+      <ButtonLink href={bookingHref || "/contact"} variant={main ? "light" : "secondary"} className="mt-auto">
+        {plan.button}
+      </ButtonLink>
+    </article>
+  );
+}
+
 /**
- * The main services, one ruled row each. Each row's id (e.g. #marketing-sites) can be linked to.
- * `detailed` adds who it suits and a quote link (for the Services page). The two website rows also
- * link to their itemized packages (#website-package and #one-page-package on the Services page).
+ * Services page: the main services, one ruled row each. Each row's id (e.g. #marketing-sites) can be
+ * linked to. The two website rows also link to their itemized packages further down the page.
  */
-export function ServiceList({ detailed = false }: { detailed?: boolean }) {
+export function ServiceList() {
   return (
     <div className="grid gap-12 sm:gap-14">
       {services.map((service, i) => (
@@ -76,13 +146,11 @@ export function ServiceList({ detailed = false }: { detailed?: boolean }) {
           <div className="mt-6 grid gap-x-8 gap-y-6 lg:grid-cols-12">
             <div className="lg:col-span-5">
               <p className="text-[17px] leading-relaxed">{service.summary}</p>
-              {detailed ? (
-                <p className="mt-4 text-[15px] leading-relaxed text-muted">
-                  <span className="font-semibold text-fg">A good fit if </span>
-                  {service.goodFit.charAt(0).toLowerCase() + service.goodFit.slice(1)}
-                </p>
-              ) : null}
-              <ServiceLinks id={service.id} detailed={detailed} />
+              <p className="mt-4 text-[15px] leading-relaxed text-muted">
+                <span className="font-semibold text-fg">A good fit if </span>
+                {service.goodFit.charAt(0).toLowerCase() + service.goodFit.slice(1)}
+              </p>
+              <ServiceLinks id={service.id} />
             </div>
             <ul className="grid content-start gap-x-8 gap-y-2.5 text-[15px] leading-snug sm:grid-cols-2 lg:col-span-6 lg:col-start-7">
               {service.includes.map((item) => (
@@ -99,29 +167,26 @@ export function ServiceList({ detailed = false }: { detailed?: boolean }) {
   );
 }
 
-/** Each website row's itemized package, on the Services page. */
+/** Each website row's itemized package. */
 const packageFor: Record<string, string> = {
   "marketing-sites": "website-package",
   "one-page-sites": "one-page-package",
 };
 
 /** Under a service's summary: "Everything that's included" (websites), a quote link and the signup link. */
-function ServiceLinks({ id, detailed }: { id: string; detailed: boolean }) {
+function ServiceLinks({ id }: { id: string }) {
   const toPackage = packageFor[id];
-  if (!toPackage && !detailed) return null;
   return (
     <div className="mt-6 flex flex-wrap gap-x-7 gap-y-3">
       {toPackage ? (
-        <TextLink href={detailed ? `#${toPackage}` : `/services#${toPackage}`}>
+        <TextLink href={`#${toPackage}`}>
           Everything that’s included <ArrowRight />
         </TextLink>
       ) : null}
-      {detailed ? (
-        <TextLink href="/contact">
-          Get a quote <ArrowRight />
-        </TextLink>
-      ) : null}
-      {detailed && bookingHref ? (
+      <TextLink href="/contact">
+        Get a quote <ArrowRight />
+      </TextLink>
+      {bookingHref ? (
         <TextLink href={bookingHref}>
           Choose a package <BookingArrow />
         </TextLink>
@@ -277,26 +342,17 @@ export function OnePagePackage() {
   );
 }
 
-/** The extras (business cards, branding, email) as a ruled list with prices on the right. */
-export function ExtrasList({
-  headingLevel = "h4",
-  className = "",
-}: {
-  headingLevel?: "h3" | "h4";
-  className?: string;
-}) {
-  const Heading = headingLevel;
+/** Services page: the extras (business cards, branding, email) as a ruled list with prices on the right. */
+export function ExtrasList() {
   return (
-    <ul className={`border-b border-line ${className}`}>
+    <ul className="border-b border-line">
       {extras.map((extra) => (
         <li
           key={extra.id}
           id={extra.id}
           className="grid scroll-mt-28 gap-x-8 gap-y-2 border-t border-line py-5 md:grid-cols-12 md:items-baseline"
         >
-          <Heading className="font-serif text-[1.55rem] leading-tight tracking-[-0.015em] md:col-span-4">
-            {extra.title}
-          </Heading>
+          <h3 className="font-serif text-[1.55rem] leading-tight tracking-[-0.015em] md:col-span-4">{extra.title}</h3>
           <p className="text-[15px] leading-relaxed text-muted md:col-span-6">{extra.summary}</p>
           <p className="text-[15px] font-medium md:col-span-2 md:text-right">{price(extra.price).text}</p>
         </li>

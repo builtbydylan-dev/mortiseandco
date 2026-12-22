@@ -83,7 +83,7 @@ export default function ServicesPage() {
         title="Websites and care plans"
         intro="Most clients start with a website. The care plan is optional: it keeps your site fast, secure, up to date and easy to find on Google after launch."
       >
-        <ServiceList detailed />
+        <ServiceList />
         <p className="mt-10 text-[15px] text-muted">
           Prices marked “from” are starting points. Every project gets a clear, written quote after a free intro call.
         </p>
@@ -135,7 +135,7 @@ export default function ServicesPage() {
         title="A few extras for your brand"
         intro="Add any of these to a website project, or ask for them on their own."
       >
-        <ExtrasList headingLevel="h3" />
+        <ExtrasList />
       </Section>
 
       <Process />

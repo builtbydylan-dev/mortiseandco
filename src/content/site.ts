@@ -37,7 +37,7 @@ export const site = {
    */
   layeronId: "mortiseandco" as string,
 
-  /** How soon people hear back. Shown in the hero, the contact form and the FAQ. */
+  /** How soon people hear back. Shown with the contact form, the FAQ and the closing band on most pages. */
   replyTime: "within one business day",
 
   /** Main menu. Each item is its own page. */

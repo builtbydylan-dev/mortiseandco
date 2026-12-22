@@ -1,10 +1,10 @@
 import type { CSSProperties, ReactNode } from "react";
 
 /*
- * Hand-drawn marks: a marker underline or a loose circle around a word, a handwritten note with
- * an arrow, and a round price sticker. Each mark draws itself in, either when the page loads
- * (`trigger="load"`, for page titles) or the first time it scrolls into view (`trigger="view"`,
- * see RevealObserver). With reduced motion, or without JavaScript, they are simply there.
+ * Hand-drawn marks: a marker underline or a loose circle around a word, and a handwritten note with
+ * an arrow. Each one draws itself in, either when the page loads (`trigger="load"`, for page titles)
+ * or the first time it scrolls into view (`trigger="view"`, see RevealObserver). With reduced motion,
+ * or without JavaScript, they are simply there.
  */
 
 export type MarkKind = "underline" | "circle";
@@ -93,17 +93,12 @@ export function Mark({
   );
 }
 
-/** Hand-drawn arrows, box 90 × 60: a curve from the top left down to the bottom right, or a swoop to the right. */
-const arrows = {
-  curve: ["M5 6 C 30 2, 62 14, 78 48", "M64 41 C 69 45, 74 49, 79 52 C 80 46, 82 40, 85 35"],
-  swoop: ["M4 28 C 22 44, 54 44, 84 24", "M71 22.5 Q 78 23, 84.5 24 Q 81 29, 79 35"],
-};
-
-function Arrow({ shape, className = "" }: { shape: keyof typeof arrows; className?: string }) {
+/** A hand-drawn arrow, curving from the top left down to the bottom right. */
+function Arrow() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 90 60" className={`mark note-arrow ${className}`}>
-      <path d={arrows[shape][0]} pathLength={1} />
-      <path d={arrows[shape][1]} pathLength={1} />
+    <svg aria-hidden="true" viewBox="0 0 90 60" className="mark mark-view note-arrow">
+      <path d="M5 6 C 30 2, 62 14, 78 48" pathLength={1} />
+      <path d="M64 41 C 69 45, 74 49, 79 52 C 80 46, 82 40, 85 35" pathLength={1} />
     </svg>
   );
 }
@@ -114,48 +109,21 @@ function Arrow({ shape, className = "" }: { shape: keyof typeof arrows; classNam
  */
 export function Note({
   children,
-  trigger = "view",
   delay,
   arrow = "down-right",
   className = "",
 }: {
   children: ReactNode;
-  trigger?: Trigger;
   delay?: number;
   /** Which way the arrow points. */
-  arrow?: "down-right" | "down-left" | "up-right" | "up-left" | "right";
+  arrow?: "down-right" | "down-left" | "up-right" | "up-left";
   className?: string;
 }) {
   const style = delay !== undefined ? ({ "--mark-delay": `${delay}ms` } as CSSProperties) : undefined;
   return (
-    <span
-      aria-hidden="true"
-      className={`note note-${trigger} note-${arrow} ${className}`}
-      data-reveal={trigger === "view" ? "" : undefined}
-      style={style}
-    >
+    <span aria-hidden="true" className={`note note-view note-${arrow} ${className}`} data-reveal="" style={style}>
       <span className="note-text">{children}</span>
-      <Arrow shape={arrow === "right" ? "swoop" : "curve"} className={`mark-${trigger}`} />
-    </span>
-  );
-}
-
-/** A round sticker: "websites from $500". The same fact is in the text nearby, so it is hidden from screen readers. */
-export function Sticker({
-  top,
-  value,
-  className = "",
-  style,
-}: {
-  top: string;
-  value: string;
-  className?: string;
-  style?: CSSProperties;
-}) {
-  return (
-    <span aria-hidden="true" className={`sticker ${className}`} style={style}>
-      <span className="font-hand text-[1.25em] leading-none">{top}</span>
-      <span className="font-serif text-[2.35em] leading-[0.95] tracking-[-0.03em] text-honey">{value}</span>
+      <Arrow />
     </span>
   );
 }

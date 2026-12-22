@@ -51,18 +51,17 @@ const textLinkTones = {
   dark: "text-honey decoration-honey/40 hover:decoration-honey",
 } as const;
 
+export function textLinkClass(tone: keyof typeof textLinkTones = "light", extra = "") {
+  return `inline-flex items-center gap-2 font-semibold underline decoration-1 underline-offset-[6px] transition-[text-decoration-color] ${textLinkTones[tone]} ${extra}`;
+}
+
 /** An underlined text link, usually with an arrow: "All services →". */
 export function TextLink({
   tone = "light",
   className = "",
   ...props
 }: ComponentProps<"a"> & { tone?: keyof typeof textLinkTones }) {
-  return (
-    <SmartLink
-      className={`inline-flex items-center gap-2 font-semibold underline decoration-1 underline-offset-[6px] transition-[text-decoration-color] ${textLinkTones[tone]} ${className}`}
-      {...props}
-    />
-  );
+  return <SmartLink className={textLinkClass(tone, className)} {...props} />;
 }
 
 /* ---------- brand ---------- */

@@ -1,8 +1,9 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { site } from "@/content/site";
+import { onSoundChange, setSound, soundIsOn } from "./computer/sound";
 import { NavLink } from "./nav-link";
 import { buttonClass, LogoMark, Wordmark } from "./ui";
 
@@ -66,8 +67,10 @@ export function HeaderShell({ pathname }: { pathname: string | null }) {
   }, [open]);
 
   const onDark = mode === "dark" && !open;
-  const shell =
-    open || mode === "light" ? "border-line bg-bg" : mode === "dark" ? "border-cream/10 bg-ink" : "border-transparent";
+  // A hair short of solid: Chrome doesn't draw what a solid bar covers, and gets the edge wrong over the 3D.
+  const shell = open
+    ? "border-line bg-bg"
+    : { light: "border-line bg-bg/[0.996]", dark: "border-cream/10 bg-ink/[0.996]", top: "border-transparent" }[mode];
 
   return (
     <header
@@ -105,6 +108,7 @@ export function HeaderShell({ pathname }: { pathname: string | null }) {
         </nav>
 
         <div className="flex items-center gap-2">
+          {pathname === "/" ? <SoundButton onDark={onDark} /> : null}
           <div className="hidden sm:block">
             <NavLink href="/contact" className={buttonClass(onDark ? "light" : "primary", "", "sm")}>
               Let’s talk
@@ -158,5 +162,27 @@ export function HeaderShell({ pathname }: { pathname: string | null }) {
         </ul>
       </nav>
     </header>
+  );
+}
+
+/** Turns the homepage computer's sounds on and off. */
+function SoundButton({ onDark }: { onDark: boolean }) {
+  const on = useSyncExternalStore(onSoundChange, soundIsOn, () => true);
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      aria-label="Sound"
+      title={on ? "Sound is on" : "Sound is off"}
+      onClick={() => setSound(!on)}
+      className={`grid size-10 place-items-center rounded-md border ${
+        onDark ? "border-cream/30 text-cream hover:border-cream" : "border-fg/20 text-fg hover:border-fg"
+      }`}
+    >
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true" className="size-4">
+        <path d="M2 6h3l4-3v10L5 10H2z" fill="currentColor" stroke="none" />
+        <path d={on ? "M11 5.5c1 1.4 1 3.6 0 5M13 3.5c2 2.5 2 6.5 0 9" : "M11.4 6.2l3.4 3.6M14.8 6.2l-3.4 3.6"} />
+      </svg>
+    </button>
   );
 }

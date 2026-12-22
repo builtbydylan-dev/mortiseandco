@@ -2,7 +2,7 @@
 
 Marketing site for **Mortise & Co. LLC**, a small web studio led by Dylan Hovanec: websites, care plans and branding for small businesses, churches & ministries, and startups.
 
-Next.js 16 (App Router, Cache Components) · React 19 · TypeScript · Tailwind CSS v4 · hosted on Vercel · contact form email via Resend.
+Next.js 16 (App Router, Cache Components) · React 19 · TypeScript · Tailwind CSS v4 · three.js for the homepage computer · hosted on Vercel · contact form email via Resend.
 
 ## Run it locally
 
@@ -17,11 +17,11 @@ Open http://localhost:3000. Without a Resend key, contact form submissions are p
 
 | Page | What's on it |
 | --- | --- |
-| `/` | The homepage: a quick tour of everything below |
+| `/` | The homepage: a 3D computer that flips through our work, then a quick tour of everything below |
 | `/services` | Services and prices, who we build for, the extras, how it works and pricing questions |
 | `/work` | Every project, with a page for each one at `/work/<slug>` (the goal, what we built, the phone view) |
 | `/process` | The four steps in detail and what we'll need from the client |
-| `/about` | Dylan, the team and why work with us |
+| `/about` | Dylan, and how a one-person studio works |
 | `/faq` | All the questions, grouped by topic |
 | `/contact` | The contact form on its own page |
 | `/book` | The Layeron booking form, built into the page (see "Booking with Layeron" below) |
@@ -42,7 +42,7 @@ All copy lives in `src/content/`, so you rarely need to touch components:
 | `process.ts` | "How it works" steps (with the details shown on `/process`), "What we'll need from you", and the "How we work" points in the About section |
 | `faq.ts` | FAQ questions and answers, each with a topic. The ones marked `home: true` also show on the homepage. All of them are published as FAQ structured data on `/faq` |
 
-The numbers under the hero are in `src/components/hero.tsx`. "The problem & the fix" statement and cards are in `src/components/statement.tsx`. The bio and tools list are in `src/components/about.tsx`. The headshot is `public/dylan-hovanec.jpg`, with a close crop for small round photos in `public/dylan-hovanec-avatar.jpg`.
+The hero text is in `src/components/hero.tsx`, and the sentence with the rolling numbers beside the globe is in `src/components/studio.tsx` (its prices come from `services.ts`). The "What we do" statement and cards are in `src/components/statement.tsx`. The bio and tools list are in `src/components/about.tsx`. The headshot is `public/dylan-hovanec.jpg`, with a close crop for small round photos in `public/dylan-hovanec-avatar.jpg`.
 
 ### Adding projects
 
@@ -51,15 +51,18 @@ The numbers under the hero are in `src/components/hero.tsx`. "The problem & the 
    - `slug`: the page address, e.g. `river-church` → `/work/river-church`
    - `description`: one sentence for Google and share previews (about 150 characters)
    - `goal` and `highlights`: "The goal" and "What we built" on the project page
-3. That's it: the gallery, the Work page, the new project page, the sitemap and the gallery's project counter all update on their own.
+3. For the computer on the homepage, add two more (both optional):
+   - `tallImage`: a longer screenshot that the computer scrolls through, from the top of the site down. 1200 wide and about 1900 tall, saved as WebP (e.g. `river-church-tall.webp`). Without one it shows `image`.
+   - `accent`: the site's own main color, light enough to read on near-black. It colors the project's number.
+4. That's it: the computer, the library, the globe, the gallery, the Work page, the new project page and the sitemap all update on their own.
 
 ## Brand
 
-- **Look:** editorial and plain-spoken, with a few things done by hand. A warm white page, large serif headings, real client sites up front, and a ruled 12-column grid: each section opens with a thin rule, a small label on the left and the heading beside it (`SectionHead` in `src/components/ui.tsx`). Lists are ruled rows with short brass dashes rather than cards or check marks.
-- **Hand-drawn marks** (`src/components/marks.tsx`): one word in each page title gets a marker underline or a loose circle (`mark` on `PageHero`), plus the "$500" price, "Dylan" and "project" in the contact headings. There are short handwritten notes with arrows, a round "websites from $500" sticker on the hero, and Dylan's photo as a taped instant photo.
-- **Color blocks:** a tilted honey band of services across the top of the walnut "What we do" section, a honey block behind the hero screenshots, honey for the process steps, walnut for the contact section and the closing "Have a project in mind?" band. Solid buttons sit on a brass edge and press in when clicked.
+- **Look:** editorial and plain-spoken, with a few things done by hand. A warm white page, large serif headings, real client sites up front (on an old computer), and a ruled 12-column grid: each section opens with a thin rule, a small label on the left and the heading beside it (`SectionHead` in `src/components/ui.tsx`). Lists are ruled rows with short brass dashes rather than cards or check marks.
+- **Hand-drawn marks** (`src/components/marks.tsx`): one word in each page title gets a marker underline or a loose circle (`mark` on `PageHero`), plus "Solid" in the hero, the "$500" price, "Dylan" and "project" in the contact headings. There are two short handwritten notes, and Dylan's photo is a taped instant photo.
+- **Color blocks:** a tilted honey band of services across the top of the walnut "What we do" section, honey for the process steps, walnut for the contact section and the closing "Have a project in mind?" band. Solid buttons sit on a brass edge and press in when clicked.
 - **Colors** (Walnut & Brass) are Tailwind tokens at the top of `src/app/globals.css`: page `#faf7f2`, walnut `#5b3a26` (buttons and the walnut sections), brass `#b0843a` (marks and details), honey `#f1dcad` (the band, process and highlights), ink `#1c1510` (the work section and footer).
-- **Type:** Fraunces (serif) for headings and the wordmark, Libre Franklin for text, buttons and labels, Caveat for the handwritten notes and the sticker. All three are self-hosted in `src/app/fonts/`.
+- **Type:** Fraunces (serif) for headings and the wordmark, Libre Franklin for text, buttons and labels, Caveat for the handwritten notes, Geist Mono for anything the computer "types". All four are self-hosted in `src/app/fonts/`.
 - **Logo:** "The Joint", two pieces that fit together. `LogoMark` and `Wordmark` in `src/components/ui.tsx` draw it in code (it also separates the items in the moving band); the browser-tab icon is `src/app/icon.svg`.
 
 ## Email signature
@@ -68,17 +71,27 @@ The numbers under the hero are in `src/components/hero.tsx`. "The problem & the 
 
 ## Motion
 
-- **Hero:** the headline rises in word by word, then the intro and a collage of client sites settle in (`hero-collage.tsx`). With a mouse, the collage layers drift gently with the pointer.
+- **Hero:** a 3D computer that starts up and flips through the projects by itself (`src/components/computer/`, see below).
 - **Work:** on large screens the section pins and the projects slide sideways as you scroll (`work-gallery.tsx`). On phones it's a simple list.
-- **Hand-drawn marks** draw themselves in: in page titles once the words have landed, everywhere else the first time they scroll into view (`reveal.tsx` marks them as seen). The "they look you up." underline draws as that part of the statement lights up. The price sticker pops on after the hero settles.
+- **Hand-drawn marks** draw themselves in: in page titles once the words have landed, everywhere else the first time they scroll into view (`reveal.tsx` marks them as seen). The "they look you up." underline draws as that part of the statement lights up.
+- **Globe** (`globe.tsx`): the projects on a globe that turns slowly and can be spun. Picking one opens it in the library.
+- **Cursor:** on the homepage, little bits of code fall away from the mouse (`cursor-trail.tsx`), and pointing at a row under "Also available" shows a small moving picture (`extras-scenes.tsx`).
 - **View label:** with a mouse, a round "View" label follows the pointer over project screenshots (`cursor-label.tsx`; anything with `data-cursor="View"`).
-- **Smaller touches:** the services band drifts across the page, the "What we do" statement lights up word by word as you scroll, project screenshots open up as they come into view, and the process line draws itself.
+- **Smaller touches:** the services band drifts across the page, the "What we do" statement lights up word by word as you scroll, project screenshots open up as they come into view, the process line draws itself, and the numbers beside the globe roll like an old counter (`rolling-number.tsx`).
 
-All of it respects "reduce motion": those visitors see a still page with everything fully visible (marks drawn, sticker in place, no View label). Without JavaScript the marks are simply there.
+All of it respects "reduce motion": those visitors see a still page with everything fully visible (marks drawn, no View label, a computer that only changes sites when they press a key). Without JavaScript the marks are simply there.
+
+### The computer
+
+- It browses by itself: a site sits for a moment, scrolls down, and the next one rolls up. The times are at the top of `player.ts`. Scrolling the page turns the computer to the front, moves in through its screen and flips through the sites on the way.
+- ← and → (its own keys, or the ones on a keyboard) flip through the sites, and Enter opens **the library**: every project full screen, to scroll or drag through. Picking one there puts it on the computer. The "Open the library" link in the work section and the globe open it too.
+- It makes a soft clack when someone presses a key, and never by itself. The speaker button in the header turns that off.
+- three.js only loads on the homepage, after the text. Until it's ready, a **still picture** of the computer stands in. Browsers without a graphics card to draw it (and visitors with data saver on) keep the picture, with a site on its screen, and the hero is one screen tall.
+- **If you change how the computer looks,** remake the still pictures in `src/components/computer/stills/`, or it will jump when the 3D takes over. They are the 3D canvas saved as a picture while the computer is at rest: from a 1600×1000 window, cropped to x 460–1204 and y 208–832; and from a 600×1052 window, cropped to x 56–600 and y 228–652 (the `-tall` ones). `off` has the screen off, `on` has the first site on it.
 
 ## Link preview image
 
-`src/app/opengraph-image.png` is the picture people see when the link is shared (Messages, Slack, social). It's a 1200×630 card made from the homepage's logo, headline and project collage; remake it if those change, and update `opengraph-image.alt.txt` and the `alt` in `src/lib/metadata.ts` to match.
+`src/app/opengraph-image.png` is the picture people see when the link is shared (Messages, Slack, social). It's a 1200×630 card made from the homepage's logo, headline and computer; remake it if those change, keep it under 300 KB (some messaging apps skip bigger ones), and update `opengraph-image.alt.txt` and the `alt` in `src/lib/metadata.ts` to match.
 
 ## Domain
 
@@ -139,14 +152,17 @@ src/
                           one folder per page (work/[slug] is the project page)
     actions.ts            contact form server action
     globals.css           brand tokens, type styles, motion
-    opengraph-image.png   link preview image (logo, headline and project collage)
+    opengraph-image.png   link preview image (logo, headline and computer)
     icon.svg, robots.ts, sitemap.ts, not-found.tsx
-    fonts/                self-hosted Fraunces, Libre Franklin and Caveat (no Google Fonts request)
+    fonts/                self-hosted Fraunces, Libre Franklin, Caveat and Geist Mono (no Google Fonts request)
   components/             one file per section, plus ui.tsx primitives (logo, buttons, frames, section shell),
                           page-parts.tsx (page hero, breadcrumbs, closing call to action), marks.tsx (hand-drawn
-                          underlines, circles, notes and the sticker), reveal.tsx and cursor-label.tsx
+                          underlines, circles and notes), reveal.tsx and cursor-label.tsx
+  components/computer/    the homepage computer: stage.ts runs it as the page scrolls, player.ts decides which
+                          site is up, model.ts and stickers.ts build it, scene.ts lights and draws it, screen.ts is
+                          its screen, still.tsx the picture before the 3D is ready, library.tsx the library
   content/                editable copy (see above)
   lib/                    form validation, Resend email sender, site URL, page metadata
 ```
 
-Fonts: [Fraunces](https://github.com/undercasetype/Fraunces), [Libre Franklin](https://github.com/impallari/Libre-Franklin) and [Caveat](https://github.com/googlefonts/caveat), all under the SIL Open Font License. Caveat is cut down to letters, digits and punctuation to keep it small.
+Fonts: [Fraunces](https://github.com/undercasetype/Fraunces), [Libre Franklin](https://github.com/impallari/Libre-Franklin), [Caveat](https://github.com/googlefonts/caveat) and [Geist Mono](https://github.com/vercel/geist-font), all under the SIL Open Font License. Caveat and Geist Mono are cut down to the characters the site uses to keep them small.

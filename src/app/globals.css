@@ -28,7 +28,12 @@
   --font-sans: var(--font-franklin), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-fraunces), Georgia, "Times New Roman", serif;
   --font-hand: var(--font-caveat), "Bradley Hand", "Segoe Print", cursive;
+  --font-mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
 }
+
+/* Where the work section pins and its projects slide sideways: wide windows, when motion is welcome.
+   work-gallery.tsx asks the same question. */
+@custom-variant pinned (@media (width >= 1024px) and (height >= 640px) and (prefers-reduced-motion: no-preference) and (scripting: enabled));
 
 /* The page's content column. */
 @utility site-wrap {
@@ -182,12 +187,6 @@
       animation-delay: calc(60ms + var(--i, 0) * 45ms);
     }
 
-    /* Hero pictures settle in one after another on load. */
-    .settle {
-      animation: settle 1.2s cubic-bezier(0.2, 0.75, 0.15, 1) both;
-      animation-delay: var(--delay, 0ms);
-    }
-
     .marquee-track {
       animation: marquee 52s linear infinite;
     }
@@ -275,17 +274,6 @@
     }
   }
 
-  @keyframes settle {
-    from {
-      opacity: 0;
-      transform: translateY(36px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
   @keyframes marquee {
     to {
       transform: translateX(-50%);
@@ -316,6 +304,475 @@
     }
     to {
       transform: scaleX(1);
+    }
+  }
+
+  /* ---------- the computer (see hero.tsx) ---------- */
+
+  .hero {
+    position: relative;
+  }
+
+  .hero-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    container-type: size;
+    overflow: hidden;
+    outline: none; /* it only gets the focus from us, to carry on from here (see show() in stage.ts) */
+    background: var(--color-bg);
+  }
+
+  .hero-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+  }
+
+  /* The still picture. It zooms in on the computer's screen if the page scrolls before the 3D is up. */
+  .hero-picture {
+    position: absolute;
+    inset: 0;
+    transform-origin: calc(50% - 13.7cqh) 41.9cqh;
+  }
+
+  .hero-still img {
+    position: absolute;
+    top: 20.8cqh;
+    left: calc(50% - 34cqh);
+    width: 74.4cqh;
+    max-width: none;
+  }
+
+  /* In a tall window the computer is as wide as the page instead (see resize() in scene.ts). */
+  @media (max-aspect-ratio: 839 / 1000) {
+    .hero-picture {
+      transform-origin: 35.5cqw calc(50% - 25.9cqw);
+    }
+
+    .hero-still img {
+      top: calc(50% - 49.667cqw);
+      left: 9.333cqw;
+      width: 90.667cqw;
+    }
+  }
+
+  .hero-still-on,
+  .hero[data-flat] .hero-still-off {
+    display: none;
+  }
+
+  .hero[data-flat] .hero-still-on {
+    display: contents;
+  }
+
+  @media (scripting: none) {
+    .hero-still-off {
+      display: none;
+    }
+
+    .hero-still-on {
+      display: contents;
+    }
+  }
+
+  /* The 3D fades in over the still picture, which goes once it's covered. */
+  .hero-stage[data-live] .hero-canvas {
+    opacity: 1;
+    transition: opacity 0.5s;
+  }
+
+  .hero-stage[data-live] .hero-picture {
+    visibility: hidden;
+    transition: visibility 0s 0.5s;
+  }
+
+  .hero-side {
+    position: absolute;
+    top: 50%;
+    max-width: 15em;
+    translate: 0 -50%;
+    color: var(--color-muted);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  .hero-title {
+    --size: clamp(38px, 4.6vw, 66px);
+    position: absolute;
+    bottom: 22px;
+    left: 0;
+    max-width: 9.5em;
+    font-size: var(--size);
+  }
+
+  .hero-hint {
+    position: absolute;
+    right: 0;
+    bottom: 84px;
+    color: var(--color-muted);
+    font-size: 13px;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .hero-hint kbd {
+    border: 1px solid var(--color-line-strong);
+    border-radius: 4px;
+    background: #fffdf9;
+    padding: 2px 6px;
+    color: var(--color-fg);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .hero-actions {
+    position: absolute;
+    right: 0;
+    bottom: 22px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .hero-play {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgb(31 24 19 / 0.2);
+    border-radius: 6px;
+    background: var(--color-bg);
+  }
+
+  .hero-play:hover {
+    border-color: var(--color-fg);
+  }
+
+  /* The arrow keys need a keyboard, and room. */
+  @media (width <= 900px) or (pointer: coarse) {
+    .hero-hint {
+      display: none;
+    }
+  }
+
+  /* Upright tablets: the computer fills the width, so the two labels sit above the headline. */
+  @media (width > 640px) and (max-aspect-ratio: 6 / 5) {
+    .hero-side {
+      top: auto;
+      bottom: calc(42px + 1.96 * clamp(38px, 4.6vw, 66px));
+      max-width: none;
+      translate: none;
+    }
+  }
+
+  @media (width <= 640px) {
+    .hero-side {
+      top: 84px;
+      max-width: 11em;
+      translate: none;
+      font-size: 13px;
+    }
+
+    .hero-title {
+      --size: clamp(36px, 10.5vw, 46px);
+      bottom: 84px;
+    }
+
+    .hero-actions {
+      left: 0;
+      justify-content: space-between;
+    }
+  }
+
+  /* Nothing moves by itself for visitors who prefer less motion, so there's nothing to pause. */
+  @media (prefers-reduced-motion: reduce) {
+    .hero-play {
+      display: none;
+    }
+  }
+
+  /* The still picture has no keys to press either. */
+  .hero[data-flat] :is(.hero-hint, .hero-play) {
+    display: none;
+  }
+
+  @media (scripting: none) {
+    .hero-hint,
+    .hero-play {
+      display: none;
+    }
+  }
+
+  /* Recent work. When it's pinned, it is as much taller than the window as the projects are wider, so
+     scrolling through it slides them all past. */
+  .work-gallery {
+    --card: min(1080px, 80vw);
+    --gap: 4rem;
+    --start: max(3rem, calc((100vw - 80rem) / 2 + 3rem));
+    --end: 12vw;
+
+    @variant pinned {
+      height: calc(
+        100svh - 100vw + var(--start) + var(--projects) * var(--card) + (var(--projects) - 1) * var(--gap) + var(--end)
+      );
+    }
+  }
+
+  /* The library, over the whole page. */
+  .library {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    overflow: hidden;
+    background: #000;
+    color: var(--color-cream);
+  }
+
+  .library-list {
+    height: 100%;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .library-list:focus-visible {
+    outline: 2px solid var(--color-brass);
+    outline-offset: -6px;
+  }
+
+  /* The page behind it stays where it is. */
+  :root:has(.library[open]) {
+    overflow: hidden;
+  }
+
+  /* The globe of sites (globe.tsx). Each card's place is worked out there. */
+  .globe {
+    position: relative;
+    height: clamp(340px, 44vw, 600px);
+    container-type: size;
+    perspective: 1400px;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  .globe[data-held] {
+    cursor: grabbing;
+  }
+
+  .globe-sphere {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform-style: preserve-3d;
+  }
+
+  .globe-card {
+    --w: 132px;
+    position: absolute;
+    top: calc(var(--w) * -0.3125);
+    left: calc(var(--w) * -0.5);
+    width: var(--w);
+    aspect-ratio: 16 / 10;
+    container-type: inline-size;
+    overflow: hidden;
+    border-radius: 7px;
+    background: #e8dcc8;
+    box-shadow: 0 8px 20px -8px rgb(0 0 0 / 0.35);
+    transform: rotateY(var(--lon)) rotateX(var(--lat)) translateZ(40cqmin);
+    backface-visibility: hidden;
+  }
+
+  button.globe-card:hover,
+  button.globe-card:focus-visible {
+    outline: 2px solid var(--color-walnut);
+    outline-offset: 2px;
+  }
+
+  @media (width <= 860px) {
+    .globe-card {
+      --w: 104px;
+    }
+  }
+
+  /* A small moving picture beside the mouse, over the rows under "Also available" (extras-scenes.tsx). */
+  .scene {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 30;
+    width: 240px;
+    height: 160px;
+    overflow: hidden;
+    border-radius: 9px;
+    background: var(--color-ink);
+    box-shadow: 0 30px 60px -20px rgb(40 24 12 / 0.5);
+    pointer-events: none;
+    opacity: 0;
+    scale: 0.9;
+    transition:
+      opacity 0.2s,
+      scale 0.2s;
+  }
+
+  .scene[data-show] {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .scene i {
+    background: var(--c);
+  }
+
+  /* Logos & branding: blocks of color. */
+  .scene-blocks {
+    position: absolute;
+    inset: 18px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 1fr;
+    gap: 6px;
+  }
+
+  .scene-blocks i {
+    border-radius: 3px;
+    animation: scene-block 2.8s var(--delay) ease-in-out infinite both;
+  }
+
+  /* Extra pages: three of them, sliding out of a folder. */
+  .scene-pages {
+    position: absolute;
+    top: 32px;
+    left: calc(50% - 60px);
+    width: 120px;
+  }
+
+  .scene-pages i {
+    position: absolute;
+    width: 120px;
+    height: 62px;
+    border-radius: 5px;
+    animation: scene-page 3.6s var(--delay) ease-in-out infinite both;
+  }
+
+  .scene-pages b {
+    position: absolute;
+    top: 40px;
+    left: -8px;
+    z-index: 1;
+    width: 136px;
+    height: 56px;
+    border-radius: 5px;
+    background: #e8dcc8;
+  }
+
+  /* Digital business cards: a hand of three. */
+  .scene-cards {
+    position: absolute;
+    bottom: 22px;
+    left: 50%;
+  }
+
+  .scene-cards i {
+    position: absolute;
+    bottom: 0;
+    left: -20px;
+    width: 40px;
+    height: 110px;
+    border-radius: 6px;
+    transform-origin: 50% 100%;
+    animation: scene-card 3s ease-in-out infinite alternate both;
+  }
+
+  /* Email & automations: a pulse. */
+  .scene-pulse path {
+    fill: none;
+    stroke: var(--color-rose);
+    stroke-width: 3;
+    stroke-dasharray: 420;
+    animation: scene-pulse 2.2s linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scene * {
+      animation-play-state: paused !important;
+      animation-delay: -1.4s !important;
+    }
+  }
+
+  @keyframes scene-block {
+    0%,
+    100% {
+      opacity: 0;
+      scale: 0.2;
+    }
+    25%,
+    75% {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+
+  @keyframes scene-page {
+    0%,
+    100% {
+      translate: 0 16px;
+    }
+    40%,
+    60% {
+      translate: 0 -6px;
+    }
+  }
+
+  @keyframes scene-card {
+    to {
+      rotate: var(--turn);
+    }
+  }
+
+  @keyframes scene-pulse {
+    from {
+      stroke-dashoffset: 420;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* The tilted band sits across the seam between the hero and the walnut section under it. */
+  .marquee {
+    overflow-x: clip;
+    margin-top: 3.4vw;
+    background: linear-gradient(to bottom, var(--color-bg) 50%, var(--color-walnut) 50%);
+  }
+
+  /* Scrolling into the computer: the hero is several screens tall while its stage stays put. At the end
+     the stage is all page color, and the band and the section after it slide up over it. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .hero:not([data-flat]) {
+      height: 440vh;
+    }
+
+    .hero:not([data-flat]) + .marquee {
+      position: relative;
+      z-index: 2;
+      margin-top: -52svh;
+      background: linear-gradient(to bottom, transparent 50%, var(--color-walnut) 50%);
+    }
+
+    .hero:not([data-flat]) + .marquee + section {
+      position: relative;
+      z-index: 1;
     }
   }
 
@@ -406,36 +863,6 @@
     scale: -1 1;
   }
 
-  .note-right {
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 0.4rem;
-  }
-
-  .note-right .note-arrow {
-    margin-top: 0.35em;
-  }
-
-  /* A round price sticker, slapped on at an angle. */
-  .sticker {
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.2em;
-    width: 9em;
-    height: 9em;
-    border-radius: 9999px;
-    background: var(--color-walnut);
-    color: var(--color-cream);
-    text-align: center;
-    rotate: var(--tilt, -12deg);
-    box-shadow:
-      inset 0 0 0 0.4em var(--color-walnut),
-      inset 0 0 0 0.5em rgb(226 190 116 / 0.55),
-      0 14px 26px -16px rgb(28 21 16 / 0.7);
-  }
-
   /* An instant photo, taped to the page. */
   .polaroid {
     position: relative;
@@ -504,15 +931,6 @@
       animation-delay: var(--mark-delay, 0.9s);
     }
 
-    .note-load .note-text {
-      animation: note-in 0.6s ease-out both;
-      animation-delay: var(--mark-delay, 0.9s);
-    }
-
-    .sticker {
-      animation: sticker-pop 0.8s cubic-bezier(0.34, 1.45, 0.64, 1) both;
-      animation-delay: var(--delay, 1.3s);
-    }
   }
 
   /* Everything else draws in the first time it scrolls into view (data-seen, from reveal.tsx).
@@ -534,6 +952,33 @@
     .note-view[data-seen] .note-text {
       animation: note-in 0.6s ease-out both;
       animation-delay: var(--mark-delay, 0.1s);
+    }
+
+    /* The big name in the footer rises into place, a word at a time. */
+    .big-name > span {
+      display: inline-block;
+      overflow: hidden;
+      margin: -0.08em -0.05em -0.2em;
+      padding: 0.08em 0.05em 0.2em;
+      vertical-align: top;
+    }
+
+    .big-name > span > span {
+      display: inline-block;
+      transform: translateY(110%);
+    }
+
+    .big-name[data-seen] > span > span {
+      transform: none;
+      transition: transform 1s cubic-bezier(0.2, 0.75, 0.15, 1);
+    }
+
+    .big-name > span:nth-child(2) > span {
+      transition-delay: 0.11s;
+    }
+
+    .big-name > span:nth-child(3) > span {
+      transition-delay: 0.22s;
     }
   }
 
@@ -578,19 +1023,6 @@
     to {
       opacity: 1;
       translate: 0 0;
-    }
-  }
-
-  @keyframes sticker-pop {
-    from {
-      opacity: 0;
-      scale: 0.3;
-      rotate: calc(var(--tilt, -12deg) - 50deg);
-    }
-    to {
-      opacity: 1;
-      scale: 1;
-      rotate: var(--tilt, -12deg);
     }
   }
 

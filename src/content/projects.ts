@@ -22,6 +22,13 @@ export type Project = {
   image?: string;
   /** Phone screenshot in /public, e.g. "/work/acme-mobile.jpg" (1:2, such as 780×1560). */
   mobileImage?: string;
+  /**
+   * A taller screenshot in /public for the computer on the homepage, e.g. "/work/acme-tall.webp" (1200 wide,
+   * about 1900 tall). The computer scrolls it from top to bottom. Without one it shows `image`.
+   */
+  tallImage?: string;
+  /** The site's own main color, used for its number on the computer and in the library. */
+  accent?: string;
   /** Optional outcomes. Only use real, verifiable facts. */
   results?: string[];
   /** Show this project larger, across the full width. */
@@ -30,7 +37,7 @@ export type Project = {
 
 /**
  * Newest or most important first. Each project gets its own page at /work/<slug>, listed in the sitemap.
- * Screenshots live in /public/work (desktop 1600×1000, phone 780×1560).
+ * Screenshots live in /public/work (desktop 1600×1000, phone 780×1560, tall 1200 wide).
  */
 export const projects: Project[] = [
   {
@@ -54,6 +61,8 @@ export const projects: Project[] = [
     url: "https://ministryroots.com",
     image: "/work/ministry-roots.jpg",
     mobileImage: "/work/ministry-roots-mobile.jpg",
+    tallImage: "/work/ministry-roots-tall.webp",
+    accent: "#e8913a",
     results: [
       "Live on the App Store and Google Play",
       "Used by youth ministry teams, including Greenford Christian Church",
@@ -79,6 +88,8 @@ export const projects: Project[] = [
     url: "https://www.thewellproductions.com",
     image: "/work/the-well-productions.jpg",
     mobileImage: "/work/the-well-productions-mobile.jpg",
+    tallImage: "/work/the-well-productions-tall.webp",
+    accent: "#4aaee3",
   },
   {
     slug: "mavon-beauty",
@@ -100,6 +111,8 @@ export const projects: Project[] = [
     url: "https://mavonbeauty.com",
     image: "/work/mavon-beauty.jpg",
     mobileImage: "/work/mavon-beauty-mobile.jpg",
+    tallImage: "/work/mavon-beauty-tall.webp",
+    accent: "#dcc5a6",
   },
   {
     slug: "samudio-auto",
@@ -121,6 +134,8 @@ export const projects: Project[] = [
     url: "https://samudio-auto.vercel.app",
     image: "/work/samudio-auto.jpg",
     mobileImage: "/work/samudio-auto-mobile.jpg",
+    tallImage: "/work/samudio-auto-tall.webp",
+    accent: "#ef4148",
     featured: true,
   },
 ];

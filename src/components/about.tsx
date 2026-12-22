@@ -24,7 +24,7 @@ export function About() {
       title={workWithTitle}
       aside={
         <TextLink href="/about">
-          More about us <ArrowRight />
+          More about Dylan <ArrowRight />
         </TextLink>
       }
     >
@@ -64,12 +64,11 @@ export function AboutBody() {
           <p>
             Dylan is a web developer from {site.location} and a student at Johnson University, studying youth
             ministry and preaching. As the founder of Ministry Roots, Dylan built its website and the Roots app
-            for iPhone, Android and the web, so we know what it takes to keep something running well after
-            launch day.
+            for iPhone, Android and the web, and knows what it takes to keep something running well after launch
+            day.
           </p>
           <p>
-            For logos and branding, we bring in our designer, so your website and your brand look like they
-            belong together.
+            Mortise &amp; Co. is a one-person studio, so the person you talk to is the person building your site.
           </p>
         </div>
 

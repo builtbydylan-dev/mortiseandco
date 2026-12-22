@@ -1,5 +1,6 @@
 import { cacheLife } from "next/cache";
 import { bookingHref, site } from "@/content/site";
+import { BackToTop } from "./back-to-top";
 import { NavLink } from "./nav-link";
 import { ArrowRight, LogoMark, TextLink, Wordmark } from "./ui";
 
@@ -77,9 +78,18 @@ export function SiteFooter() {
       <div className="@container site-wrap mt-20">
         <p
           aria-hidden="true"
-          className="-mb-[0.06em] font-serif text-[21.2cqw] leading-[0.9] font-normal tracking-[-0.045em] whitespace-nowrap text-cream select-none [font-variation-settings:'opsz'_144]"
+          data-reveal
+          className="big-name -mb-[0.06em] font-serif text-[21.2cqw] leading-[0.9] font-normal tracking-[-0.045em] whitespace-nowrap text-cream select-none [font-variation-settings:'opsz'_144]"
         >
-          Mortise <span className="brass-text pr-[0.04em] font-light italic">&amp;</span> Co.
+          <span>
+            <span>Mortise</span>
+          </span>{" "}
+          <span>
+            <span className="brass-text pr-[0.04em] font-light italic">&amp;</span>
+          </span>{" "}
+          <span>
+            <span>Co.</span>
+          </span>
         </p>
       </div>
 
@@ -89,6 +99,7 @@ export function SiteFooter() {
             © <CurrentYear /> {site.legalName}
           </p>
           <p>{site.tagline}</p>
+          <BackToTop />
         </div>
       </div>
     </footer>

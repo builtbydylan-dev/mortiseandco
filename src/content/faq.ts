@@ -52,7 +52,7 @@ export const faq: FaqItem[] = [
   },
   {
     q: "Do you design logos too?",
-    a: "Yes. Logos and branding start at $250, designed with our designer, so your website and your brand look like they belong together.",
+    a: "Yes. Logos and branding start at $250. The same person designs your logo and your website, so the two look like they belong together.",
     category: "Working with us",
   },
   {

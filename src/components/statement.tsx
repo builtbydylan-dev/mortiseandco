@@ -38,7 +38,7 @@ const points = [
 
 export function Statement() {
   return (
-    <section aria-labelledby="statement-title" data-header="dark" className="bg-walnut text-cream">
+    <section id="what-we-do" aria-labelledby="statement-title" data-header="dark" className="bg-walnut text-cream">
       <div className="site-wrap py-20 sm:py-24 lg:py-28">
         <div className="grid gap-x-8 gap-y-4 border-t border-cream/25 pt-5 lg:grid-cols-12">
           <h2 id="statement-title" className="text-[14px] font-medium text-cream-muted lg:col-span-3 lg:pt-2.5">
