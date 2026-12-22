@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { flushSync } from "react-dom";
 import { site } from "@/content/site";
-import { canDraw } from "./computer/can-draw";
 import type { Key } from "./computer/model";
 import { useComputer } from "./computer/provider";
 import { playSound } from "./computer/sound";
 import { createStage } from "./computer/stage";
+import { flatten, SettleHeight } from "./settle-height";
 import { buttonClass, RiseWords } from "./ui";
 
 /** Keys on a real keyboard, and the ones on the computer that they press. */
@@ -16,16 +15,6 @@ const keyboard: Record<string, Key | undefined> = { ArrowLeft: "left", ArrowRigh
 /** Where a key press already means something else. */
 const typing = "input, textarea, select, dialog, [contenteditable]";
 const clickable = `a, button, summary, ${typing}`;
-
-/**
- * Without 3D the hero is only one screen tall. That is settled once the page is running, unless the page
- * won't start at its top (a link to a section, a reload): then this does it before anything is drawn, or
- * the browser would scroll to where things were.
- */
-const settleHeight = `(function (hero, canDraw) {
-  var visit = performance.getEntriesByType("navigation")[0];
-  if ((location.hash || (visit && visit.type !== "navigate")) && !canDraw()) hero.setAttribute("data-flat", "");
-})(document.currentScript.parentElement, ${canDraw})`;
 
 /**
  * The top of the homepage: a computer that flips through our work. It turns to the front as you scroll,
@@ -64,19 +53,7 @@ export function Hero({
     const stage = stageRef.current;
     stage.start();
     void stage.load().then((loaded) => {
-      if (loaded) return;
-      // The hero gets shorter. If the visitor has already scrolled, what they're looking at stays where it is:
-      // the next section once it's on the screen, the computer until then.
-      const hero = root.parentElement as HTMLElement;
-      const height = hero.offsetHeight;
-      const next = hero.nextElementSibling;
-      const seen = next && next.getBoundingClientRect().top < window.innerHeight ? next : root;
-      const before = seen.getBoundingClientRect().top;
-      flushSync(() => setFlat(true));
-      if (hero.offsetHeight === height) return;
-      window.scrollBy({ top: seen.getBoundingClientRect().top - before, behavior: "instant" });
-      // They were on their way to a section, by a link: carry on from here.
-      if (window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+      if (!loaded) flatten(root, () => setFlat(true));
     });
     return () => stage.stop();
   }, [sites, price, stageRef, setFlat]);
@@ -116,13 +93,9 @@ export function Hero({
       aria-labelledby="hero-title"
       className="hero"
       data-flat={flat ? "" : undefined}
-      suppressHydrationWarning // settleHeight may have set data-flat already
+      suppressHydrationWarning // SettleHeight may have set data-flat already
     >
-      <script
-        type={typeof window === "undefined" ? "text/javascript" : "text/plain"} // it only runs in the page's HTML
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{ __html: settleHeight }}
-      />
+      <SettleHeight />
       <div ref={rootRef} className="hero-stage" data-live={live ? "" : undefined}>
         <div data-part="picture" className="hero-picture">
           {children}

@@ -29,6 +29,11 @@ export type Project = {
   tallImage?: string;
   /** The site's own main color, used for its number on the computer and in the library. */
   accent?: string;
+  /**
+   * How its book on the Work page is bound: the color of the cloth, the color of the foil stamped on it, and
+   * the pattern (see src/components/bookshelf/patterns.ts). Without one it's bound in the accent color.
+   */
+  book?: { cloth: string; foil: string; pattern: "roots" | "ripples" | "strands" | "treads" | "joints" };
   /** Optional outcomes. Only use real, verifiable facts. */
   results?: string[];
   /** Show this project larger, across the full width. */
@@ -63,6 +68,7 @@ export const projects: Project[] = [
     mobileImage: "/work/ministry-roots-mobile.jpg",
     tallImage: "/work/ministry-roots-tall.webp",
     accent: "#e8913a",
+    book: { cloth: "#c8682a", foil: "#fbe3bd", pattern: "roots" },
     results: [
       "Live on the App Store and Google Play",
       "Used by youth ministry teams, including Greenford Christian Church",
@@ -90,6 +96,7 @@ export const projects: Project[] = [
     mobileImage: "/work/the-well-productions-mobile.jpg",
     tallImage: "/work/the-well-productions-tall.webp",
     accent: "#4aaee3",
+    book: { cloth: "#2b7fae", foil: "#f3ead6", pattern: "ripples" },
   },
   {
     slug: "mavon-beauty",
@@ -113,6 +120,7 @@ export const projects: Project[] = [
     mobileImage: "/work/mavon-beauty-mobile.jpg",
     tallImage: "/work/mavon-beauty-tall.webp",
     accent: "#dcc5a6",
+    book: { cloth: "#d9c3a3", foil: "#5a4330", pattern: "strands" },
   },
   {
     slug: "samudio-auto",
@@ -136,9 +144,20 @@ export const projects: Project[] = [
     mobileImage: "/work/samudio-auto-mobile.jpg",
     tallImage: "/work/samudio-auto-tall.webp",
     accent: "#ef4148",
+    book: { cloth: "#b92a2f", foil: "#f7dfc6", pattern: "treads" },
     featured: true,
   },
 ];
+
+/** The blank book after the projects on the Work page: the visitor's own. */
+export const yours = {
+  name: "Yours",
+  kind: "Your business or ministry",
+  about: "This one’s still blank. Tell us what you do, and we’ll start on the first page together.",
+  book: { cloth: "#4b3021", foil: "#dcb063", pattern: "joints" },
+  goal: "What do you want people to do when they find you?",
+  start: ["A free intro call", "A plan and a clear quote", "A live preview while we build", "Launch on your own domain"],
+} as const;
 
 export function getProject(slug: string) {
   return projects.find((p) => p.slug === slug);

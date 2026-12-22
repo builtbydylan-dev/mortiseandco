@@ -1,4 +1,4 @@
-/* Helpers for drawing on a 2D canvas: the computer's screen, keys and stickers, and the library. */
+/* Helpers for drawing on a 2D canvas: the computer's screen, keys and stickers, the library, and the books. */
 
 export type Pen = CanvasRenderingContext2D;
 
@@ -9,24 +9,25 @@ export function makeCanvas(width: number, height: number): [HTMLCanvasElement, P
   return [canvas, canvas.getContext("2d")!];
 }
 
-export type Fonts = { serif: string; mono: string };
+export type Fonts = { serif: string; sans: string; mono: string; hand: string };
 
 /** Our fonts, by the names canvas text needs: next/font makes the names up and keeps them in CSS variables. */
-export function pageFonts(): Fonts {
+export function fontNames(): Fonts {
   const css = getComputedStyle(document.documentElement);
   const family = (variable: string, fallback: string) =>
     [css.getPropertyValue(variable).split(",")[0].trim(), fallback].filter(Boolean).join(", ");
   return {
     serif: family("--font-fraunces", "Georgia, serif"),
+    sans: family("--font-franklin", "Arial, sans-serif"),
     mono: family("--font-geist-mono", "Menlo, monospace"),
+    hand: family("--font-caveat", "cursive"),
   };
 }
 
-/** Waits for the fonts, but not for long: on a slow connection the fallbacks will do. */
-export async function fontsLoaded({ serif, mono }: Fonts) {
-  const wanted = [`400 20px ${serif}`, `italic 400 20px ${serif}`, `500 20px ${mono}`];
+/** Waits for fonts ("400 20px …"), but not for long: on a slow connection the fallbacks will do. */
+export async function loadFonts(fonts: string[]) {
   await Promise.race([
-    Promise.allSettled(wanted.map((font) => document.fonts.load(font))),
+    Promise.allSettled(fonts.map((font) => document.fonts.load(font))),
     new Promise((resolve) => setTimeout(resolve, 2500)),
   ]);
 }

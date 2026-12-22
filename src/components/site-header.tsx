@@ -27,19 +27,20 @@ export function HeaderShell({ pathname }: { pathname: string | null }) {
   }
   const isCurrent = (href: string) => !!pathname && (pathname === href || pathname.startsWith(`${href}/`));
 
-  // Clear at the very top of the page. Once scrolled: ink over dark sections (anything marked
-  // data-header="dark"), the page color over everything else.
+  // Clear at the very top of the page, and while a section marked data-header="clear" stays put behind it.
+  // Otherwise: ink over dark sections (data-header="dark"), the page color over everything else.
   useEffect(() => {
     let frame = 0;
     const update = () => {
       frame = 0;
-      if (window.scrollY < 8) return setMode("top");
-      const mid = 34;
-      const overDark = Array.from(document.querySelectorAll("[data-header='dark']")).some((el) => {
-        const r = el.getBoundingClientRect();
-        return r.top <= mid && r.bottom >= mid;
-      });
-      setMode(overDark ? "dark" : "light");
+      /** Whether a section marked like this covers the page from one height to another. */
+      const covers = (mark: string, from: number, to: number) =>
+        Array.from(document.querySelectorAll(`[data-header='${mark}']`)).some((el) => {
+          const { top, bottom } = el.getBoundingClientRect();
+          return top <= from && bottom >= to;
+        });
+      if (window.scrollY < 8 || covers("clear", 0, window.innerHeight)) setMode("top");
+      else setMode(covers("dark", 34, 34) ? "dark" : "light");
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);

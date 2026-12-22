@@ -15,8 +15,9 @@ import {
   type Texture,
 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { breathe, type Fonts } from "./draw";
+import { breathe, type Fonts } from "@/lib/canvas";
 import { mix, swoop } from "@/lib/ease";
+import { createPace } from "@/lib/pace";
 import { buildComputer, KEY_REST, type Key } from "./model";
 import type { Screen } from "./player";
 import { createScreen } from "./screen";
@@ -126,9 +127,7 @@ export async function createScene({
   let drop = 0;
   /** The most pixels to draw per CSS pixel, lowered on devices that can't keep up. */
   let sharpness = 2;
-  let pace = 16;
-  let frames = 0;
-  let last = 0;
+  const tooSlow = createPace();
 
   function applySize() {
     // No more than about six million pixels in all, however big the window.
@@ -138,14 +137,8 @@ export async function createScene({
   }
 
   function keepUp(now: number) {
-    const gap = now - last;
-    last = now;
-    if (gap > 200) return; // it was resting, not struggling
-    pace += (gap - pace) * 0.05;
-    if (++frames < 60 || pace < 34 || renderer.getPixelRatio() <= 0.75) return;
+    if (!tooSlow(now) || renderer.getPixelRatio() <= 0.75) return;
     sharpness = Math.max(0.75, renderer.getPixelRatio() * 0.75);
-    frames = 0;
-    pace = 16;
     applySize();
   }
 

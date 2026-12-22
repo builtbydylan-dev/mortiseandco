@@ -1,6 +1,9 @@
-import { CtaBand, JsonLd, PageHero } from "@/components/page-parts";
+import { books } from "@/components/bookshelf/books";
+import { Bookshelf } from "@/components/bookshelf/bookshelf";
+import { ShelfStill } from "@/components/bookshelf/still";
+import { Breadcrumbs, CtaBand, JsonLd } from "@/components/page-parts";
 import { ProjectCard } from "@/components/project-card";
-import { ArrowRight, ButtonLink } from "@/components/ui";
+import { RiseWords, Section, TextLink } from "@/components/ui";
 import { projects } from "@/content/projects";
 import { pageMetadata } from "@/lib/metadata";
 import { siteUrl } from "@/lib/site-url";
@@ -15,26 +18,30 @@ export const metadata = pageMetadata({
 export default function WorkPage() {
   return (
     <main id="main">
-      <PageHero
-        crumbs={[{ name: "Work", path: "/work" }]}
-        label="Our work"
-        title="Our work"
-        mark={{ word: "work", kind: "circle" }}
-        intro="Websites we’ve designed and built for businesses and ministries. Every one is live, so you can click through and try it yourself."
-        actions={
-          <ButtonLink href="/contact">
-            Start a project <ArrowRight />
-          </ButtonLink>
-        }
-      />
+      <Bookshelf books={books} still={<ShelfStill />}>
+        <Breadcrumbs items={[{ name: "Work", path: "/work" }]} />
+        <h1 id="page-title" className="display">
+          <RiseWords text="Our work" mark={{ word: "work", kind: "circle" }} />
+        </h1>
+        <p>
+          Websites we’ve designed and built for businesses and ministries, bound as books.
+          <span data-live-only=""> Take one out and look inside.</span>
+        </p>
+        <TextLink href="#projects">See them side by side</TextLink>
+      </Bookshelf>
 
-      <section aria-label="Projects">
-        <div className="site-wrap grid gap-x-12 gap-y-20 pb-20 sm:pb-24 md:grid-cols-2 lg:gap-x-16 lg:pb-28">
+      <Section
+        id="projects"
+        label="All projects"
+        title="Side by side"
+        intro="Every one of these is live, so you can click through and try it yourself."
+      >
+        <div className="grid gap-x-12 gap-y-20 md:grid-cols-2 lg:gap-x-16">
           {projects.map((project) => (
-            <ProjectCard key={project.slug} project={project} />
+            <ProjectCard key={project.slug} project={project} headingLevel="h3" />
           ))}
         </div>
-      </section>
+      </Section>
 
       <CtaBand secondary={{ label: "Our services", href: "/services" }} />
 

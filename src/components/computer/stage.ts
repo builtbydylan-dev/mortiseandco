@@ -1,5 +1,5 @@
-import { canDraw } from "./can-draw";
-import { fontsLoaded, pageFonts } from "./draw";
+import { canDraw } from "@/lib/can-draw";
+import { fontNames, loadFonts } from "@/lib/canvas";
 import { between, clamp, swoop } from "@/lib/ease";
 import type { Key } from "./model";
 import { createPlayer } from "./player";
@@ -210,8 +210,9 @@ export function createStage({
     if (hero.hasAttribute("data-flat") || !canDraw()) return false;
     loading = true;
     try {
-      const fonts = pageFonts();
-      const [{ createScene }] = await Promise.all([import("./scene"), fontsLoaded(fonts)]);
+      const fonts = fontNames();
+      const loaded = loadFonts([`400 20px ${fonts.serif}`, `italic 400 20px ${fonts.serif}`, `500 20px ${fonts.mono}`]);
+      const [{ createScene }] = await Promise.all([import("./scene"), loaded]);
       const created = await createScene({ canvas, sites, fonts, price, ticker });
       created.resize(width, height);
       scene = created;

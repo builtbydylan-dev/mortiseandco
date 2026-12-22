@@ -6,7 +6,7 @@ import {
   Vector4,
   type WebGLRenderer,
 } from "three";
-import { breathe, drawIcon, loadPicture, makeCanvas, type Fonts } from "./draw";
+import { breathe, drawIcon, loadPicture, makeCanvas, type Fonts } from "@/lib/canvas";
 import { STARTUP_LINES, type Screen } from "./player";
 import type { Site } from "./sites";
 

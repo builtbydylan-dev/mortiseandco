@@ -1,4 +1,4 @@
-import { centeredText, drawIcon, roundedRect, type Fonts, type Pen } from "./draw";
+import { centeredText, drawIcon, roundedRect, type Fonts, type Pen } from "@/lib/canvas";
 
 /* The die-cut stickers on the computer's right side. */
 

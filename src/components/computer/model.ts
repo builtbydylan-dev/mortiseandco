@@ -18,7 +18,7 @@ import {
   type MeshStandardMaterialParameters,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { centeredText, makeCanvas, type Fonts, type Pen } from "./draw";
+import { centeredText, makeCanvas, type Fonts, type Pen } from "@/lib/canvas";
 import { stickers } from "./stickers";
 
 /*

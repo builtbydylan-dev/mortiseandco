@@ -1,5 +1,5 @@
-import { getImageProps } from "next/image";
 import { projects } from "@/content/projects";
+import { smaller } from "@/lib/smaller";
 
 /** What the computer, the library and the globe need to know about a project. */
 export type Site = {
@@ -18,12 +18,6 @@ export type Site = {
   tallSmall: string;
   accent: string;
 };
-
-/** The address of a smaller copy of a picture (at least `width` pixels wide), made by Next.js. */
-function smaller(src: string, width: number) {
-  const { props } = getImageProps({ src, alt: "", width, height: width });
-  return props.srcSet?.split(" ")[0] ?? src;
-}
 
 /** Every project with a screenshot, in the order they appear in src/content/projects.ts. */
 export const sites: Site[] = projects.flatMap((p) => {

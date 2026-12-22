@@ -1,4 +1,4 @@
-import { loadPicture, makeCanvas, roundedRect, type Fonts } from "./draw";
+import { loadPicture, makeCanvas, roundedRect, type Fonts } from "@/lib/canvas";
 import { clamp } from "@/lib/ease";
 import type { Site } from "./sites";
 

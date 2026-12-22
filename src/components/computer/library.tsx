@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { NavLink } from "../nav-link";
 import { ArrowRight, buttonClass } from "../ui";
-import { pageFonts } from "./draw";
+import { fontNames } from "@/lib/canvas";
 import { createLibraryScreen, type LibraryScreen } from "./library-screen";
 import type { Site } from "./sites";
 import { playSound } from "./sound";
@@ -59,7 +59,7 @@ export function Library({
     const screen = createLibraryScreen({
       frame,
       sites,
-      fonts: pageFonts(),
+      fonts: fontNames(),
       start,
       still: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
       onCurrent: (index) => {

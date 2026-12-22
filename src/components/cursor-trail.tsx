@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { pageFonts } from "./computer/draw";
+import { fontNames } from "@/lib/canvas";
 
 const letters = "<>/{};:.,";
 const colors = ["#5b3a26", "#b0843a", "#c9a46a", "#8a6a4a"];
@@ -20,7 +20,7 @@ export function CursorTrail() {
     const query = window.matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)");
     if (!canvas || !pen || !query.matches) return;
 
-    const font = `600 13px ${pageFonts().mono}`;
+    const font = `600 13px ${fontNames().mono}`;
     const bits: Bit[] = [];
     let lastMove = 0;
     let lastFrame = 0;
