@@ -209,11 +209,9 @@ void main() {
   int kind = vWhat.y;
   vec3 light;
   if (kind == ${KIND.air}) {
-    if (room == 4) {
-      color = vec4(uPage, 1);
-      return;
-    }
-    light = vec3(${number(SKY.slots[0])});
+    // The sky through the skylights, and the daylight at the end: the color of the pages.
+    color = vec4(uPage, 1);
+    return;
   } else {
     vec3 paint = vPaint;
     vec3 along = normalize(vAt - uEye);
