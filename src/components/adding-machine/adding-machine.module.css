@@ -37,6 +37,13 @@
   display: none;
 }
 
+/* Where there's no room beside the paper, the note is gone before the paper gets that high. */
+@container (width < 30rem) {
+  .machine:has(.line[data-on] ~ .line[data-on]) .note {
+    display: none;
+  }
+}
+
 /* ---------- paper ---------- */
 
 .feed {
@@ -72,13 +79,28 @@
 }
 
 .paper {
+  --edge: 1rem;
   flex-shrink: 0;
-  padding: 1.05rem 1rem 1.35rem;
-  background: linear-gradient(#ece2d1, #fffdf9 3.4rem);
+  padding: 1.05rem var(--edge) 1.35rem;
+  background: #fffdf9;
   /* the torn top edge */
   mask:
     conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / 9px 5px repeat-x,
     linear-gradient(#000 0 0) 0 100% / 100% calc(100% - 4.5px) no-repeat;
+}
+
+/* Its top end curls back, also when a long list goes past it. */
+.paper::before {
+  content: "";
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: block;
+  height: 3.4rem;
+  margin: -1.05rem calc(-1 * var(--edge)) -2.35rem;
+  background: linear-gradient(#ece2d1, #fff);
+  mix-blend-mode: multiply;
+  pointer-events: none;
 }
 
 .paper ul {
@@ -579,7 +601,7 @@ a.cap:hover {
 @container (width >= 30rem) {
   .machine,
   .under {
-    --feed: 16.25rem;
+    --feed: 17.75rem;
     --side: 2.1rem;
   }
 
@@ -597,7 +619,7 @@ a.cap:hover {
   }
 
   .paper {
-    padding-inline: 1.1rem;
+    --edge: 1.1rem;
   }
 
   .line p {
@@ -675,10 +697,17 @@ a.cap:hover {
   }
 }
 
+/* Beside the heading there's some room to spare above the paper. */
+@media (width >= 64rem) {
+  .set {
+    margin-top: -1.5rem;
+  }
+}
+
 /* On a short screen, more of the machine and less of the paper. */
 @media (width >= 64rem) and (height < 52rem) {
   .set .machine {
-    --feed: 12.5rem;
+    --feed: 14.1rem;
   }
 }
 

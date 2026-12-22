@@ -19,10 +19,11 @@ export const AWAY = 7;
 /**
  * How far each room reaches to the left and right of the doorways, how high it is, and how deep. `glow` is soft
  * light from the wall behind you, as from a big window. In the tall rooms the skylight is too far up to do it alone.
+ * They're just high enough that the skylight itself stays out of view (see --foot and --door in rooms.module.css).
  */
 export const SIZES = {
-  wide: { left: 9.2, right: 2.4, height: 4.7, depth: 7.8, glow: 0.12 },
-  tall: { left: 4.9, right: 3.3, height: 11.4, depth: 7.8, glow: 1.5 },
+  wide: { left: 9.2, right: 2.4, height: 5, depth: 7.8, glow: 0.12 },
+  tall: { left: 4.9, right: 3.3, height: 11.9, depth: 7.8, glow: 1.5 },
 };
 /** The skylight: a slot in the ceiling along the wall with the words. How wide it is, and how deep. */
 export const SLOT = { width: 1.1, depth: 0.7 };
