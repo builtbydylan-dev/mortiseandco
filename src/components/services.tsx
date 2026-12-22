@@ -2,6 +2,7 @@ import { extraPages, extras, onePagePackage, plans, services, websitePackage, ty
 import { bookingHref } from "@/content/site";
 import { ExtrasScenes } from "./extras-scenes";
 import { Mark } from "./marks";
+import { PageSketches } from "./page-sketches";
 import { ArrowRight, ArrowUpRight, ButtonLink, Section, TextLink } from "./ui";
 
 /**
@@ -260,7 +261,7 @@ function PackageActions() {
   );
 }
 
-/** Services page: everything that comes with a full website, in groups, then what's priced separately. */
+/** Services page: the pages of a full website, everything that comes with it, then what's priced separately. */
 export function WebsitePackage() {
   return (
     <Section
@@ -270,6 +271,7 @@ export function WebsitePackage() {
       title={`What’s in a ${price(services[0].price).value} website`}
       intro="All of this comes with every full website. Anything beyond it is listed underneath, with its price."
     >
+      <PageSketches />
       <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
         {websitePackage.groups.map((group) => (
           <div key={group.title} className="border-t border-fg/80 pt-5">

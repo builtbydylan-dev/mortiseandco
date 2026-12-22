@@ -19,6 +19,11 @@ export function cleanPrefill(hash: string): string {
   return kept.toString();
 }
 
+/** The booking page with the notes already filled in, or "" when booking isn't set up. */
+export function bookingLink(notes: string) {
+  return bookingHref && `${bookingHref.split("#")[0]}#${new URLSearchParams({ notes: notes.slice(0, PREFILL_FIELDS.notes) })}`;
+}
+
 /** The longest link we make, so it stays on one line in an email. The message is shortened to fit. */
 const MAX_LINK_LENGTH = 900;
 

@@ -1,0 +1,84 @@
+.pages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.6rem 1rem;
+  margin-bottom: clamp(3rem, 6vw, 4.5rem);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: center;
+}
+
+@media (width >= 44rem) {
+  .pages {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1.4rem;
+  }
+}
+
+.sheet {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  height: auto;
+  margin-bottom: 0.85rem;
+  rotate: var(--tilt);
+  box-shadow:
+    0 0 0 1px rgb(91 58 38 / 0.1),
+    0 1px 2px rgb(31 24 19 / 0.12),
+    0 10px 20px -8px rgb(31 24 19 / 0.28);
+}
+
+.pages li {
+  --tilt: -1.4deg;
+}
+
+.pages li:nth-child(even) {
+  --tilt: 1.1deg;
+}
+
+.pages li:nth-child(3n) {
+  --tilt: 0.5deg;
+}
+
+.more {
+  display: grid;
+  place-items: center;
+  border: 1.5px dashed var(--color-brass);
+  box-shadow: none;
+  font-family: var(--font-serif);
+  font-size: 2.6rem;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--color-brass-deep);
+}
+
+.pages a:hover .more {
+  border-style: solid;
+  background: var(--color-honey);
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .sheet {
+    transition:
+      translate 0.25s ease-out,
+      rotate 0.25s ease-out;
+  }
+
+  .pages li:hover .sheet {
+    translate: 0 -0.5rem;
+    rotate: 0deg;
+  }
+
+  /* dealt out from where the first one lies */
+  .pages li {
+    transition:
+      translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 70ms),
+      opacity 0.2s calc(var(--i) * 70ms);
+  }
+
+  .pages:not([data-seen]) li {
+    translate: calc(var(--i) * -40%) 2.5rem;
+    opacity: 0;
+  }
+}

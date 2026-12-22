@@ -1,13 +1,15 @@
+import { AddingMachine } from "@/components/adding-machine/adding-machine";
 import { FaqList } from "@/components/faq";
-import { CtaBand, JsonLd, PageHero } from "@/components/page-parts";
+import { Breadcrumbs, CtaBand, JsonLd } from "@/components/page-parts";
 import { Process } from "@/components/process";
 import { ExtrasList, OnePagePackage, price, ServiceList, WebsitePackage } from "@/components/services";
-import { ArrowRight, ButtonLink, Section, TextLink } from "@/components/ui";
+import { ArrowRight, RiseWords, Section, TextLink } from "@/components/ui";
 import { faq } from "@/content/faq";
 import { getProject } from "@/content/projects";
 import { audiences, extras, services } from "@/content/services";
 import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
+import { rates } from "@/lib/rates";
 import { siteUrl } from "@/lib/site-url";
 
 export const metadata = pageMetadata({
@@ -46,27 +48,28 @@ function offer(text: string) {
 export default function ServicesPage() {
   return (
     <main id="main">
-      <PageHero
-        crumbs={[{ name: "Services", path: "/services" }]}
-        label="Services"
-        title="Services and pricing"
-        mark={{ word: "pricing", kind: "underline" }}
-        intro="We design, build and look after websites for small businesses, churches & ministries, and startups, plus the logos, cards and emails that round out your brand."
-        actions={
-          <>
-            <ButtonLink href="/contact">
-              Start a project <ArrowRight />
-            </ButtonLink>
-            <TextLink href="/work">See our work</TextLink>
-          </>
-        }
-      >
-        <div className="mt-14 grid gap-x-8 lg:grid-cols-12">
-          <nav aria-label="Services on this page" className="lg:col-span-9 lg:col-start-4">
+      <section aria-labelledby="page-title" data-tone="plain">
+        <div className="site-wrap grid gap-x-14 gap-y-10 pt-28 pb-16 sm:pb-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,35rem)] lg:grid-rows-[auto_1fr] xl:gap-x-20">
+          <div>
+            <Breadcrumbs items={[{ name: "Services", path: "/services" }]} />
+            <h1 id="page-title" className="display mt-8 text-[clamp(2.9rem,5.2vw,4.9rem)]">
+              <RiseWords text="Services and pricing" mark={{ word: "pricing", kind: "underline" }} />
+            </h1>
+            <p className="mt-6 max-w-xl text-[18px] leading-relaxed text-muted">
+              We design, build and look after websites for small businesses, churches &amp; ministries, and startups. Add
+              up what you need, and see where it starts.
+            </p>
+          </div>
+
+          <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+            <AddingMachine rates={rates} />
+          </div>
+
+          <nav aria-label="Services on this page">
             <ul className="border-b border-line-strong">
               {all.map((s) => (
                 <li key={s.id} className="border-t border-line-strong">
-                  <a href={`#${s.id}`} className="group flex items-baseline justify-between gap-6 py-3.5 text-[16px]">
+                  <a href={`#${s.id}`} className="group flex items-baseline justify-between gap-6 py-3 text-[16px]">
                     <span className="font-medium decoration-1 underline-offset-4 group-hover:underline">{s.title}</span>
                     <span className="text-right text-muted">{price(s.price).text}</span>
                   </a>
@@ -75,7 +78,7 @@ export default function ServicesPage() {
             </ul>
           </nav>
         </div>
-      </PageHero>
+      </section>
 
       <Section
         id="core-services"

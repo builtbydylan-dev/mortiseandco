@@ -17,6 +17,8 @@ export function ContactForm() {
   const [state, formAction, pending] = useActionState(sendInquiry, initialState);
   const startedRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  /** The message the last link brought. */
+  const broughtRef = useRef("");
 
   const errors = state.status === "error" ? (state.errors ?? {}) : {};
   const values = state.status === "error" ? (state.values ?? {}) : {};
@@ -34,7 +36,14 @@ export function ContactForm() {
     if (!form || (!message && !need)) return;
     const box = form.querySelector<HTMLTextAreaElement>("#message");
     if (message && box && !box.value.includes(message)) {
-      box.value = [box.value, message].filter(Boolean).join("\n\n").slice(0, LIMITS.message);
+      // It takes the place of an earlier one, and goes under anything they wrote themselves.
+      const earlier = broughtRef.current;
+      const text =
+        earlier && box.value.includes(earlier)
+          ? box.value.replace(earlier, () => message)
+          : [box.value, message].filter(Boolean).join("\n\n");
+      box.value = text.slice(0, LIMITS.message);
+      broughtRef.current = message;
     }
     const choice = NEEDS.findIndex((n) => n.value === need);
     if (choice !== -1) form.querySelectorAll<HTMLInputElement>("[name=need]")[choice].checked = true;

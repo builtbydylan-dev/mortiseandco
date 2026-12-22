@@ -33,19 +33,28 @@ declare global {
 export function LayeronBooking({ account, fallbackUrl }: { account: string; fallbackUrl: string }) {
   const host = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
-  // Read once, before the address bar is cleared. Only used after the page has loaded.
-  const [prefill] = useState(() => (typeof window === "undefined" ? "" : cleanPrefill(window.location.hash)));
+  /** Where the note's link goes: Layeron's own page, with the same details. */
+  const [backup, setBackup] = useState(fallbackUrl);
+  const given = useRef("");
 
   useEffect(() => {
     const box = host.current;
     if (!box) return;
-    if (prefill) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    // Read on every visit: someone can come back to this page with other details in the link.
+    const fresh = cleanPrefill(window.location.hash);
+    if (fresh) given.current = fresh;
+    const prefill = given.current;
+    if (fresh) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
     const slot = document.createElement("div");
     slot.dataset.layeronBooking = account;
     box.replaceChildren(slot);
 
     let frame: HTMLIFrameElement | null = null;
-    const timer = setTimeout(() => setState((now) => (now === "ready" ? now : "failed")), GIVE_UP_MS);
+    const giveUp = () => {
+      setBackup(prefill ? `${fallbackUrl.split("#")[0]}#${prefill}` : fallbackUrl);
+      setState((now) => (now === "ready" ? now : "failed"));
+    };
+    const timer = setTimeout(giveUp, GIVE_UP_MS);
     const ready = () => {
       setState("ready");
       clearTimeout(timer);
@@ -80,7 +89,7 @@ export function LayeronBooking({ account, fallbackUrl }: { account: string; fall
       script.async = true;
       script.onerror = () => {
         script.remove(); // so a later visit tries again
-        setState("failed");
+        giveUp();
       };
       document.body.appendChild(script);
     }
@@ -91,8 +100,9 @@ export function LayeronBooking({ account, fallbackUrl }: { account: string; fall
       window.removeEventListener("message", onMessage);
       frame?.removeEventListener("load", ready);
       box.replaceChildren();
+      setState("loading"); // for the next visit
     };
-  }, [account, prefill]);
+  }, [account, fallbackUrl]);
 
   return (
     <div className="relative min-h-60">
@@ -108,7 +118,7 @@ export function LayeronBooking({ account, fallbackUrl }: { account: string; fall
             <>
               <p className="text-[17px]">The booking form didn’t load here.</p>
               <p className="mt-4">
-                <TextLink href={prefill ? `${fallbackUrl.split("#")[0]}#${prefill}` : fallbackUrl}>
+                <TextLink href={backup}>
                   Open it on Layeron <ArrowUpRight />
                 </TextLink>
               </p>
