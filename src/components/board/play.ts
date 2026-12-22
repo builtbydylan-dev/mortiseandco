@@ -242,8 +242,9 @@ export function createBoard({
       `translate(${window.innerWidth / 2}px, ${(window.innerHeight / 2 + drop).toFixed(1)}px) ` +
       `rotateX(${tilt.toFixed(2)}deg) rotateY(${turn.toFixed(2)}deg) rotateZ(${roll.toFixed(2)}deg) ` +
       `scale(${zoom.toFixed(4)}) translate(${(-x).toFixed(1)}px, ${(-y).toFixed(1)}px)`;
-    // From far away the cards only show their names.
-    set(world, "--near", between(0.6, 0.86, zoom));
+    // From far away the cards only show their names. Between two cards the camera never gets that far.
+    const near = a.card !== undefined && b.card !== undefined ? 1 : between(0.6, 0.86, zoom);
+    set(world, "--near", near);
     // The heading makes way for the cards, and an invitation takes its place at the end.
     fade(head, 1 - between(stops[1].at, stops[1].at + 0.22, at));
     fade(end, between(story.length - 0.55, story.length - 0.35, at));

@@ -21,6 +21,8 @@ export function CursorLabel() {
     let ly = py;
     let frame = 0;
     let label: string | null = null;
+    /** Whether the pointer is in the window. */
+    let here = false;
 
     const draw = () => {
       lx += (px - lx) * 0.22;
@@ -46,32 +48,40 @@ export function CursorLabel() {
 
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
+      here = true;
       px = e.clientX;
       py = e.clientY;
       check(e.target as Element);
       if (!frame) frame = requestAnimationFrame(draw);
     };
-    // Content can move under a still pointer (the pinned work gallery slides sideways as you scroll).
-    let scrollFrame = 0;
-    const onScroll = () => {
-      if (scrollFrame || px < 0) return;
-      scrollFrame = requestAnimationFrame(() => {
-        scrollFrame = 0;
-        check(document.elementFromPoint(px, py));
+    // Content can move under a still pointer (the pinned work gallery slides sideways as you scroll), and
+    // 3D scenes change their label when something else comes under it.
+    let lookFrame = 0;
+    const lookAgain = () => {
+      if (lookFrame || !here) return;
+      lookFrame = requestAnimationFrame(() => {
+        lookFrame = 0;
+        if (here) check(document.elementFromPoint(px, py));
       });
     };
-    const onLeave = () => check(null);
+    const labels = new MutationObserver(lookAgain);
+    const onLeave = () => {
+      here = false;
+      check(null);
+    };
 
     document.documentElement.setAttribute("data-cursor-label", "");
     window.addEventListener("pointermove", onMove, { passive: true });
-    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scroll", lookAgain, { passive: true });
+    labels.observe(document.body, { subtree: true, attributeFilter: ["data-cursor"] });
     document.documentElement.addEventListener("pointerleave", onLeave);
     return () => {
       cancelAnimationFrame(frame);
-      cancelAnimationFrame(scrollFrame);
+      cancelAnimationFrame(lookFrame);
+      labels.disconnect();
       document.documentElement.removeAttribute("data-cursor-label");
       window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", lookAgain);
       document.documentElement.removeEventListener("pointerleave", onLeave);
     };
   }, []);

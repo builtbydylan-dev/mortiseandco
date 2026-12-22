@@ -230,6 +230,7 @@ export function createStage({
     }
 
     // The mouse.
+    if (pointer) point();
     const swing = Math.min(1, dt * 5);
     lean.x += (mouse.x - lean.x) * swing;
     lean.y += (mouse.y - lean.y) * swing;
@@ -376,6 +377,22 @@ export function createStage({
   }
 
   const labels = { book: "Open", address: "Visit", next: "Next", back: "Back" };
+  /** Where the mouse is, while it's on the 3D itself. */
+  let pointer: { clientX: number; clientY: number } | undefined;
+  let drag: { x: number; y: number; last: number; moved: boolean } | undefined;
+
+  /** Shows what a click would do. The books can move while the mouse doesn't, so it's asked on every frame. */
+  function point() {
+    const opening = open && cover < 0.6;
+    const what = pointer && !opening && !drag?.moved ? under(pointer) : undefined;
+    over = what === "book";
+    const label = !what || (what === "back" && open?.view === 0) ? null : labels[what];
+    if (label !== canvas.getAttribute("data-cursor")) {
+      if (label) canvas.setAttribute("data-cursor", label);
+      else canvas.removeAttribute("data-cursor");
+    }
+    canvas.style.cursor = drag?.moved ? "grabbing" : label ? "pointer" : "";
+  }
 
   function onMove(e: PointerEvent) {
     if (e.pointerType !== "mouse") return;
@@ -383,16 +400,10 @@ export function createStage({
       mouse.x = clamp(e.clientX / window.innerWidth) - 0.5;
       mouse.y = clamp(e.clientY / window.innerHeight) - 0.5;
     }
-    const what = e.target === canvas && !drag?.moved ? under(e) : undefined;
-    over = what === "book";
-    const first = what === "back" && open?.view === 0;
-    canvas.style.cursor = drag?.moved ? "grabbing" : what && !first ? "pointer" : "";
-    if (what && !first) canvas.setAttribute("data-cursor", labels[what]);
-    else canvas.removeAttribute("data-cursor");
+    pointer = e.target === canvas ? { clientX: e.clientX, clientY: e.clientY } : undefined;
+    point();
     wake();
   }
-
-  let drag: { x: number; y: number; last: number; moved: boolean } | undefined;
 
   function onDown(e: PointerEvent) {
     if (e.button || !e.isPrimary) return;
