@@ -4,8 +4,8 @@ import styles from "./bookshelf.module.css";
 
 /**
  * The shelf as a picture, for the moment before the 3D is ready and for browsers without 3D. It lies exactly
- * where the 3D is drawn: see .picture in bookshelf.module.css. If the shelf or the first book changes, this
- * picture needs to be made again.
+ * where the 3D is drawn: see .picture in bookshelf.module.css. If the shelf or the first book changes, take
+ * the picture again: node scripts/stills.mjs shelf
  *
  * It's used as it is: Next.js would leave specks along the cut-out edges when it resizes it.
  */

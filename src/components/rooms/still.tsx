@@ -13,8 +13,8 @@ const tall = [tall0, tall1, tall2, tall3];
 
 /**
  * A room as a picture: what's behind the words until the 3D is ready, and where there is no 3D. The door in it
- * lies exactly where the 3D will draw it (see .still in rooms.module.css). If the rooms change, the pictures
- * need to be made again.
+ * lies exactly where the 3D will draw it (see .still in rooms.module.css). If the rooms change, take the
+ * pictures again: node scripts/stills.mjs rooms
  */
 export function RoomStill({ stop }: { stop: number }) {
   return (

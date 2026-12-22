@@ -2,7 +2,7 @@
 
 Marketing site for **Mortise & Co. LLC**, a small web studio led by Dylan Hovanec: websites, care plans and branding for small businesses, churches & ministries, and startups.
 
-Next.js 16 (App Router, Cache Components) · React 19 · TypeScript · Tailwind CSS v4 · three.js for the homepage computer · hosted on Vercel · contact form email via Resend.
+Next.js 16 (App Router, Cache Components) · React 19 · TypeScript · Tailwind CSS v4 · three.js for the homepage computer and the books on the Work page · hosted on Vercel · contact form email via Resend.
 
 ## Run it locally
 
@@ -18,16 +18,17 @@ Open http://localhost:3000. Without a Resend key, contact form submissions are p
 | Page | What's on it |
 | --- | --- |
 | `/` | The homepage: a 3D computer that flips through our work, then a quick tour of everything below |
-| `/services` | Services and prices, who we build for, the extras, how it works and pricing questions |
-| `/work` | Every project, with a page for each one at `/work/<slug>` (the goal, what we built, the phone view) |
-| `/process` | The four steps in detail and what we'll need from the client |
-| `/about` | Dylan, and how a one-person studio works |
-| `/faq` | All the questions, grouped by topic |
+| `/services` | An adding machine that works out what a project starts at, then services and prices, who we build for, the extras, how it works and pricing questions |
+| `/work` | The projects as books on a turning shelf, then side by side, with a page for each one at `/work/<slug>` (the goal, what we built, the phone view) |
+| `/process` | A whole project on one board, showing who does what, and what we'll need from the client as a list to tick off |
+| `/about` | A walk through a few sunlit rooms (the name, Dylan, how we work), then how a one-person studio works |
+| `/faq` | A card index you can ask in your own words ("how much for 7 pages?"), then all the questions, grouped by topic |
 | `/contact` | The contact form on its own page |
 | `/book` | The Layeron booking form, built into the page (see "Booking with Layeron" below) |
 | `/thanks` | "Thank you for booking!", where people land after booking. Kept out of search results and the sitemap |
+| anything else | The 404 page: a lift that stopped at a floor that isn't built yet. Its buttons go to every page, and it suggests the page the visitor most likely meant |
 
-Every page has its own title, description, canonical link, share image and breadcrumb, and is listed in the sitemap (`src/app/sitemap.ts`). The menu items are in `nav` in `src/content/site.ts`; each page's title and description are at the top of its `page.tsx` (`pageMetadata` in `src/lib/metadata.ts`).
+Every page above the 404 has its own title, description, canonical link, share image and breadcrumb, and is listed in the sitemap (`src/app/sitemap.ts`). The menu items are in `nav` in `src/content/site.ts`; each page's title and description are at the top of its `page.tsx` (`pageMetadata` in `src/lib/metadata.ts`).
 
 ## Editing content
 
@@ -36,13 +37,20 @@ All copy lives in `src/content/`, so you rarely need to touch components:
 | File | What it controls |
 | --- | --- |
 | `site.ts` | Name, legal name, tagline, location and service area, photos, SEO title/description, reply time, nav, and the Layeron booking settings (see below) |
-| `services.ts` | The services list with prices, the itemized website package ("What's in a $500 website" on `/services`), the one-page package ("What's in a $200 one-page website", including its $15/mo hosting line), plus the "also available" extras (also used by the moving band under the hero) |
+| `services.ts` | The services list with prices, the itemized website package ("What's in a $500 website" on `/services`), the one-page package ("What's in a $200 one-page website", including its $15/mo hosting line), plus the "also available" extras (also used by the moving band under the hero). The adding machine and the FAQ page work out their prices from it too |
+| `estimate.ts` | The words on the adding machine's keys and on the list it prints. Its prices come from `services.ts` |
 | `projects.ts` | The Work gallery and the project pages (see below) |
 | `testimonials.ts` | Client quotes. The Testimonials section appears once this has an entry |
-| `process.ts` | "How it works" steps (with the details shown on `/process`), "What we'll need from you", and the "How we work" points in the About section |
-| `faq.ts` | FAQ questions and answers, each with a topic. The ones marked `home: true` also show on the homepage. All of them are published as FAQ structured data on `/faq` |
+| `process.ts` | "How it works" steps, the project board on `/process` (`board`: who does what, card by card), "What we'll need from you", and the "How we work" points (on the homepage and in the last room on `/about`) |
+| `faq.ts` | FAQ questions and answers, each with a topic. The ones marked `home: true` also show on the homepage. `link` is where an answer leads, and `words` are other words people might type to find it. All of them are published as FAQ structured data on `/faq` |
 
 The hero text is in `src/components/hero.tsx`, and the sentence with the rolling numbers beside the globe is in `src/components/studio.tsx` (its prices come from `services.ts`). The "What we do" statement and cards are in `src/components/statement.tsx`. The bio and tools list are in `src/components/about.tsx`. The headshot is `public/dylan-hovanec.jpg`, with a close crop for small round photos in `public/dylan-hovanec-avatar.jpg`.
+
+On the inner pages:
+
+- **FAQ:** the cards are put together from all of the files above (`src/components/card-index/cards.ts`), so they follow along when a price or a question changes. Words that mean about the same ("cost", "price", "how much") are listed in `search.ts` beside it.
+- **About:** the words on the walls are in `src/components/rooms/about-walk.tsx`, the rest in `src/app/about/page.tsx`.
+- **404:** the floors are the menu items. The other words it knows each page by ("portfolio" for Work, "pricing" for Services) are in `src/components/lift/floors.ts`. Add to them when people keep landing on an address that doesn't exist.
 
 ### Adding projects
 
@@ -54,7 +62,10 @@ The hero text is in `src/components/hero.tsx`, and the sentence with the rolling
 3. For the computer on the homepage, add two more (both optional):
    - `tallImage`: a longer screenshot that the computer scrolls through, from the top of the site down. 1200 wide and about 1900 tall, saved as WebP (e.g. `river-church-tall.webp`). Without one it shows `image`.
    - `accent`: the site's own main color, light enough to read on near-black. It colors the project's number.
-4. That's it: the computer, the library, the globe, the gallery, the Work page, the new project page and the sitemap all update on their own.
+4. For its book on the Work page, `book` (optional): the color of the cloth, the color of the foil stamped on it, and one of the patterns in `src/components/bookshelf/patterns.ts`. Without one it's bound in its accent color.
+5. That's it: the computer, the library, the globe, the gallery, the shelf, the new project page, the FAQ cards, the 404 page and the sitemap all update on their own. Only if the **first** project changes, take the shelf's picture again (see "The still pictures" below).
+
+The blank book at the end of the shelf is `yours`, in the same file.
 
 ## Brand
 
@@ -80,6 +91,29 @@ The hero text is in `src/components/hero.tsx`, and the sentence with the rolling
 - **Smaller touches:** the services band drifts across the page, the "What we do" statement lights up word by word as you scroll, project screenshots open up as they come into view, the process line draws itself, and the numbers beside the globe roll like an old counter (`rolling-number.tsx`).
 
 All of it respects "reduce motion": those visitors see a still page with everything fully visible (marks drawn, no View label, a computer that only changes sites when they press a key). Without JavaScript the marks are simply there.
+
+### The inner pages
+
+Each inner page opens with one thing to play with, and keeps the facts in plain text around it. They live in their own folders in `src/components/`:
+
+- **Services, `adding-machine/`:** press what you need and it adds up what that starts at and prints the list, which can go along to the booking form, into a message, or into a link. The choices are in the page's address, so the link opens the same list.
+- **Work, `bookshelf/`:** a book for every project. Scrolling, dragging, the names beside it and the arrow keys turn the shelf, and a book comes out to be opened and leafed through. Drawn with three.js.
+- **Process, `board/`:** on large screens the page moves along the board as you scroll and checks off the tasks; on phones it's a column of cards. "Show my part" picks out what the client does.
+- **FAQ, `card-index/`:** the cards that answer best come to the front, with the words that matched marked. It forgives typing mistakes, and works out prices for any number of pages.
+- **About, `rooms/`:** scrolling walks you through the rooms. The soft light on the walls is worked out ahead of time: run `node scripts/rooms-light.mjs` after changing `plan.ts`.
+- **404, `lift/`:** picking a page shuts the doors, takes the lift there and opens them on that page. Clicking twice goes straight there. The sky outside is painted by `node scripts/clouds.mjs`.
+
+The rooms and the lift are drawn with WebGL directly (`src/lib/gl.ts`), without a 3D library. With "reduce motion", without JavaScript, or in a browser that can't draw 3D quickly (`src/lib/can-draw.ts`), the same words are there with a still picture or as a plain list.
+
+### The still pictures
+
+The shelf, the rooms and the lift have pictures that stand in for the 3D, until it's ready and where there is none. After changing how one of them looks, take its pictures again, or the page will jump when the 3D takes over:
+
+```bash
+node scripts/stills.mjs shelf
+```
+
+Use `rooms` for the About page, `lift` for the 404 page, or nothing for all three. It draws them in a browser with Playwright, which isn't installed with the project (the top of the script says how to add it). The computer's pictures are taken by hand, as described next.
 
 ### The computer
 
@@ -148,7 +182,7 @@ src/
   app/
     layout.tsx            fonts, metadata, skip link, header and footer
     page.tsx              the homepage: composes the sections + JSON-LD structured data
-    services/ work/ process/ about/ faq/ contact/
+    services/ work/ process/ about/ faq/ contact/ book/ thanks/
                           one folder per page (work/[slug] is the project page)
     actions.ts            contact form server action
     globals.css           brand tokens, type styles, motion
@@ -157,13 +191,21 @@ src/
     fonts/                self-hosted Fraunces, Libre Franklin, Caveat and Geist Mono (no Google Fonts request)
   components/             one file per section, plus ui.tsx primitives (logo, buttons, frames, section shell),
                           page-parts.tsx (page hero, breadcrumbs, closing call to action), marks.tsx (hand-drawn
-                          underlines, circles and notes), reveal.tsx and cursor-label.tsx
-  components/computer/    the homepage computer: can-draw.ts decides who gets the 3D (the rest keep a still picture),
-                          stage.ts runs it as the page scrolls, player.ts decides which site is up, model.ts and
-                          stickers.ts build it, scene.ts lights and draws it, screen.ts is its screen, still.tsx
-                          the picture before the 3D is ready, library.tsx the library
+                          underlines, circles and notes), page-sketches.tsx (the five small pages on Services),
+                          needs-list.tsx (the list to tick off on Process), settle-height.tsx (keeps the page still
+                          when there's no 3D), reveal.tsx and cursor-label.tsx
+  components/computer/    the homepage computer: stage.ts runs it as the page scrolls, player.ts decides which site
+                          is up, model.ts and stickers.ts build it, scene.ts lights and draws it, screen.ts is its
+                          screen, still.tsx the picture before the 3D is ready, library.tsx the library
+  components/adding-machine/ bookshelf/ board/ card-index/ rooms/ lift/
+                          what each inner page and the 404 page open with (see "The inner pages")
   content/                editable copy (see above)
-  lib/                    form validation, Resend email sender, site URL, page metadata
+  lib/                    form validation, Resend email sender, site URL, page metadata, links that fill in the
+                          booking and contact forms, prices as numbers (rates.ts, money.ts), and what the 3D pages
+                          share: can-draw.ts decides who gets 3D, gl.ts, canvas.ts, ease.ts, pace.ts
+scripts/                  makes the pictures the 3D pages need: stills.mjs, rooms-light.mjs, clouds.mjs
 ```
+
+Styles are Tailwind classes, except in the inner pages' folders, which keep plain CSS in a `.module.css` file next to the component. `data-header` on a section tells the header what's behind it: `dark`, or `clear` for a section that fills the window.
 
 Fonts: [Fraunces](https://github.com/undercasetype/Fraunces), [Libre Franklin](https://github.com/impallari/Libre-Franklin), [Caveat](https://github.com/googlefonts/caveat) and [Geist Mono](https://github.com/vercel/geist-font), all under the SIL Open Font License. Caveat and Geist Mono are cut down to the characters the site uses to keep them small.
