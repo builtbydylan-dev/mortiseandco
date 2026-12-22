@@ -1,7 +1,7 @@
-import { AboutBody, workWithTitle } from "@/components/about";
-import { CtaBand, PageHero } from "@/components/page-parts";
-import { ArrowRight, ButtonLink, Section, TextLink } from "@/components/ui";
-import { site } from "@/content/site";
+import { tools } from "@/components/about";
+import { CtaBand } from "@/components/page-parts";
+import { AboutWalk } from "@/components/rooms/about-walk";
+import { Section } from "@/components/ui";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata({
@@ -30,25 +30,7 @@ const jobs = [
 export default function AboutPage() {
   return (
     <main id="main">
-      <PageHero
-        crumbs={[{ name: "About", path: "/about" }]}
-        label="About"
-        title="A small studio that builds solid websites"
-        mark={{ word: "solid", kind: "underline" }}
-        intro={`Mortise & Co. is a small web studio in ${site.location}. We design, build and look after websites for small businesses, churches & ministries, and startups, nearby and anywhere online.`}
-        actions={
-          <>
-            <ButtonLink href="/contact">
-              Start a project <ArrowRight />
-            </ButtonLink>
-            <TextLink href="/work">See our work</TextLink>
-          </>
-        }
-      />
-
-      <Section id="founder" label="Founder" tone="cream" title={workWithTitle}>
-        <AboutBody />
-      </Section>
+      <AboutWalk />
 
       <Section
         id="studio"
@@ -66,6 +48,10 @@ export default function AboutPage() {
             </li>
           ))}
         </ul>
+        <p className="mt-8 text-[15px] leading-relaxed text-muted">
+          <span className="font-semibold text-fg">Tools we use: </span>
+          {tools.slice(0, -1).join(", ")} and {tools.at(-1)}.
+        </p>
       </Section>
 
       <CtaBand />

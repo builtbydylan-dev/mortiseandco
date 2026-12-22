@@ -1,0 +1,532 @@
+/*
+ * The rooms at the top of the About page (rooms.tsx). As they are here first, they're pictures with words on
+ * them, one above the other. Where there can be 3D, they lie on top of each other on a stage that stays in the
+ * window while the page scrolls through the section, and walk.ts moves them. It draws the 3D so that the door
+ * is where .door is.
+ */
+
+.rooms {
+  position: relative;
+  background: #f0e4d1;
+}
+
+/*
+ * Where the door is: its middle from the left, its foot from the bottom, and how high it is. On a phone it's at
+ * the bottom, in the middle, with the words above it. --share and --floor say how big the door is in the still
+ * pictures and how much floor is under it, compared to how wide they are.
+ */
+.stage {
+  --shape: tall;
+  --door-at: 50%;
+  --foot: 8svh;
+  --door: max(24svh, 16vw);
+  --share: 0.16;
+  --floor: 0.15333;
+}
+
+@media (width >= 56rem) and (min-aspect-ratio: 1/1) {
+  .stage {
+    --shape: wide;
+    --door-at: 70%;
+    --foot: 24svh;
+    --door: max(44svh, 15.72vw);
+    --share: 0.15714;
+    --floor: 0.10714;
+  }
+}
+
+.canvas,
+.door,
+.plan {
+  display: none;
+}
+
+/* ---------- a room ---------- */
+
+.room {
+  position: relative;
+  display: grid;
+  align-content: center;
+  min-height: 100svh;
+  padding: 5.5rem 1.25rem calc(var(--foot) + var(--door) + 2rem);
+  overflow: clip;
+  isolation: isolate;
+  color: #2b1f17;
+}
+
+.still img {
+  --wide: calc(var(--door) / var(--share));
+  position: absolute;
+  left: var(--door-at);
+  bottom: calc(var(--below, 0px) + var(--foot) - var(--wide) * var(--floor));
+  z-index: -1;
+  width: var(--wide);
+  max-width: none;
+  height: auto;
+  translate: calc(var(--door-at) * -1) 0;
+  /* Where the words need more wall than there is in the picture, it goes on as the color behind it. */
+  mask-image: linear-gradient(to bottom, transparent, #000 14%);
+}
+
+.room[data-stop="1"] {
+  background: #f8f0e0;
+}
+
+.room[data-stop="2"] {
+  background: #f7ccb6;
+}
+
+.room[data-stop="3"] {
+  background: #f7dcab;
+}
+
+.words {
+  width: 100%;
+  max-width: 38rem;
+}
+
+.words h1 {
+  margin-top: 0.8rem;
+  font-size: clamp(2.35rem, min(11vw, 6svh), 4.8rem);
+}
+
+.words h2 {
+  font-size: clamp(1.75rem, min(8.6vw, 4.8svh), 3.8rem);
+}
+
+.words p {
+  margin-top: 0.85rem;
+  color: #3b2d24;
+  font-size: clamp(16px, 2.2svh, 19px);
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem 1.5rem;
+  margin-top: 1.2rem;
+}
+
+/* ---------- the name: the two halves of the logo, in light ---------- */
+
+.name {
+  display: grid;
+  gap: 1rem;
+}
+
+.mark {
+  position: relative;
+  width: min(44vw, 21svh);
+  aspect-ratio: 48 / 44;
+  margin-left: -0.1rem;
+}
+
+.mark svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: blur(1px); /* light has soft edges */
+}
+
+.half {
+  position: absolute;
+  top: 103%;
+  left: 0;
+  font-family: var(--font-hand);
+  font-size: clamp(1.25rem, 2.6svh, 1.6rem);
+  font-weight: 600;
+  line-height: 1;
+  color: #5b3a26;
+  white-space: nowrap;
+}
+
+.half + .half {
+  top: 87%;
+  left: 62%;
+}
+
+/* ---------- Dylan: a picture on the wall ---------- */
+
+.founder {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: end;
+  column-gap: 1.6rem;
+}
+
+.picture {
+  position: relative;
+  width: min(28vw, 15.5svh);
+  aspect-ratio: 4 / 5;
+  margin: 0.4rem;
+  outline: 0.35rem solid #2a1a12;
+  box-shadow:
+    0 0 0 1px #2a1a12,
+    0.5rem 0.7rem 1.2rem rgb(43 20 8 / 0.35);
+}
+
+.picture img {
+  object-fit: cover;
+}
+
+/* The light of a window around it, when there's no sun to do that. */
+.picture::before {
+  content: "";
+  position: absolute;
+  inset: -0.95rem -1.15rem -1.25rem;
+  z-index: -1;
+  background: rgb(255 238 222 / 0.62);
+  filter: blur(1.5px);
+}
+
+.founder .bio {
+  grid-column: 1 / -1;
+  margin-top: 0.35rem;
+}
+
+/* ---------- how we work: a bar of light for each line ---------- */
+
+.rows {
+  display: grid;
+  gap: clamp(0.3rem, 0.75svh, 0.6rem);
+  margin: clamp(0.5rem, 1.6svh, 1.2rem) -0.6rem 0;
+}
+
+.row {
+  position: relative;
+  padding: clamp(0.3rem, 0.8svh, 0.7rem) 0.6rem clamp(0.35rem, 0.9svh, 0.8rem);
+}
+
+.row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgb(255 246 222 / 0.72);
+  filter: blur(1px);
+}
+
+.row dt {
+  font-size: clamp(15px, 2.15svh, 19px);
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.row dd {
+  color: #3b2d24;
+  font-size: clamp(14px, 2svh, 17px);
+  line-height: 1.4;
+}
+
+/* ---------- wide windows: the door on the right, words on the left ---------- */
+
+@media (width >= 56rem) and (min-aspect-ratio: 1/1) {
+  .room {
+    padding: calc(68px + 2svh) calc(30% + 12.6svh + 3.2vw) calc(var(--foot) + 3svh)
+      max(3rem, calc((100% - 80rem) / 2 + 3rem));
+  }
+
+  .words {
+    max-width: none;
+  }
+
+  .words h1 {
+    margin-top: clamp(0.8rem, 2.6svh, 2rem);
+    font-size: clamp(2.6rem, min(5.1vw, 9.4svh), 6.4rem);
+  }
+
+  .words h2 {
+    font-size: clamp(2.1rem, min(3.7vw, 7svh), 4.6rem);
+  }
+
+  .words p {
+    margin-top: clamp(0.7rem, 2.2svh, 1.5rem);
+    font-size: clamp(16px, 2.15svh, 21px);
+    line-height: 1.56;
+  }
+
+  .words > p {
+    max-width: 34em;
+  }
+
+  .actions {
+    margin-top: clamp(1.1rem, 3.4svh, 2.2rem);
+  }
+
+  .name {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 clamp(1.5rem, 4vw, 4.5rem);
+  }
+
+  .mark {
+    width: min(18vw, 31svh);
+  }
+
+  .founder {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: clamp(2rem, 4.4vw, 5rem);
+  }
+
+  .picture {
+    grid-area: 1 / 2 / span 2;
+    width: min(16vw, 28.5svh);
+    margin: 0 clamp(0.6rem, 1.6vw, 2.2rem) 0 0;
+  }
+
+  .founder .heading {
+    align-self: end;
+  }
+
+  .founder .bio {
+    grid-area: 2 / 1;
+    align-self: start;
+  }
+
+  .rows {
+    gap: clamp(0.4rem, 1.1svh, 0.7rem);
+    margin: clamp(0.9rem, 2.6svh, 1.8rem) -1rem 0;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(8.5rem, 0.62fr) 1fr;
+    align-items: baseline;
+    column-gap: 1.2rem;
+    padding: clamp(0.5rem, 1.5svh, 0.95rem) 1rem;
+  }
+}
+
+/* ---------- where there can be 3D ---------- */
+
+.note {
+  display: none;
+}
+
+/*
+ * It needs a window that's tall enough for the words. On phones that's asked of the screen instead, because
+ * their windows change height when the address bar slides away.
+ */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (((pointer: fine) and (min-height: 36rem)) or ((pointer: coarse) and (orientation: portrait) and (min-device-height: 44rem)) or ((pointer: coarse) and (orientation: landscape) and (min-height: 40rem))) {
+  .rooms:not([data-flat]) {
+    height: calc(100lvh + var(--length) * 100svh);
+    /* What comes next is already on its way up as you step out into the daylight. */
+    margin-bottom: calc((var(--tail) + 0.2) * -100svh);
+  }
+
+  .rooms:not([data-flat]) + * {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* As tall as the window can get, so there's floor behind a phone's address bar when it slides away. */
+  .rooms:not([data-flat]) .stage {
+    --below: calc(100lvh - 100svh);
+    --door: max(22svh, min(24svh, 100svh - 30.9rem)); /* a little less on the shortest phones */
+    position: sticky;
+    top: 0;
+    height: 100lvh;
+    overflow: clip;
+    isolation: isolate;
+  }
+
+  .rooms:not([data-flat]) .canvas {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  .rooms:not([data-flat]) .stage[data-live] .canvas {
+    opacity: 0.996; /* the header lies over it, and some browsers draw that wrong on a solid canvas */
+    transition: opacity 0.5s;
+  }
+
+  .rooms:not([data-flat]) .door {
+    display: block;
+    position: absolute;
+    left: var(--door-at);
+    bottom: calc(var(--below) + var(--foot));
+    height: var(--door);
+    aspect-ratio: 4 / 7;
+    translate: -50% 0;
+    visibility: hidden;
+  }
+
+  .rooms:not([data-flat]) .room {
+    background: none;
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+    padding-block: 4.9rem calc(var(--below) + var(--foot) + var(--door) + 0.9rem);
+    isolation: auto;
+    overflow: visible;
+    opacity: 0;
+    pointer-events: none;
+    transform-origin: 0 0;
+  }
+
+  .rooms:not([data-flat]) .still img {
+    mask-image: none;
+  }
+
+  .rooms:not([data-flat])
+    :is(
+      .stage[data-at="0"] [data-stop="0"],
+      .stage[data-at="1"] [data-stop="1"],
+      .stage[data-at="2"] [data-stop="2"],
+      .stage[data-at="3"] [data-stop="3"]
+    ) {
+    opacity: 1;
+  }
+
+  .rooms:not([data-flat]) .stage:not([data-live]) .room {
+    transition: opacity 0.4s;
+  }
+
+  .rooms:not([data-flat]) .stage[data-live] .room {
+    will-change: transform;
+  }
+
+  .rooms:not([data-flat]) .room[data-near] :is(a, button, .words > *) {
+    pointer-events: auto;
+  }
+
+  .rooms:not([data-flat]) .stage[data-live] :is(.still, .mark svg, .picture img) {
+    visibility: hidden;
+    transition: visibility 0s 0.5s;
+  }
+
+  .rooms:not([data-flat]) .stage[data-live] .picture {
+    outline-color: transparent;
+    box-shadow: none;
+    transition: 0s 0.5s;
+  }
+
+  .rooms:not([data-flat]) .stage[data-live] :is(.row, .picture)::before {
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+
+  .rooms:not([data-flat]) .stage[data-live] .half {
+    opacity: 0;
+    transition: opacity 0.6s;
+  }
+
+  .rooms:not([data-flat]) .stage[data-live]:not([data-lit="0"]) .half {
+    opacity: 1;
+  }
+
+  .rooms:not([data-flat]) .note {
+    display: flex;
+    position: absolute;
+    right: calc(50% + 9.5svh);
+    bottom: calc(var(--below) + var(--foot) + 5svh);
+  }
+
+  /* ---------- the floor plan ---------- */
+
+  .rooms:not([data-flat]) .plan {
+    --cell: calc((100vw - 2.5rem) / 4);
+    --wall: rgb(43 31 23 / 0.5);
+    display: block;
+    position: absolute;
+    left: 1.25rem;
+    bottom: calc(var(--below) + max(0.35rem, var(--foot) / 2 - 1.45rem));
+    width: calc(var(--cell) * 4);
+    opacity: clamp(0, calc((3.8 - var(--at, 0)) * 7), 1);
+  }
+
+  .plan ol {
+    display: flex;
+    margin-left: var(--cell);
+    border-block: 1.5px solid var(--wall);
+  }
+
+  .plan li {
+    position: relative;
+    flex: none;
+    width: var(--cell);
+  }
+
+  .plan li:first-child {
+    margin-left: calc(var(--cell) * -1);
+  }
+
+  /* The walls between the rooms, with a gap where the doors are. */
+  .plan li::after {
+    content: "";
+    position: absolute;
+    inset: 0 -0.75px 0 auto;
+    width: 1.5px;
+    background: linear-gradient(to bottom, var(--wall) 56%, transparent 0 88%, var(--wall) 0);
+  }
+
+  .plan a {
+    display: block;
+    height: 2.75rem;
+    padding: 0.42rem 0.1rem 0;
+    color: #3b2d24;
+    font-size: clamp(11.5px, 3.2vw, 13px);
+    font-weight: 500;
+    line-height: 1.2;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .plan a:hover,
+  .plan [aria-current] {
+    color: #1f1813;
+  }
+
+  .plan [aria-current] {
+    font-weight: 700;
+  }
+
+  .you {
+    position: absolute;
+    top: 72%;
+    left: calc((min(var(--at, 0), 4) + 0.5) * var(--cell));
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--color-rose);
+    translate: -50% -50%;
+    pointer-events: none;
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (width >= 56rem) and (min-aspect-ratio: 1/1) and (((pointer: fine) and (min-height: 36rem)) or ((pointer: coarse) and (min-height: 40rem))) {
+  .rooms:not([data-flat]) .stage {
+    --door: 44svh;
+  }
+
+  .rooms:not([data-flat]) .room {
+    padding-block: calc(68px + 2svh) calc(var(--below) + var(--foot) + 3svh);
+  }
+
+  .rooms:not([data-flat]) .plan {
+    --cell: clamp(6.6rem, 8.4vw, 8.4rem);
+    left: max(3rem, calc((100% - 80rem) / 2 + 3rem));
+    bottom: calc(var(--below) + 5.5svh);
+  }
+
+  .plan a {
+    height: 3.25rem;
+    padding-top: 0.55rem;
+    font-size: 14px;
+  }
+
+  .rooms:not([data-flat]) .note {
+    right: calc(30% + 14.5svh);
+    bottom: calc(var(--below) + var(--foot) + 5svh);
+  }
+}
