@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { bookingHref, site } from "@/content/site";
 import { siteUrl } from "@/lib/site-url";
 import { Mark, type MarkKind } from "./marks";
-import { ArrowRight, ArrowUpRight, ButtonLink, RiseWords, TextLink } from "./ui";
+import { ArrowRight, ArrowUpRight, ButtonLink, PageTitle, TextLink } from "./ui";
 
 /** Structured data for search engines (schema.org JSON-LD). */
 export function JsonLd({ data }: { data: object }) {
@@ -87,9 +87,7 @@ export function PageHero({
         <div className="mt-10 grid gap-x-8 gap-y-4 border-t border-fg/80 pt-5 lg:grid-cols-12">
           <p className="text-[14px] font-medium text-muted lg:col-span-3 lg:pt-3">{label}</p>
           <div className="lg:col-span-9">
-            <h1 id="page-title" className="display text-[clamp(2.9rem,6.6vw,6rem)]">
-              <RiseWords text={title} mark={mark} />
-            </h1>
+            <PageTitle id="page-title" className="display text-[clamp(2.9rem,6.6vw,6rem)]" text={title} mark={mark} />
             {intro ? <p className="mt-7 max-w-2xl text-[19px] leading-relaxed text-muted">{intro}</p> : null}
             {actions ? <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">{actions}</div> : null}
           </div>

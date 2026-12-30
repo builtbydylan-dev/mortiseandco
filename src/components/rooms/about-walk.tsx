@@ -5,7 +5,7 @@ import { smaller } from "@/lib/smaller";
 import { workWithTitle } from "../about";
 import { Note } from "../marks";
 import { Breadcrumbs } from "../page-parts";
-import { ArrowRight, ButtonLink, RiseWords, TextLink } from "../ui";
+import { ArrowRight, ButtonLink, PageTitle, TextLink } from "../ui";
 import tallLight from "./light/tall.webp";
 import wideLight from "./light/wide.webp";
 import { Room } from "./room";
@@ -26,9 +26,12 @@ export function AboutWalk() {
       <Room stop={0} id={names[0].id} titleId="page-title">
         <div className={styles.words}>
           <Breadcrumbs items={[{ name: "About", path: "/about" }]} />
-          <h1 id="page-title" className="display">
-            <RiseWords text="A small studio that builds solid websites" mark={{ word: "solid", kind: "underline" }} />
-          </h1>
+          <PageTitle
+            id="page-title"
+            className="display"
+            text="A small studio that builds solid websites"
+            mark={{ word: "solid", kind: "underline" }}
+          />
           <p>
             Mortise &amp; Co. designs, builds and looks after websites for small businesses, churches &amp; ministries,
             and startups, in {site.location} and anywhere online.

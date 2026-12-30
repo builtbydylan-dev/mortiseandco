@@ -7,8 +7,8 @@ import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata({
-  title: "Book a project",
-  description: `Pick a website package and start your project with ${site.name}. One-page websites are $200 and full websites start at $500. You’ll hear back ${site.replyTime}.`,
+  title: "Book a website project",
+  description: `Pick a website package and start your project. One-page websites are $200 and full websites start at $500. You’ll hear back ${site.replyTime}.`,
   path: "/book",
 });
 

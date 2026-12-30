@@ -16,6 +16,8 @@ export type Project = {
   /** Short tags, e.g. ["Marketing site", "SEO"]. */
   tags: string[];
   year: number;
+  /** The day its page last said something new, for the sitemap (see src/app/sitemap.ts). */
+  updated: string;
   /** Live site, if public. */
   url?: string;
   /** Screenshot in /public, e.g. "/work/acme.jpg" (16:10 works best). */
@@ -63,6 +65,7 @@ export const projects: Project[] = [
     ],
     tags: ["Website", "iOS & Android app", "Subscriptions"],
     year: 2026,
+    updated: "2026-12-30",
     url: "https://ministryroots.com",
     image: "/work/ministry-roots.jpg",
     mobileImage: "/work/ministry-roots-mobile.jpg",
@@ -91,6 +94,7 @@ export const projects: Project[] = [
     ],
     tags: ["Marketing site", "Ministry"],
     year: 2026,
+    updated: "2026-12-30",
     url: "https://www.thewellproductions.com",
     image: "/work/the-well-productions.jpg",
     mobileImage: "/work/the-well-productions-mobile.jpg",
@@ -115,6 +119,7 @@ export const projects: Project[] = [
     ],
     tags: ["Marketing site", "SEO", "Blog"],
     year: 2026,
+    updated: "2026-12-30",
     url: "https://mavonbeauty.com",
     image: "/work/mavon-beauty.jpg",
     mobileImage: "/work/mavon-beauty-mobile.jpg",
@@ -139,6 +144,7 @@ export const projects: Project[] = [
     ],
     tags: ["Marketing site", "Online booking", "Local business"],
     year: 2026,
+    updated: "2026-12-30",
     url: "https://samudio-auto.vercel.app",
     image: "/work/samudio-auto.jpg",
     mobileImage: "/work/samudio-auto-mobile.jpg",

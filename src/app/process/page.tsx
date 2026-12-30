@@ -9,9 +9,9 @@ import { bookingHref, site } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata({
-  title: "How it works",
+  title: "How a website project works",
   description:
-    "From a free intro call to launch day in four clear steps: intro call, plan and written quote, design and build with a live preview, then launch and care. See who does what at each one.",
+    "From a free intro call to launch day in four steps: the call, a written quote, design and build with a live preview, then launch and care.",
   path: "/process",
 });
 

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { About } from "@/components/about";
 import { ComputerProvider } from "@/components/computer/provider";
 import { sites } from "@/components/computer/sites";
@@ -18,18 +19,27 @@ import { site } from "@/content/site";
 import { JsonLd } from "@/components/page-parts";
 import { siteUrl } from "@/lib/site-url";
 
+/** The title, description and link preview come from layout.tsx. */
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+/**
+ * Who runs the site, for search engines. "Organization" on purpose: Google wants a street address for the
+ * local business types, and the studio doesn't publish one.
+ */
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "ProfessionalService",
+      "@type": "Organization",
       "@id": `${siteUrl}/#business`,
       name: site.name,
+      alternateName: site.alternateNames,
       legalName: site.legalName,
       slogan: site.tagline,
       url: siteUrl,
+      logo: `${siteUrl}/mortise-and-co-logo.png`,
       description: site.description,
-      image: `${siteUrl}${site.photo}`,
+      address: { "@type": "PostalAddress", addressRegion: "OH", addressCountry: "US" },
       areaServed: [site.location, "United States"],
       founder: {
         "@type": "Person",
@@ -51,6 +61,7 @@ const jsonLd = {
       "@id": `${siteUrl}/#website`,
       url: siteUrl,
       name: site.name,
+      alternateName: site.alternateNames,
       publisher: { "@id": `${siteUrl}/#business` },
     },
   ],

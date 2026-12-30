@@ -58,6 +58,7 @@ On the inner pages:
 2. Add an entry to `projects` in `src/content/projects.ts` with `image` and `mobileImage`, plus:
    - `slug`: the page address, e.g. `river-church` → `/work/river-church`
    - `description`: one sentence for Google and share previews (about 150 characters)
+   - `updated`: today's date, such as `2026-12-30`, for the sitemap
    - `goal` and `highlights`: "The goal" and "What we built" on the project page
 3. For the computer on the homepage, add two more (both optional):
    - `tallImage`: a longer screenshot that the computer scrolls through, from the top of the site down. 1200 wide and about 1900 tall, saved as WebP (e.g. `river-church-tall.webp`). Without one it shows `image`.
@@ -74,7 +75,7 @@ The blank book at the end of the shelf is `yours`, in the same file.
 - **Color blocks:** a tilted honey band of services across the top of the walnut "What we do" section, honey for the process steps, walnut for the contact section and the closing "Have a project in mind?" band. Solid buttons sit on a brass edge and press in when clicked.
 - **Colors** (Walnut & Brass) are Tailwind tokens at the top of `src/app/globals.css`: page `#faf7f2`, walnut `#5b3a26` (buttons and the walnut sections), brass `#b0843a` (marks and details), honey `#f1dcad` (the band, process and highlights), ink `#1c1510` (the work section and footer).
 - **Type:** Fraunces (serif) for headings and the wordmark, Libre Franklin for text, buttons and labels, Caveat for the handwritten notes, Geist Mono for anything the computer "types". All four are self-hosted in `src/app/fonts/`.
-- **Logo:** "The Joint", two pieces that fit together. `LogoMark` and `Wordmark` in `src/components/ui.tsx` draw it in code (it also separates the items in the moving band); the browser-tab icon is `src/app/icon.svg`.
+- **Logo:** "The Joint", two pieces that fit together. `LogoMark` and `Wordmark` in `src/components/ui.tsx` draw it in code (it also separates the items in the moving band); the browser-tab icon is `src/app/icon.svg`. Google and phones can't use an SVG, so `node scripts/icons.mjs` draws the other icons from it: run it again if the logo changes.
 
 ## Email signature
 
@@ -136,8 +137,10 @@ The old Built by Dylan addresses (`builtbydylan.dev` and `www.builtbydylan.dev`)
 ## Search engines
 
 - Each page sets its own title, description and canonical link, and the sitemap at `/sitemap.xml` lists every page. `robots.txt` points search engines to it.
-- Structured data (JSON-LD) tells Google what each page is: the business on the homepage, services with starting prices on `/services`, the project list on `/work`, each project, the FAQ, and breadcrumbs on every inner page.
-- To get into Google faster, add the site in [Google Search Console](https://search.google.com/search-console) (a **Domain** property for `mortiseandco.com`, verified with a DNS record), then **Sitemaps → add `sitemap.xml`**.
+- Google shows about 60 letters of a title (the " · Mortise & Co." counts) and 155 of a description, so keep them shorter than that.
+- The sitemap says when each page last changed, which is how Google knows to read it again. When you change a page's words, prices or links, change its date too: in `src/app/sitemap.ts`, or `updated` in `src/content/projects.ts` for a project.
+- Structured data (JSON-LD) tells Google what each page is: the studio, its logo and the site's name on the homepage, services with starting prices on `/services`, the project list on `/work`, each project, the FAQ, and breadcrumbs on every inner page.
+- The site is verified in [Google Search Console](https://search.google.com/search-console) as the Domain property `mortiseandco.com`. The sitemap goes under **Sitemaps**, as `https://www.mortiseandco.com/sitemap.xml`. For a new page, paste its address into the search bar at the top and choose **Request indexing**.
 
 ## Booking with Layeron
 
@@ -188,6 +191,8 @@ src/
     globals.css           brand tokens, type styles, motion
     opengraph-image.png   link preview image (logo, headline and computer)
     icon.svg, robots.ts, sitemap.ts, not-found.tsx
+    favicon.ico, icon1.png, apple-icon.png
+                          the same icon for Google and phones (scripts/icons.mjs draws them)
     fonts/                self-hosted Fraunces, Libre Franklin, Caveat and Geist Mono (no Google Fonts request)
   components/             one file per section, plus ui.tsx primitives (logo, buttons, frames, section shell),
                           page-parts.tsx (page hero, breadcrumbs, closing call to action), marks.tsx (hand-drawn
@@ -203,7 +208,8 @@ src/
   lib/                    form validation, Resend email sender, site URL, page metadata, links that fill in the
                           booking and contact forms, prices as numbers (rates.ts, money.ts), and what the 3D pages
                           share: can-draw.ts decides who gets 3D, gl.ts, canvas.ts, ease.ts, pace.ts
-scripts/                  makes the pictures the 3D pages need: stills.mjs, rooms-light.mjs, clouds.mjs
+scripts/                  makes the pictures the 3D pages need: stills.mjs, rooms-light.mjs, clouds.mjs;
+                          icons.mjs draws the icons from icon.svg
 ```
 
 Styles are Tailwind classes, except in the inner pages' folders, which keep plain CSS in a `.module.css` file next to the component. `data-header` on a section tells the header what's behind it: `dark`, or `clear` for a section that fills the window.

@@ -2,14 +2,14 @@ import { CardIndex } from "@/components/card-index/card-index";
 import { cards } from "@/components/card-index/cards";
 import { FaqList } from "@/components/faq";
 import { Breadcrumbs, CtaBand, JsonLd } from "@/components/page-parts";
-import { ArrowRight, RiseWords, SectionHead, TextLink } from "@/components/ui";
+import { ArrowRight, PageTitle, SectionHead, TextLink } from "@/components/ui";
 import { faq, faqCategories } from "@/content/faq";
 import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 import { rates } from "@/lib/rates";
 
 export const metadata = pageMetadata({
-  title: "Frequently asked questions",
+  title: "Website pricing and process FAQ",
   description:
     "Straight answers about website pricing, timelines, care plans, domains and hosting, and how we work with small businesses, churches and startups.",
   path: "/faq",
@@ -27,9 +27,12 @@ export default function FaqPage() {
     <main id="main">
       <CardIndex cards={cards} rates={rates}>
         <Breadcrumbs items={[{ name: "FAQ", path: "/faq" }]} />
-        <h1 id="page-title" className="display mt-6 text-[clamp(2.7rem,4.5vw,4.4rem)]">
-          <RiseWords text="What would you like to know?" mark={{ word: "know?", kind: "underline" }} />
-        </h1>
+        <PageTitle
+          id="page-title"
+          className="display mt-6 text-[clamp(2.7rem,4.5vw,4.4rem)]"
+          text="What would you like to know?"
+          mark={{ word: "know?", kind: "underline" }}
+        />
       </CardIndex>
 
       <div className="site-wrap grid gap-16 py-20 sm:gap-20 sm:py-24 lg:py-28">

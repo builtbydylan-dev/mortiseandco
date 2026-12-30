@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, ButtonLink, RiseWords, TextLink } from "@/components/ui";
+import { ArrowRight, ButtonLink, PageTitle, TextLink } from "@/components/ui";
 import { site } from "@/content/site";
 
 /**
@@ -8,7 +8,7 @@ import { site } from "@/content/site";
  */
 export const metadata: Metadata = {
   title: "Thanks for booking",
-  description: `Thanks for booking with ${site.name}. We’ll be in touch ${site.replyTime}.`,
+  description: `Thanks for booking a project. We’ll be in touch ${site.replyTime}.`,
   robots: { index: false, follow: true },
 };
 
@@ -18,9 +18,11 @@ export default function ThanksPage() {
       <div className="grid gap-x-8 gap-y-4 border-t border-fg/80 pt-5 lg:grid-cols-12">
         <p className="text-[14px] font-medium text-muted lg:col-span-3 lg:pt-3">You’re booked</p>
         <div className="lg:col-span-9">
-          <h1 className="display text-[clamp(3rem,8vw,7rem)]">
-            <RiseWords text="Thank you for booking!" mark={{ word: "booking!", kind: "underline" }} />
-          </h1>
+          <PageTitle
+            className="display text-[clamp(3rem,8vw,7rem)]"
+            text="Thank you for booking!"
+            mark={{ word: "booking!", kind: "underline" }}
+          />
           <p className="mt-7 max-w-2xl text-[19px] leading-relaxed text-muted">
             We’re glad you picked {site.name} for your project. Dylan will look over everything you sent and get back
             to you {site.replyTime} with next steps.

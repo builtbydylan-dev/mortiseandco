@@ -135,23 +135,24 @@ export function Wordmark({ tone = "light", className = "" }: { tone?: "light" | 
 }
 
 /**
- * A heading's words, rising into place one after another when the page loads (still, for anyone
- * who prefers less motion). Screen readers get the plain sentence.
+ * A page's main heading. Its words rise into place one after another when the page loads (still, for
+ * anyone who prefers less motion). Each word is drawn in a box of its own, so screen readers get the
+ * plain sentence as the heading's name instead. Keep the words here only once: search engines read them too.
  * `mark` underlines or circles one word once it has landed; `accent` styles one word differently.
  */
-export function RiseWords({
+export function PageTitle({
   text,
   mark,
   accent,
+  ...heading
 }: {
   text: string;
   mark?: { word: string; kind: MarkKind; className?: string };
   accent?: { word: string; className: string };
-}) {
+} & Omit<ComponentProps<"h1">, "children" | "aria-label">) {
   const words = text.split(" ");
   return (
-    <>
-      <span className="sr-only">{text}</span>
+    <h1 {...heading} aria-label={text}>
       <span aria-hidden="true" className="rise-words">
         {words.map((word, i) => {
           const risen = (
@@ -184,7 +185,7 @@ export function RiseWords({
           );
         })}
       </span>
-    </>
+    </h1>
   );
 }
 

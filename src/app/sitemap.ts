@@ -2,22 +2,26 @@ import type { MetadataRoute } from "next";
 import { projects } from "@/content/projects";
 import { siteUrl } from "@/lib/site-url";
 
+/**
+ * The day each page last said something new. Google uses it to decide when to read a page again, for as
+ * long as the dates prove true: change one when the page's words, prices or links change, and leave it
+ * alone when only the looks do. Projects keep their own date in src/content/projects.ts.
+ */
+const pages = {
+  "": "2026-12-30",
+  "/services": "2026-12-30",
+  "/work": "2026-12-30",
+  "/process": "2026-12-30",
+  "/about": "2026-12-30",
+  "/faq": "2026-12-30",
+  "/contact": "2026-12-30",
+  "/book": "2026-12-30",
+};
+
 /** Every page on the site, for search engines. Project pages are added automatically. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages: { path: string; priority: number }[] = [
-    { path: "", priority: 1 },
-    { path: "/services", priority: 0.9 },
-    { path: "/work", priority: 0.9 },
-    { path: "/contact", priority: 0.8 },
-    { path: "/book", priority: 0.8 },
-    { path: "/about", priority: 0.7 },
-    { path: "/process", priority: 0.7 },
-    { path: "/faq", priority: 0.7 },
-    ...projects.map((p) => ({ path: `/work/${p.slug}`, priority: 0.6 })),
+  return [
+    ...Object.entries(pages).map(([path, updated]) => ({ url: `${siteUrl}${path}`, lastModified: updated })),
+    ...projects.map((p) => ({ url: `${siteUrl}/work/${p.slug}`, lastModified: p.updated })),
   ];
-  return pages.map(({ path, priority }) => ({
-    url: `${siteUrl}${path}`,
-    changeFrequency: "monthly",
-    priority,
-  }));
 }

@@ -7,7 +7,7 @@ import { useComputer } from "./computer/provider";
 import { playSound } from "./computer/sound";
 import { createStage } from "./computer/stage";
 import { flatten, SettleHeight } from "./settle-height";
-import { buttonClass, RiseWords } from "./ui";
+import { buttonClass, PageTitle } from "./ui";
 
 /** Keys on a real keyboard, and the ones on the computer that they press. */
 const keyboard: Record<string, Key | undefined> = { ArrowLeft: "left", ArrowRight: "right", Enter: "enter" };
@@ -123,13 +123,14 @@ export function Hero({
             <p data-part="label" className="hero-side right-0 text-right">
               Northeast&nbsp;Ohio &amp;&nbsp;remote
             </p>
-            <h1 id="hero-title" data-part="label" className="hero-title display">
-              <RiseWords
-                text={"Solid websites, built\u00a0right."}
-                mark={{ word: "Solid", kind: "underline" }}
-                accent={{ word: "built\u00a0right.", className: "italic" }}
-              />
-            </h1>
+            <PageTitle
+              id="hero-title"
+              data-part="label"
+              className="hero-title display"
+              text={"Solid websites, built\u00a0right."}
+              mark={{ word: "Solid", kind: "underline" }}
+              accent={{ word: "built\u00a0right.", className: "italic" }}
+            />
             <p data-part="label" className="hero-hint">
               <kbd>←</kbd> <kbd>→</kbd> flip through our work · <kbd>Enter</kbd> opens the library
             </p>

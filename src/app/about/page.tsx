@@ -5,7 +5,7 @@ import { Section } from "@/components/ui";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata({
-  title: "About us",
+  title: "About our Northeast Ohio web studio",
   description:
     "Mortise & Co. is a one-person web studio in Northeast Ohio, run by Dylan Hovanec. You work with Dylan directly, from the first call to launch day and after.",
   path: "/about",

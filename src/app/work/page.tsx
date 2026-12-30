@@ -3,15 +3,15 @@ import { Bookshelf } from "@/components/bookshelf/bookshelf";
 import { ShelfStill } from "@/components/bookshelf/still";
 import { Breadcrumbs, CtaBand, JsonLd } from "@/components/page-parts";
 import { ProjectCard } from "@/components/project-card";
-import { RiseWords, Section, TextLink } from "@/components/ui";
+import { PageTitle, Section, TextLink } from "@/components/ui";
 import { projects } from "@/content/projects";
 import { pageMetadata } from "@/lib/metadata";
 import { siteUrl } from "@/lib/site-url";
 
 export const metadata = pageMetadata({
-  title: "Our work",
+  title: "Websites we’ve built",
   description:
-    "Websites we’ve designed and built for small businesses and ministries, including Ministry Roots, The Well Productions, MAVON Beauty and Samudio Auto. All live now.",
+    "Websites we’ve designed and built for small businesses and ministries: Ministry Roots, The Well Productions, MAVON Beauty and Samudio Auto.",
   path: "/work",
 });
 
@@ -20,9 +20,7 @@ export default function WorkPage() {
     <main id="main">
       <Bookshelf books={books} still={<ShelfStill />}>
         <Breadcrumbs items={[{ name: "Work", path: "/work" }]} />
-        <h1 id="page-title" className="display">
-          <RiseWords text="Our work" mark={{ word: "work", kind: "circle" }} />
-        </h1>
+        <PageTitle id="page-title" className="display" text="Our work" mark={{ word: "work", kind: "circle" }} />
         <p>
           Websites we’ve designed and built for businesses and ministries, bound as books.
           <span data-live-only=""> Take one out and look inside.</span>

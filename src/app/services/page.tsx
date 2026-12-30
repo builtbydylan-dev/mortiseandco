@@ -3,7 +3,7 @@ import { FaqList } from "@/components/faq";
 import { Breadcrumbs, CtaBand, JsonLd } from "@/components/page-parts";
 import { Process } from "@/components/process";
 import { ExtrasList, OnePagePackage, price, ServiceList, WebsitePackage } from "@/components/services";
-import { ArrowRight, RiseWords, Section, TextLink } from "@/components/ui";
+import { ArrowRight, PageTitle, Section, TextLink } from "@/components/ui";
 import { faq } from "@/content/faq";
 import { getProject } from "@/content/projects";
 import { audiences, extras, services } from "@/content/services";
@@ -13,9 +13,9 @@ import { rates } from "@/lib/rates";
 import { siteUrl } from "@/lib/site-url";
 
 export const metadata = pageMetadata({
-  title: "Services and pricing",
+  title: "Website design services and pricing",
   description:
-    "One-page websites for $200, full websites from $500, a $75/mo care plan with SEO included, plus logos, digital business cards and email, for small businesses, churches & ministries, and startups.",
+    "One-page websites for $200, full websites from $500, and a $75/mo care plan with SEO included. Plus logos, digital business cards and email.",
   path: "/services",
 });
 
@@ -52,9 +52,12 @@ export default function ServicesPage() {
         <div className="site-wrap grid gap-x-14 gap-y-10 pt-28 pb-16 sm:pb-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,35rem)] lg:grid-rows-[auto_1fr] xl:gap-x-20">
           <div>
             <Breadcrumbs items={[{ name: "Services", path: "/services" }]} />
-            <h1 id="page-title" className="display mt-8 text-[clamp(2.9rem,5.2vw,4.9rem)]">
-              <RiseWords text="Services and pricing" mark={{ word: "pricing", kind: "underline" }} />
-            </h1>
+            <PageTitle
+              id="page-title"
+              className="display mt-8 text-[clamp(2.9rem,5.2vw,4.9rem)]"
+              text="Services and pricing"
+              mark={{ word: "pricing", kind: "underline" }}
+            />
             <p className="mt-6 max-w-xl text-[18px] leading-relaxed text-muted">
               We design, build and look after websites for small businesses, churches &amp; ministries, and startups. Add
               up what you need, and see where it starts.
