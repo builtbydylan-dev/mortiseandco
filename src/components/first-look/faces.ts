@@ -134,38 +134,38 @@ const chango = localFont({ src: "../../app/fonts/chango.woff2", variable: "--cha
 const bungee = localFont({ src: "../../app/fonts/bungee.woff2", variable: "--bungee", weight: "400", preload: false });
 
 const all = {
-  gloock: { font: gloock, weight: 400 },
-  rozha: { font: rozha, weight: 400 },
-  abril: { font: abril, weight: 400 },
-  bowlby: { font: bowlby, weight: 400 },
-  shrikhand: { font: shrikhand, weight: 400 },
-  bagel: { font: bagel, weight: 400 },
-  lilita: { font: lilita, weight: 400 },
-  alfa: { font: alfa, weight: 400 },
-  ultra: { font: ultra, weight: 400 },
-  modak: { font: modak, weight: 400 },
-  racing: { font: racing, weight: 400 },
-  dela: { font: dela, weight: 400 },
-  staatliches: { font: staatliches, weight: 400 },
-  archivo: { font: archivo, weight: 400 },
-  paytone: { font: paytone, weight: 400 },
-  dmSerif: { font: dmSerif, weight: 400 },
-  anton: { font: anton, weight: 400 },
-  limelight: { font: limelight, weight: 400 },
-  grandstander: { font: grandstander, weight: 900 },
-  instrument: { font: instrument, weight: 400 },
-  cinzel: { font: cinzel, weight: 800 },
-  bevan: { font: bevan, weight: 400 },
-  kalam: { font: kalam, weight: 700 },
-  lily: { font: lily, weight: 400 },
-  luckiest: { font: luckiest, weight: 400 },
-  caveatBrush: { font: caveatBrush, weight: 400 },
-  nunito: { font: nunito, weight: 900 },
-  syne: { font: syne, weight: 800 },
-  bricolage: { font: bricolage, weight: 800 },
-  chango: { font: chango, weight: 400 },
-  bungee: { font: bungee, weight: 400 },
-  caprasimo: { font: caprasimo, weight: 400 },
+  gloock: { font: gloock, weight: 400, em: 0.62 },
+  rozha: { font: rozha, weight: 400, em: 0.62 },
+  abril: { font: abril, weight: 400, em: 0.6 },
+  bowlby: { font: bowlby, weight: 400, em: 0.75 },
+  shrikhand: { font: shrikhand, weight: 400, em: 0.7 },
+  bagel: { font: bagel, weight: 400, em: 0.58 },
+  lilita: { font: lilita, weight: 400, em: 0.55 },
+  alfa: { font: alfa, weight: 400, em: 0.69 },
+  ultra: { font: ultra, weight: 400, em: 0.81 },
+  modak: { font: modak, weight: 400, em: 0.58 },
+  racing: { font: racing, weight: 400, em: 0.59 },
+  dela: { font: dela, weight: 400, em: 0.76 },
+  staatliches: { font: staatliches, weight: 400, em: 0.45 },
+  archivo: { font: archivo, weight: 400, em: 0.69 },
+  paytone: { font: paytone, weight: 400, em: 0.67 },
+  dmSerif: { font: dmSerif, weight: 400, em: 0.58 },
+  anton: { font: anton, weight: 400, em: 0.5 },
+  limelight: { font: limelight, weight: 400, em: 0.7 },
+  grandstander: { font: grandstander, weight: 900, em: 0.62 },
+  instrument: { font: instrument, weight: 400, em: 0.45 },
+  cinzel: { font: cinzel, weight: 800, em: 0.71 },
+  bevan: { font: bevan, weight: 400, em: 0.75 },
+  kalam: { font: kalam, weight: 700, em: 0.55 },
+  lily: { font: lily, weight: 400, em: 0.53 },
+  luckiest: { font: luckiest, weight: 400, em: 0.63 },
+  caveatBrush: { font: caveatBrush, weight: 400, em: 0.44 },
+  nunito: { font: nunito, weight: 900, em: 0.61 },
+  syne: { font: syne, weight: 800, em: 1.06 },
+  bricolage: { font: bricolage, weight: 800, em: 0.64 },
+  chango: { font: chango, weight: 400, em: 0.87 },
+  bungee: { font: bungee, weight: 400, em: 0.72 },
+  caprasimo: { font: caprasimo, weight: 400, em: 0.67 },
 };
 
 export type FaceId = keyof typeof all;
@@ -173,6 +173,9 @@ export type FaceId = keyof typeof all;
 /** What `pen.font` should be for one of them. */
 export const fontOf = (face: FaceId, size: number) =>
   `${all[face].weight} ${size}px ${all[face].font.style.fontFamily}`;
+
+/** How much room a letter takes in an ordinary long word, in ems. */
+export const letterWidth = (face: FaceId) => all[face].em;
 
 /** Puts all of their names in reach of the page's styles, as --gloock and so on. */
 export const faceVariables = Object.values(all)

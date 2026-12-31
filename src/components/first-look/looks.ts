@@ -4,8 +4,8 @@ import type { Face, Room } from "./fit";
 import type { KindId } from "./kinds";
 
 /*
- * The three looks. Each one sets the name in a box of a fixed shape (width over height), so it can be fitted
- * without measuring the page, and has its own colors for each kind of place.
+ * The three looks every kind of place shares. Each one sets the name in a box of a fixed shape (width over
+ * height), so it can be fitted without measuring the page, and has its own colors for each kind of place.
  */
 
 type Look = {

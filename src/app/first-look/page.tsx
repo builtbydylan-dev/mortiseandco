@@ -14,7 +14,7 @@ export async function generateMetadata({ searchParams }: PageProps<"/first-look"
   return {
     ...pageMetadata({
       title: `A first look at ${name ? `a website for ${name}` : "your website"}`,
-      description: "Three looks to flip through, with stand-in words and pictures.",
+      description: "One drawn for this kind of place and three more to flip through, with stand-in words and pictures.",
       path: "/first-look",
     }),
     title: { absolute: firstLookTitle(name) },

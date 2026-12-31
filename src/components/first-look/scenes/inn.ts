@@ -3,6 +3,8 @@ import {
   blend,
   disc,
   fill,
+  filled,
+  patch,
   put,
   roundRect,
   set,
@@ -10,9 +12,10 @@ import {
   Spring,
   TAU,
   write,
+  type Filled,
   type Lettering,
   type MakeScene,
-  type Pen,
+  type Patch,
   type Room,
 } from "./kit";
 
@@ -24,11 +27,11 @@ const inn: MakeScene = ({ name, font }) => {
   let letters: Lettering;
   let card = { x: 0, y: 0, w: 800, h: 460, u: 1 };
   let front: HTMLCanvasElement;
-  let rim: HTMLCanvasElement;
-  let mask: HTMLCanvasElement;
+  /** The words over the name */
+  let greeted: Patch;
+  let throughLetters: Filled;
   let view: HTMLCanvasElement;
   let back: HTMLCanvasElement;
-  let mix: Pen;
   let clock = 0;
   const tip = { x: new Spring(0, 60, 9), y: new Spring(0, 60, 9) };
   const turn = new Spring(1.4, 46, 8.6);
@@ -196,9 +199,10 @@ const inn: MakeScene = ({ name, font }) => {
     write(pen, letters, "stroke");
     front = canvas;
 
-    const [over_, on] = sheet(w, h, scale);
-    rim = over_;
     // "Greetings from", on a slope over the first line
+    const tall = greeting();
+    greeted = patch({ x: 0, y: letters.box.y - tall * 2, w: w * 0.8, h: tall * 3 }, scale);
+    const on = greeted.pen;
     on.font = font(greeting(), "lily");
     on.lineJoin = "round";
     on.textAlign = "left";
@@ -216,9 +220,7 @@ const inn: MakeScene = ({ name, font }) => {
       { turn: -0.055 },
     );
 
-    const [cut, hole] = sheet(w, h, scale);
-    write(hole, letters);
-    mask = cut;
+    throughLetters = filled(letters, scale);
   }
   const greeting = () => Math.min(card.h * 0.17, card.w * 0.1);
 
@@ -304,7 +306,7 @@ const inn: MakeScene = ({ name, font }) => {
   return {
     fit(next) {
       room = next;
-      const { free, narrow, w, h, words, scale } = room;
+      const { free, narrow, w, h, words } = room;
       const high = words.y - h * 0.045 - free.y;
       const cw = Math.min(free.w * (narrow ? 1 : 0.94), high * 2.5);
       const ch = narrow ? Math.min(high * 0.96, cw * 1.36) : high * 0.98;
@@ -323,7 +325,6 @@ const inn: MakeScene = ({ name, font }) => {
       drawFront();
       drawView();
       drawBack();
-      [, mix] = sheet(cw, ch, scale);
     },
     step({ now, dt, hand }) {
       clock = now;
@@ -374,12 +375,10 @@ const inn: MakeScene = ({ name, font }) => {
       pen.translate(-cw / 2, -ch / 2);
       if (flat > 0) {
         pen.drawImage(front, 0, 0, cw, ch);
-        mix.globalCompositeOperation = "copy";
-        mix.drawImage(mask, 0, 0, cw, ch);
-        mix.globalCompositeOperation = "source-in";
-        mix.drawImage(view, -cw * 0.06 - tx * cw * 0.075, -ch * 0.04 - ty * ch * 0.05, cw * 1.12, ch * 1.08);
-        pen.drawImage(mix.canvas, 0, 0, cw, ch);
-        pen.drawImage(rim, 0, 0, cw, ch);
+        throughLetters(pen, (on) =>
+          on.drawImage(view, -cw * 0.06 - tx * cw * 0.075, -ch * 0.04 - ty * ch * 0.05, cw * 1.12, ch * 1.08),
+        );
+        greeted.lay(pen);
       } else {
         pen.drawImage(back, 0, 0, cw, ch);
       }

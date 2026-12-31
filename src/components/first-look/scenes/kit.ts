@@ -24,6 +24,8 @@ export type Room = {
   narrow: boolean;
   /** How many real pixels go into one of these, for what's drawn ahead of time (see sheet). */
   scale: number;
+  /** How much of its best a design can give: 1, or less on a device that can't keep up. */
+  effort: number;
 };
 
 export type Beat = {
@@ -159,6 +161,16 @@ export function sheet(w: number, h: number, scale = 1): [HTMLCanvasElement, Pen]
   return [canvas, pen];
 }
 
+/** A sheet that covers only this part of the picture. What's laid down on every beat shouldn't be any bigger. */
+export function patch(part: Box, scale: number) {
+  const [x, y] = [part.x, part.y].map((n) => Math.floor(n * scale) / scale);
+  const [w, h] = [part.x + part.w - x, part.y + part.h - y].map((n) => Math.ceil(n * scale) / scale);
+  const [canvas, pen] = sheet(w, h, scale);
+  pen.translate(-x, -y);
+  return { pen, lay: (on: Pen) => on.drawImage(canvas, x, y, w, h) };
+}
+export type Patch = ReturnType<typeof patch>;
+
 /** A soft, small copy of a picture: `small` of its size, and blurred by `radius` of the copy's pixels. */
 export function soften(picture: HTMLCanvasElement, small: number, radius: number) {
   const [copy, pen] = sheet(picture.width * small, picture.height * small);
@@ -256,7 +268,8 @@ export function set(
   const down = Math.max(0, sizes[sizes.length - 1].actualBoundingBoxDescent / 100);
   const high = up + (texts.length - 1) * leading + down;
   const wide = Math.max(...sizes.map((it) => it.width / 100));
-  const size = Math.min(box.w / wide, box.h / high, largest);
+  // Never smaller than this, not even while the page is still finding its shape and the box has no height.
+  const size = Math.max(9, Math.min(box.w / wide, box.h / high, largest));
   const top = box.y + (box.h - high * size) * sit;
   const lines = texts.map((text, i) => {
     const w = (sizes[i].width / 100) * size;
@@ -281,6 +294,30 @@ export function write(pen: Pen, { font, lines }: Lettering, how: "fill" | "strok
     else pen.strokeText(text, x + dx, y + dy);
   }
 }
+
+/** The part of the picture that the letters are in, and `more` of their size on every side. */
+export const around = ({ box, size }: Lettering, more: number): Box => ({
+  x: box.x - size * more,
+  y: box.y - size * more,
+  w: box.w + size * more * 2,
+  h: box.h + size * more * 2,
+});
+
+/** For letters filled with a moving picture. They're `color` wherever the picture has nothing. */
+export function filled(letters: Lettering, scale: number, color = "#000") {
+  const area = around(letters, 0.08);
+  const [plain, mix] = [patch(area, scale), patch(area, scale)];
+  plain.pen.fillStyle = color;
+  write(plain.pen, letters);
+  return (pen: Pen, draw: (pen: Pen) => void) => {
+    mix.pen.globalCompositeOperation = "copy";
+    plain.lay(mix.pen);
+    mix.pen.globalCompositeOperation = "source-atop";
+    draw(mix.pen);
+    mix.lay(pen);
+  };
+}
+export type Filled = ReturnType<typeof filled>;
 
 export type Letter = Line & {
   /** Which line it's on, and its place in the whole name. */

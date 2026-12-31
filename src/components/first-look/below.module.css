@@ -1,0 +1,568 @@
+/*
+ * Under the first screen of a design of its own. Like the looks themselves, it's sized by the window (cqw is a
+ * hundredth of its width). --face is what the design's name is set in.
+ */
+
+.store {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* The banner. --back is what shows through the round thing, wherever that lies. */
+.banner {
+  --back: var(--band);
+  overflow: hidden;
+  border-bottom: 3px solid currentColor;
+  background: var(--band);
+  color: var(--band-ink);
+}
+.track,
+.track div {
+  display: flex;
+  width: max-content;
+}
+.track span {
+  display: flex;
+  align-items: center;
+  gap: 0.36em;
+  padding: 0.36em 0.36em 0.4em 0;
+  font:
+    400 clamp(34px, 5.2cqw, 84px)/1.05 var(--face),
+    sans-serif;
+  white-space: nowrap;
+}
+.track svg {
+  width: 1.05em;
+  height: 1.05em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .track {
+    animation: run 44s linear infinite;
+  }
+  .track svg {
+    animation: turn 12s linear infinite;
+  }
+}
+@keyframes run {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.4em 3.4cqw;
+  padding: clamp(32px, 3.8cqw, 62px) 4.4cqw clamp(40px, 5cqw, 80px);
+  background: var(--band);
+  color: var(--band-ink);
+}
+.facts dt {
+  font-size: clamp(16px, 1.4cqw, 21px);
+  font-weight: 600;
+}
+.facts dd {
+  margin-top: 0.2em;
+  font:
+    400 clamp(26px, 2.8cqw, 46px)/1.14 var(--face),
+    sans-serif;
+  text-wrap: balance;
+}
+
+/* ---------- the list ---------- */
+
+.board {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(52px, 6.4cqw, 104px) 4.4cqw clamp(60px, 7.4cqw, 120px);
+  background: var(--paper);
+  color: var(--paper-ink);
+}
+.board h2 {
+  font:
+    400 clamp(42px, 6.4cqw, 104px)/1 var(--face),
+    sans-serif;
+  text-wrap: balance;
+}
+.board strong {
+  font-weight: 400;
+}
+.board span {
+  font-size: clamp(17px, 1.55cqw, 24px);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* The round thing hangs over the band above, and rolls in from the side. */
+.thing {
+  position: absolute;
+  z-index: 1;
+  top: -4.4cqw;
+  right: 5cqw;
+  width: 22cqw;
+  pointer-events: none;
+}
+.tiles .sheet > h2,
+.steps .sheet > h2 {
+  max-width: 62cqw;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .thing {
+      animation: roll-in linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 62%;
+    }
+  }
+}
+@keyframes roll-in {
+  from {
+    transform: translateX(34cqw) rotate(170deg);
+  }
+}
+
+/* A menu: a card with prices, and the round thing under it, larger than life */
+.menu {
+  --thing: 64cqw;
+  overflow: clip;
+  background: var(--back);
+}
+.menu .thing {
+  z-index: -1;
+  top: 50%;
+  right: auto;
+  left: -15cqw;
+  width: var(--thing);
+  margin-top: calc(var(--thing) / -2);
+}
+.menu .sheet {
+  width: 57cqw;
+  margin-left: auto;
+  border: 3px solid var(--paper-ink);
+  padding: 3.6cqw 4cqw 3cqw;
+  background: var(--paper);
+  outline: 2px solid var(--paper-ink);
+  outline-offset: -14px;
+  rotate: 1.2deg;
+}
+.menu h2 {
+  text-align: center;
+}
+.menu ul {
+  margin-top: 1.8cqw;
+}
+.menu li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7em;
+  padding: 0.62em 0;
+}
+.menu li::after {
+  content: "";
+  order: 1;
+  flex: 1;
+  min-width: 1.4em;
+  border-bottom: 4px dotted currentColor;
+}
+.menu li span {
+  order: 2;
+  text-align: right;
+}
+.menu strong,
+.menu [data-price] {
+  font:
+    400 clamp(22px, 2.5cqw, 40px)/1.15 var(--face),
+    sans-serif;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .menu .thing {
+    animation-name: spin-by;
+    animation-range: cover;
+  }
+}
+@keyframes spin-by {
+  from {
+    transform: rotate(70deg);
+  }
+  to {
+    transform: rotate(-70deg);
+  }
+}
+
+/* Posters, put up a little crooked, with a piece of the round thing on each */
+.tiles ul {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.7cqw;
+  margin-top: clamp(34px, 4.6cqw, 74px);
+}
+.tiles li {
+  --tile: var(--band);
+  --on-tile: var(--band-ink);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  min-height: 29cqw;
+  border: 3px solid var(--paper-ink);
+  padding: 1.7cqw 1.6cqw 11cqw;
+  background: var(--tile);
+  color: var(--on-tile);
+  rotate: -1.6deg;
+  transition:
+    rotate 0.3s,
+    translate 0.3s;
+}
+.tiles li:nth-child(2) {
+  --tile: var(--paper-ink);
+  --on-tile: var(--paper);
+  rotate: 1.3deg;
+  translate: 0 1.1cqw;
+}
+.tiles li:nth-child(3) {
+  --tile: var(--back);
+  --on-tile: var(--on-back);
+  rotate: -0.7deg;
+  translate: 0 -0.5cqw;
+}
+.tiles li:nth-child(4) {
+  --tile: var(--button);
+  --on-tile: var(--on-button);
+  rotate: 1.9deg;
+  translate: 0 0.8cqw;
+}
+.tiles li:hover {
+  rotate: 0deg;
+  translate: 0 -1cqw;
+}
+.tiles strong {
+  font:
+    400 clamp(20px, min(2.9cqw, 17.6cqw / var(--long)), 46px)/1.04 var(--face),
+    sans-serif;
+}
+.tiles li svg {
+  --back: var(--tile);
+  position: absolute;
+  z-index: -1;
+  right: -7cqw;
+  bottom: -9cqw;
+  width: 21cqw;
+  transition: rotate 0.6s;
+}
+.tiles li:nth-child(even) svg {
+  right: auto;
+  left: -6cqw;
+  rotate: 100deg;
+}
+.tiles li:nth-child(3) svg {
+  bottom: -12cqw;
+  right: 1cqw;
+  rotate: 200deg;
+}
+.tiles li:hover svg {
+  rotate: 45deg;
+}
+
+/* First this, then that: numbers along a road */
+.steps ul {
+  counter-reset: step;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3cqw;
+  margin-top: clamp(34px, 4.6cqw, 74px);
+}
+.steps li {
+  counter-increment: step;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+}
+.steps li:nth-child(even) {
+  margin-top: 6cqw;
+}
+.steps li::before {
+  content: counter(step);
+  z-index: 1;
+  display: grid;
+  place-content: center;
+  width: 1.75em;
+  height: 1.75em;
+  border-radius: 50%;
+  margin-bottom: 0.3em;
+  background: var(--band);
+  color: var(--band-ink);
+  font:
+    400 clamp(42px, 5.4cqw, 88px)/1 var(--face),
+    sans-serif;
+}
+.steps li:nth-child(even)::before {
+  background: var(--button);
+  color: var(--on-button);
+}
+.steps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 4.7cqw;
+  left: 8cqw;
+  width: 100%;
+  height: 6cqw;
+  background: var(--paper-ink);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 250 60'%3E%3Cpath d='M0 3C90 3 120 57 250 57' fill='none' stroke='%23000' stroke-width='4' stroke-dasharray='10 9'/%3E%3C/svg%3E")
+    0 0 / 100% 100%;
+}
+.steps li:nth-child(even)::after {
+  top: -1.3cqw;
+  scale: 1 -1;
+}
+.steps strong {
+  font:
+    400 clamp(26px, 2.9cqw, 46px)/1.06 var(--face),
+    sans-serif;
+}
+
+/* Lines as large as headlines. The one under the pointer lights up. */
+.rows h2 {
+  display: grid;
+  align-content: end;
+  min-height: 9cqw;
+  font:
+    700 clamp(20px, 2cqw, 32px)/1.2 var(--figtree),
+    sans-serif;
+}
+.rows ul {
+  margin-top: 1.4cqw;
+  border-bottom: 3px solid currentColor;
+}
+.rows li {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1fr 17em;
+  align-items: center;
+  gap: 0.2em 3cqw;
+  border-top: 3px solid currentColor;
+  padding: 1.15cqw 0 1.35cqw;
+  transition:
+    color 0.2s,
+    padding 0.3s;
+}
+.rows li::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 -4.4cqw;
+  background: var(--band);
+  scale: 1 0;
+  transform-origin: bottom;
+  transition: scale 0.25s;
+}
+.rows li:hover {
+  padding-left: 1.6cqw;
+  color: var(--band-ink);
+}
+.rows li:hover::before {
+  scale: 1 1;
+}
+.rows strong {
+  font:
+    400 clamp(34px, 5.8cqw, 96px)/1.04 var(--face),
+    sans-serif;
+}
+.rows span {
+  font-size: clamp(17px, 1.7cqw, 26px);
+}
+
+/* ---------- the end of the street ---------- */
+
+.street {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1fr 47cqw;
+  align-items: end;
+  overflow: clip;
+  padding: clamp(56px, 7cqw, 116px) 4.4cqw 0;
+  background: var(--street);
+  color: var(--ink);
+}
+.street > div {
+  --button: var(--ink);
+  --on-button: var(--street);
+  align-self: center;
+  padding-bottom: clamp(56px, 9cqw, 150px);
+  font-size: clamp(17px, 1.6cqw, 23px);
+}
+.street h2 {
+  font:
+    400 clamp(22px, min(6cqw, 43cqw / var(--long)), 98px)/1.02 var(--face),
+    sans-serif;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.street p {
+  margin: 1em 0 1.5em;
+  font-size: clamp(18px, 1.8cqw, 27px);
+  font-weight: 600;
+}
+.street > svg {
+  /* The building, in this design's colors */
+  --wall: var(--paper);
+  --shade: color-mix(in srgb, var(--paper) 84%, var(--paper-ink));
+  --roof: var(--paper-ink);
+  --glass: #ffe398;
+  --door: var(--front, var(--band));
+  --h2: #6fae62;
+  --h3: #3f8250;
+  --sky4: var(--band);
+  z-index: -1;
+  width: 100%;
+  overflow: visible;
+}
+.sun {
+  fill: color-mix(in srgb, var(--street) 62%, #fffaf0);
+}
+.plates {
+  font:
+    800 24px var(--figtree),
+    sans-serif;
+}
+
+/* Narrow windows */
+@container look (max-width: 820px) {
+  .facts {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding-inline: 20px;
+  }
+  .board {
+    padding-inline: 20px;
+  }
+  .thing {
+    top: -4cqw;
+    right: 4cqw;
+    width: 38cqw;
+  }
+  .board h2 {
+    font-size: clamp(42px, 13cqw, 84px);
+  }
+  .tiles .sheet > h2,
+  .steps .sheet > h2 {
+    max-width: none;
+    padding-top: 17cqw;
+  }
+
+  .menu {
+    --thing: 124cqw;
+    padding-top: 78cqw;
+  }
+  .menu .thing {
+    top: -30cqw;
+    left: -12cqw;
+    margin-top: 0;
+  }
+  .menu .sheet {
+    width: auto;
+    margin: 0;
+    padding: 30px 26px 24px;
+    outline-offset: -10px;
+  }
+  .menu li {
+    gap: 0.5em;
+  }
+  .menu li::after {
+    min-width: 0.9em;
+  }
+  .menu strong,
+  .menu [data-price] {
+    font-size: clamp(20px, 5.4cqw, 36px);
+  }
+  .menu [data-price] {
+    white-space: nowrap;
+  }
+
+  .tiles ul {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .tiles li {
+    min-height: 0;
+    padding: 20px 38cqw 26px 20px;
+  }
+  .tiles li svg,
+  .tiles li:nth-child(n) svg {
+    top: 50%;
+    right: -12cqw;
+    bottom: auto;
+    left: auto;
+    width: 46cqw;
+    margin-top: -23cqw;
+  }
+
+  .steps ul {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  .steps li,
+  .steps li:nth-child(even) {
+    display: grid;
+    grid-template-columns: 78px 1fr;
+    gap: 4px 16px;
+    margin: 0;
+  }
+  .steps li::before {
+    grid-row: span 2;
+    width: 78px;
+    height: 78px;
+    margin: 0;
+    font-size: 40px;
+  }
+  .steps li strong {
+    align-self: end;
+  }
+  .steps li:not(:last-child)::after {
+    top: 78px;
+    left: 37px;
+    width: 0;
+    height: calc(100% - 48px);
+    border-left: 4px dashed var(--paper-ink);
+    background: none;
+    mask: none;
+    scale: none;
+  }
+
+  .rows h2 {
+    min-height: 0;
+    padding-top: 19cqw;
+    font-size: 22px;
+  }
+  .rows li {
+    grid-template-columns: 1fr;
+    padding: 14px 0 18px;
+  }
+  .rows strong {
+    font-size: clamp(34px, 10.4cqw, 70px);
+  }
+
+  .tiles strong {
+    font-size: clamp(20px, min(7.4cqw, 48cqw / var(--long)), 46px);
+  }
+  .street {
+    grid-template-columns: 1fr;
+    padding-inline: 20px;
+  }
+  .street h2 {
+    font-size: clamp(22px, min(13cqw, 86cqw / var(--long)), 98px);
+  }
+  .street > div {
+    padding-bottom: max(96px, 24cqw);
+  }
+}

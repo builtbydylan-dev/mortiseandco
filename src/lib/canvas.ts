@@ -47,7 +47,8 @@ export async function loadPicture(src: string) {
 /** Starts a rounded rectangle path (square corners in browsers without roundRect). */
 export function roundedRect(pen: Pen, x: number, y: number, w: number, h: number, r: number) {
   pen.beginPath();
-  if ("roundRect" in pen) pen.roundRect(x, y, w, h, r);
+  // Something that bounces can be smaller than nothing for a moment, and a negative radius is an error.
+  if ("roundRect" in pen) pen.roundRect(x, y, w, h, Math.max(0, r));
   else (pen as Pen).rect(x, y, w, h);
 }
 

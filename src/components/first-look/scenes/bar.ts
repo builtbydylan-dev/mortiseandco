@@ -42,7 +42,10 @@ const bar: MakeScene = ({ name, font }) => {
   let bubbles: Bubble[] = [];
   let clock = 0;
   let hand = { x: 0, y: 0 };
-  /** How far down the foam reaches: all the way while a beer is being poured, then it settles. */
+  /** The beer before this one, and how much of it has gone. */
+  let last: HTMLCanvasElement | undefined;
+  let gone = 1;
+  /** How far down the foam reaches: over the whole name while a beer is being poured, then it settles. */
   let deep = 0;
   /** Seconds since somebody asked for another one. */
   let pouring: number | undefined;
@@ -50,6 +53,8 @@ const bar: MakeScene = ({ name, font }) => {
 
   const rest = () => room.free.y + room.h * 0.025;
   const lump = () => Math.min(room.w, room.h) * 0.026;
+  /** As deep as the foam gets. The words below the name have to stay readable. */
+  const full = () => room.words.y - lump() * 2.6;
   const spawn = (y = room.h + roll() * 60): Bubble => ({
     x: roll() * room.w,
     y,
@@ -117,7 +122,7 @@ const bar: MakeScene = ({ name, font }) => {
       letters = set(pen, caps, { font, box, lines: narrow ? 4 : 2, leading: 1.02, largest: h * 0.56 });
       brew();
       bubbles = Array.from({ length: Math.round(Math.min(150, w * 0.11 + 30)) }, () => spawn(roll() * h));
-      if (!deep) deep = h * 1.08;
+      if (!deep) deep = full();
     },
     step({ now, dt, hand: at }) {
       clock = now;
@@ -127,14 +132,17 @@ const bar: MakeScene = ({ name, font }) => {
       if (pouring !== undefined) {
         pouring += dt;
         if (pouring < RISE) {
-          deep = lerp(rest(), h * 1.08, smooth(pouring / RISE));
-          to = h * 1.08;
+          deep = lerp(rest(), full(), smooth(pouring / RISE));
+          to = full();
         } else {
           which = (which + 1) % BEERS.length;
+          last = glass;
+          gone = 0;
           brew();
           pouring = undefined;
         }
       }
+      gone = Math.min(1, gone + dt / 0.5);
       // It goes down fast at first, and takes its time over the rest.
       if (to < deep) deep += (to - deep) * (1 - Math.exp(-dt * 2.1));
 
@@ -175,6 +183,11 @@ const bar: MakeScene = ({ name, font }) => {
     draw(pen) {
       const { w, h } = room;
       pen.drawImage(glass, 0, 0, w, h);
+      if (last && gone < 1) {
+        pen.globalAlpha = 1 - gone;
+        pen.drawImage(last, 0, 0, w, h);
+        pen.globalAlpha = 1;
+      }
       const shine = blend(pen.createRadialGradient(hand.x, hand.y, 0, hand.x, hand.y, h * 0.5), [
         "rgba(255,226,150,.26)",
         "rgba(255,226,150,0)",
@@ -222,11 +235,14 @@ const bar: MakeScene = ({ name, font }) => {
   };
 
   function drawBubble(pen: Pen, { x, y, r }: Bubble) {
+    // Fainter behind the words
+    pen.globalAlpha = clamp((room.words.y - y) / 60, 0.25, 1);
     disc(pen, x, y, r, "rgba(255,236,190,.22)");
     pen.strokeStyle = "rgba(255,244,214,.72)";
     pen.lineWidth = 1.2;
     pen.stroke();
     if (r > 3) disc(pen, x - r * 0.32, y - r * 0.34, r * 0.24, "rgba(255,255,245,.95)");
+    pen.globalAlpha = 1;
   }
 
   function drawHead(pen: Pen) {

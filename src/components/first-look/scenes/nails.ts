@@ -1,11 +1,14 @@
 import { clamp, smooth } from "@/lib/ease";
 import {
+  around,
   blend,
   dice,
   disc,
+  filled,
   gloss,
   ink,
   letters as apart,
+  patch,
   put,
   roundRect,
   set,
@@ -16,8 +19,10 @@ import {
   TAU,
   write,
   MIDDLE,
+  type Filled,
   type Lettering,
   type MakeScene,
+  type Patch,
   type Pen,
   type Room,
 } from "./kit";
@@ -34,11 +39,10 @@ const nails: MakeScene = ({ name, font }) => {
   const roll = dice(name);
   let room: Room;
   let letters: Lettering;
-  /** The letters by themselves, their shine, all the polish so far, and the polish that's on the letters. */
-  let mask: HTMLCanvasElement;
-  let shine: HTMLCanvasElement;
-  let coat: Pen;
-  let mix: Pen;
+  /** All the polish so far, and the letters that show it */
+  let coat: Patch;
+  let onLetters: Filled;
+  let shine: Patch;
   let drips: Drip[] = [];
   let bottles: Bottle[] = [];
   let shelf = 0;
@@ -59,13 +63,14 @@ const nails: MakeScene = ({ name, font }) => {
   };
 
   function paint(from: { x: number; y: number }) {
-    coat.strokeStyle = bottles[picked].color;
-    coat.lineCap = "round";
-    coat.lineWidth = wide;
-    coat.beginPath();
-    coat.moveTo(from.x, from.y);
-    coat.lineTo(brush.x, brush.y);
-    coat.stroke();
+    const { pen } = coat;
+    pen.strokeStyle = bottles[picked].color;
+    pen.lineCap = "round";
+    pen.lineWidth = wide;
+    pen.beginPath();
+    pen.moveTo(from.x, from.y);
+    pen.lineTo(brush.x, brush.y);
+    pen.stroke();
     for (const drip of drips) {
       if (Math.hypot(drip.x - brush.x, drip.y - brush.y) > wide * 0.62 || drip.color === bottles[picked].color)
         continue;
@@ -81,15 +86,14 @@ const nails: MakeScene = ({ name, font }) => {
       const high = Math.min(free.h * 0.36, w * (narrow ? 0.36 : 0.2));
       u = high / 200;
       shelf = words.y - h * 0.045;
-      const [canvas, pen] = sheet(w, h, scale);
+      const [, pen] = sheet(1, 1);
       const box = { x: free.x, y: free.y, w: free.w, h: shelf - high * 1.16 - free.y };
       letters = set(pen, name, { font, box, lines: narrow ? 4 : 2, leading: 0.86, largest: h * 0.5 });
       const { size } = letters;
-      mask = canvas;
-      write(pen, letters);
-
-      const [light, on] = sheet(w, h, scale);
-      shine = light;
+      onLetters = filled(letters, scale, "#fff0f6");
+      coat = patch(around(letters, 0.08), scale * 0.75);
+      shine = patch(around(letters, 0.08), scale);
+      const on = shine.pen;
       for (const letter of apart(pen, letters)) {
         const lit = stamp(letter, letters, scale, (press) => {
           // Darker along the lower right edge, and light along the upper left
@@ -142,8 +146,6 @@ const nails: MakeScene = ({ name, font }) => {
         color: COLORS[i],
       }));
       picked = 0;
-      [, coat] = sheet(w, h, scale * 0.75);
-      [, mix] = sheet(w, h, scale);
       wide = Math.max(30, size * 0.42);
       route = sweep(letters.box, wide * 1.5, PASS);
       start = clock + 0.25;
@@ -183,11 +185,8 @@ const nails: MakeScene = ({ name, font }) => {
       pen.fillStyle = "#ffffff";
       pen.fillRect(0, shelf, w, Math.max(4, h * 0.007));
 
-      // Not painted yet
       pen.fillStyle = "rgba(196,40,110,.26)";
       write(pen, letters, "fill", size * 0.02, size * 0.035);
-      pen.fillStyle = "#fff0f6";
-      write(pen, letters);
       for (const { x, y, wide: across, long, grown, color } of drips) {
         if (!color) continue;
         const down = y + long * smooth(grown);
@@ -209,12 +208,8 @@ const nails: MakeScene = ({ name, font }) => {
         );
         pen.fill();
       }
-      mix.globalCompositeOperation = "copy";
-      mix.drawImage(mask, 0, 0, w, h);
-      mix.globalCompositeOperation = "source-in";
-      mix.drawImage(coat.canvas, 0, 0, w, h);
-      pen.drawImage(mix.canvas, 0, 0, w, h);
-      pen.drawImage(shine, 0, 0, w, h);
+      onLetters(pen, coat.lay);
+      shine.lay(pen);
 
       bottles.forEach(({ x, hop, color }, i) =>
         put(pen, x, shelf + hop.at * 0.1, () => drawBottle(pen, color, i !== picked), { size: u }),

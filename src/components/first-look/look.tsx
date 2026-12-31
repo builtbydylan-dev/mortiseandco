@@ -1,4 +1,5 @@
 import { Fragment, type CSSProperties } from "react";
+import * as below from "./below";
 import { fit } from "./fit";
 import { kinds, type KindId, type Words } from "./kinds";
 import styles from "./look.module.css";
@@ -52,9 +53,12 @@ function Own({ name, kind, words, press }: SiteProps) {
           </div>
         </div>
       </section>
-      <Facts words={words} />
-      <List words={words} />
-      <Close name={name} words={words} press={press} />
+      <below.Banner kind={kind} words={words} />
+      <below.Facts words={words} />
+      <below.Board kind={kind} words={words} />
+      <below.Street name={name} kind={kind}>
+        <Buttons words={words} press={press} />
+      </below.Street>
     </div>
   );
 }

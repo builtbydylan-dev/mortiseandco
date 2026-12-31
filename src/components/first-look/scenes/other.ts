@@ -1,9 +1,12 @@
 import { clamp, smooth } from "@/lib/ease";
 import {
+  around,
   blend,
   dice,
   disc,
   fill,
+  filled,
+  patch,
   put,
   roundRect,
   set,
@@ -12,8 +15,10 @@ import {
   Spring,
   TAU,
   write,
+  type Filled,
   type Lettering,
   type MakeScene,
+  type Patch,
   type Pen,
   type Room,
 } from "./kit";
@@ -26,11 +31,12 @@ const other: MakeScene = ({ name, font }) => {
   const roll = dice(name);
   let room: Room;
   let letters: Lettering;
-  let inside: HTMLCanvasElement;
-  let dark: HTMLCanvasElement;
-  let under: HTMLCanvasElement;
-  let mask: HTMLCanvasElement;
-  let mix: Pen;
+  /** The shop by day and by night, seen through the glass */
+  let inside: Patch;
+  let dark: Patch;
+  /** The shade and the edges the gold is on */
+  let under: Patch;
+  let inGold: Filled;
   let glass = { x: 0, y: 0, w: 0, h: 0 };
   let awning = { y: 0, h: 60, count: 20 };
   let u = 1;
@@ -89,7 +95,8 @@ const other: MakeScene = ({ name, font }) => {
       pen.fillStyle = "#4d220c";
       pen.fillRect(0, floor, w, 9 * u);
     }
-    const [canvas, on] = sheet(w, h, 0.7);
+    inside = patch(glass, 0.7);
+    const on = inside.pen;
     on.drawImage(soften(sharp, 1, 2), 0, 0, w, h);
     // Lamps, in focus enough to count
     const count = Math.max(2, Math.round(w / (330 * u)));
@@ -115,15 +122,14 @@ const other: MakeScene = ({ name, font }) => {
         { size: u },
       );
     }
-    inside = canvas;
 
-    const [night, off] = sheet(w, h, 0.7);
-    off.drawImage(canvas, 0, 0, w, h);
+    dark = patch(glass, 0.7);
+    const off = dark.pen;
+    inside.lay(off);
     off.fillStyle = "rgba(6,20,44,.86)";
     off.fillRect(0, 0, w, h);
     off.fillStyle = blend(off.createLinearGradient(0, y, 0, y + gh), ["rgba(70,110,180,.28)", "rgba(70,110,180,0)"]);
     off.fillRect(0, 0, w, h);
-    dark = night;
   }
 
   return {
@@ -154,8 +160,8 @@ const other: MakeScene = ({ name, font }) => {
       const { size } = letters;
 
       // The way sign painters do it: a shade to one side, a dark edge, and a thin line of gold around that
-      const [below, on] = sheet(w, h, scale);
-      under = below;
+      under = patch(around(letters, 0.12), scale);
+      const on = under.pen;
       on.lineJoin = "round";
       on.strokeStyle = on.fillStyle = "rgba(20,6,0,.8)";
       on.lineWidth = size * 0.05;
@@ -166,10 +172,7 @@ const other: MakeScene = ({ name, font }) => {
       on.strokeStyle = "#2a0d02";
       on.lineWidth = size * 0.036;
       write(on, letters, "stroke");
-      const [cut, hole] = sheet(w, h, scale);
-      mask = cut;
-      write(hole, letters);
-      [, mix] = sheet(w, h, scale);
+      inGold = filled(letters, scale);
       drawInside();
       walkers = [0, 1, 2].map((which) => ({
         which,
@@ -202,9 +205,9 @@ const other: MakeScene = ({ name, font }) => {
       const on = clamp(lights.at);
       pen.fillStyle = GREEN;
       pen.fillRect(0, 0, w, h);
-      pen.drawImage(dark, 0, 0, w, h);
+      if (on < 1) dark.lay(pen);
       pen.globalAlpha = smooth(on);
-      pen.drawImage(inside, 0, 0, w, h);
+      if (on > 0) inside.lay(pen);
       pen.globalAlpha = 1;
 
       // The street, in the glass
@@ -231,33 +234,29 @@ const other: MakeScene = ({ name, font }) => {
       pen.restore();
 
       // Gold leaf: bands of light and dark that move when you do
-      pen.drawImage(under, 0, 0, w, h);
-      mix.globalCompositeOperation = "copy";
-      mix.drawImage(mask, 0, 0, w, h);
-      mix.globalCompositeOperation = "source-in";
+      under.lay(pen);
       const reach = Math.max(w * 0.5, 420);
       const gx = hand.x + Math.sin(clock * 0.5) * 30;
-      const gold = mix.createLinearGradient(gx - reach, box.y, gx + reach, box.y + box.h);
-      mix.fillStyle = blend(gold, [
-        "#b87717",
-        "#f3c559",
-        "#d1922a",
-        "#ffe08a",
-        "#fffbe0",
-        "#ffd86f",
-        "#c98820",
-        "#f6cc63",
-        "#a96a12",
-      ]);
-      mix.fillRect(0, 0, w, h);
-      mix.globalCompositeOperation = "source-atop";
-      // Leaf comes in squares, and you can just tell.
-      mix.fillStyle = "rgba(120,60,0,.16)";
       const leaf = Math.max(26, size * 0.3);
-      for (let x = box.x - (box.x % leaf); x < box.x + box.w; x += leaf)
-        mix.fillRect(x, box.y - size * 0.2, 1, box.h + size * 0.4);
-      for (let y = box.y; y < box.y + box.h; y += leaf) mix.fillRect(box.x, y, box.w, 1);
-      pen.drawImage(mix.canvas, 0, 0, w, h);
+      inGold(pen, (on) => {
+        const gold = on.createLinearGradient(gx - reach, box.y, gx + reach, box.y + box.h);
+        on.fillStyle = blend(gold, [
+          "#b87717",
+          "#f3c559",
+          "#d1922a",
+          "#ffe08a",
+          "#fffbe0",
+          "#ffd86f",
+          "#c98820",
+          "#f6cc63",
+          "#a96a12",
+        ]);
+        on.fillRect(0, 0, w, h);
+        // Leaf comes in squares, and you can just tell.
+        on.fillStyle = "rgba(120,60,0,.16)";
+        for (let x = box.x - (box.x % leaf); x < box.x + box.w; x += leaf) on.fillRect(x, 0, 1, h);
+        for (let y = box.y; y < box.y + box.h; y += leaf) on.fillRect(0, y, w, 1);
+      });
 
       drawSill(pen);
       drawAwning(pen);

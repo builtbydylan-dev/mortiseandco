@@ -228,36 +228,36 @@ const realty: MakeScene = ({ name, font }) => {
   let stars: { x: number; y: number; r: number; phase: number }[] = [];
 
   function drawStreet() {
-    const { w, h, scale } = room;
+    const { w, h, scale, narrow, words } = room;
     const [canvas, pen] = sheet(w, h, scale);
     pen.fillStyle = blend(pen.createLinearGradient(0, 0, 0, at.y), ["#1a1a5e", "#57348f", "#c2557f", "#ff9a62"]);
     pen.fillRect(0, 0, w, h);
-    // The neighbors
+    // The neighbors. On a wide screen they're farther off, over a hedge that's dark enough to read on.
     const { u } = at;
+    const hedge = narrow ? at.y : words.y - h * 0.03;
+    const far = narrow ? 1 : 0.6;
     let x = -40;
     while (x < w + 40) {
-      const wide = roll.between(110, 190) * u;
-      const high = roll.between(110, 210) * u;
+      const wide = roll.between(110, 190) * u * far;
+      const high = roll.between(110, 210) * u * far;
       const color = roll.one(["#3a2466", "#432a70", "#33205c"]);
-      block(pen, color, x, at.y - high, wide, high);
+      block(pen, color, x, hedge - high, wide, high + 20);
       pen.beginPath();
-      pen.moveTo(x - 9 * u, at.y - high);
-      pen.lineTo(x + wide / 2, at.y - high - roll.between(40, 90) * u);
-      pen.lineTo(x + wide + 9 * u, at.y - high);
+      pen.moveTo(x - 9 * u * far, hedge - high + 1);
+      pen.lineTo(x + wide / 2, hedge - high - roll.between(40, 90) * u * far);
+      pen.lineTo(x + wide + 9 * u * far, hedge - high + 1);
       pen.fill();
-      const behindWords = !room.narrow && x < room.words.x + room.words.w + 20;
       for (let i = 0; i < 4; i++) {
-        if (roll() < 0.5 && !behindWords)
-          block(
-            pen,
-            "#ffc65a",
-            x + wide * (0.18 + (i % 2) * 0.4),
-            at.y - high * (0.8 - Math.floor(i / 2) * 0.42),
-            wide * 0.2,
-            high * 0.2,
-          );
+        if (roll() < 0.5) continue;
+        const [across, up] = [0.18 + (i % 2) * 0.4, 0.8 - Math.floor(i / 2) * 0.42];
+        block(pen, "#ffc65a", x + wide * across, hedge - high * up, wide * 0.2, high * 0.2);
       }
-      x += wide + roll.between(8, 60) * u;
+      x += wide + roll.between(8, 60) * u * far;
+    }
+    if (!narrow) {
+      pen.fillStyle = "#231850";
+      pen.fillRect(0, hedge, w, h - hedge);
+      for (let x = 0; x < w + 40; x += 26 * u) disc(pen, x, hedge + 8 * u, roll.between(17, 30) * u, "#231850");
     }
     pen.fillStyle = "#171238";
     pen.fillRect(0, at.y, w, h);

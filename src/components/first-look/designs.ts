@@ -16,6 +16,8 @@ export type Design = {
   words: "row" | "left" | "middle";
   /** What the design's own button says to begin with. */
   toy: string;
+  /** How the list under it is put up. */
+  board: "menu" | "tiles" | "steps" | "rows";
   colors: {
     /** Behind the picture until it's drawn. */
     "--back": string;
@@ -24,12 +26,14 @@ export type Design = {
     "--menu"?: string;
     "--button": string;
     "--on-button": string;
-    /** The page under it: its ground, its text, a band across it, and one loud color. */
+    /** The page under it: its ground, its text, a band across it, and the end of the street, where the building is. */
     "--paper": string;
     "--paper-ink": string;
     "--band": string;
     "--band-ink": string;
-    "--pop": string;
+    "--street": string;
+    /** The building's door and trim, where the band's color won't do. */
+    "--front"?: string;
   };
   load: () => Promise<{ default: MakeScene }>;
 };
@@ -40,6 +44,7 @@ export const designs: Record<KindId, Design> = {
     face: "gloock",
     words: "row",
     toy: "Change the glass",
+    board: "steps",
     colors: {
       "--back": "#f8f2e6",
       "--ink": "#1d2147",
@@ -49,7 +54,7 @@ export const designs: Record<KindId, Design> = {
       "--paper-ink": "#1d2147",
       "--band": "#1f49d6",
       "--band-ink": "#ffffff",
-      "--pop": "#ffcf1f",
+      "--street": "#ffcf1f",
     },
     load: () => import("./scenes/church"),
   },
@@ -58,6 +63,7 @@ export const designs: Record<KindId, Design> = {
     face: "bagel",
     words: "row",
     toy: "More sprinkles",
+    board: "menu",
     colors: {
       "--back": "#fff0d3",
       "--ink": "#5a2413",
@@ -67,7 +73,7 @@ export const designs: Record<KindId, Design> = {
       "--paper-ink": "#5a2413",
       "--band": "#ff86ab",
       "--band-ink": "#4a1a10",
-      "--pop": "#ff86ab",
+      "--street": "#9fdcd6",
     },
     load: () => import("./scenes/bakery"),
   },
@@ -76,6 +82,7 @@ export const designs: Record<KindId, Design> = {
     face: "shrikhand",
     words: "row",
     toy: "Give it a stir",
+    board: "menu",
     colors: {
       "--back": "#6b3719",
       "--ink": "#fff1d8",
@@ -85,7 +92,7 @@ export const designs: Record<KindId, Design> = {
       "--paper-ink": "#43200f",
       "--band": "#43200f",
       "--band-ink": "#fff1d8",
-      "--pop": "#d9853b",
+      "--street": "#e8a15c",
     },
     load: () => import("./scenes/coffee"),
   },
@@ -94,6 +101,7 @@ export const designs: Record<KindId, Design> = {
     face: "lilita",
     words: "row",
     toy: "Throw the ball",
+    board: "menu",
     colors: {
       "--back": "#1fb3a8",
       "--ink": "#fff4e0",
@@ -103,7 +111,7 @@ export const designs: Record<KindId, Design> = {
       "--paper-ink": "#0b3f3d",
       "--band": "#0b5f5b",
       "--band-ink": "#fff4e0",
-      "--pop": "#ffd23f",
+      "--street": "#ffd23f",
     },
     load: () => import("./scenes/pets"),
   },
@@ -112,6 +120,7 @@ export const designs: Record<KindId, Design> = {
     face: "instrument",
     words: "middle",
     toy: "Breathe with it",
+    board: "steps",
     colors: {
       "--back": "#eee9dd",
       "--ink": "#24443a",
@@ -121,7 +130,7 @@ export const designs: Record<KindId, Design> = {
       "--paper-ink": "#24443a",
       "--band": "#24443a",
       "--band-ink": "#f8efe2",
-      "--pop": "#e2997c",
+      "--street": "#e2997c",
     },
     load: () => import("./scenes/health"),
   },
@@ -130,6 +139,7 @@ export const designs: Record<KindId, Design> = {
     face: "ultra",
     words: "row",
     toy: "Cut it again",
+    board: "menu",
     colors: {
       "--back": "#ffc52e",
       "--ink": "#1d1310",
@@ -139,7 +149,7 @@ export const designs: Record<KindId, Design> = {
       "--paper-ink": "#1d1310",
       "--band": "#1f4fb0",
       "--band-ink": "#fff8e8",
-      "--pop": "#d8262e",
+      "--street": "#d8262e",
     },
     load: () => import("./scenes/barber"),
   },
@@ -148,6 +158,7 @@ export const designs: Record<KindId, Design> = {
     face: "anton",
     words: "row",
     toy: "Pour another",
+    board: "menu",
     colors: {
       "--back": "#fff5dc",
       "--ink": "#fff5dc",
@@ -158,7 +169,8 @@ export const designs: Record<KindId, Design> = {
       "--paper-ink": "#2c1204",
       "--band": "#2c1204",
       "--band-ink": "#fff5dc",
-      "--pop": "#f0a01f",
+      "--street": "#f0a01f",
+      "--front": "#a45f2a",
     },
     load: () => import("./scenes/bar"),
   },
@@ -167,6 +179,7 @@ export const designs: Record<KindId, Design> = {
     face: "bricolage",
     words: "row",
     toy: "Type it again",
+    board: "steps",
     colors: {
       "--back": "#eceef0",
       "--ink": "#15171c",
@@ -176,7 +189,7 @@ export const designs: Record<KindId, Design> = {
       "--paper-ink": "#15171c",
       "--band": "#15171c",
       "--band-ink": "#ffffff",
-      "--pop": "#ff5a1f",
+      "--street": "#ff5a1f",
     },
     load: () => import("./scenes/startup"),
   },
@@ -185,6 +198,7 @@ export const designs: Record<KindId, Design> = {
     face: "rozha",
     words: "row",
     toy: "Another bunch",
+    board: "menu",
     colors: {
       "--back": "#103b2e",
       "--ink": "#fff2e3",
@@ -192,9 +206,9 @@ export const designs: Record<KindId, Design> = {
       "--on-button": "#103b2e",
       "--paper": "#fff6ec",
       "--paper-ink": "#103b2e",
-      "--band": "#e2304f",
+      "--band": "#dc2a4a",
       "--band-ink": "#ffffff",
-      "--pop": "#ffb0c5",
+      "--street": "#ffb0c5",
     },
     load: () => import("./scenes/flowers"),
   },
@@ -204,6 +218,7 @@ export const designs: Record<KindId, Design> = {
     more: ["nunito"],
     words: "row",
     toy: "Take the picture",
+    board: "tiles",
     colors: {
       "--back": "#a8578f",
       "--ink": "#fffaf0",
@@ -213,7 +228,7 @@ export const designs: Record<KindId, Design> = {
       "--paper-ink": "#2a0f33",
       "--band": "#321338",
       "--band-ink": "#fff0dc",
-      "--pop": "#f27f6c",
+      "--street": "#f27f6c",
     },
     load: () => import("./scenes/photo"),
   },
@@ -222,6 +237,7 @@ export const designs: Record<KindId, Design> = {
     face: "anton",
     words: "row",
     toy: "Add a plate",
+    board: "tiles",
     colors: {
       "--back": "#121316",
       "--ink": "#ffffff",
@@ -231,7 +247,7 @@ export const designs: Record<KindId, Design> = {
       "--paper-ink": "#121316",
       "--band": "#d6ff3f",
       "--band-ink": "#121316",
-      "--pop": "#e4312b",
+      "--street": "#e4312b",
     },
     load: () => import("./scenes/gym"),
   },
@@ -240,6 +256,7 @@ export const designs: Record<KindId, Design> = {
     face: "nunito",
     words: "row",
     toy: "Lights off",
+    board: "rows",
     colors: {
       "--back": "#0d1a3a",
       "--ink": "#fff4d8",
@@ -249,7 +266,7 @@ export const designs: Record<KindId, Design> = {
       "--paper-ink": "#0d1a3a",
       "--band": "#ffb13d",
       "--band-ink": "#0d1a3a",
-      "--pop": "#ffb13d",
+      "--street": "#2f57c9",
     },
     load: () => import("./scenes/electric"),
   },
@@ -258,6 +275,7 @@ export const designs: Record<KindId, Design> = {
     face: "nunito",
     words: "row",
     toy: "Turn it off",
+    board: "rows",
     colors: {
       "--back": "#b9e8dc",
       "--ink": "#ffffff",
@@ -268,7 +286,7 @@ export const designs: Record<KindId, Design> = {
       "--paper-ink": "#0b3d4a",
       "--band": "#0c5596",
       "--band-ink": "#ffffff",
-      "--pop": "#ffcf1f",
+      "--street": "#ffcf1f",
     },
     load: () => import("./scenes/plumbing"),
   },
@@ -277,6 +295,7 @@ export const designs: Record<KindId, Design> = {
     face: "dela",
     words: "row",
     toy: "Let it grow back",
+    board: "rows",
     colors: {
       "--back": "#226b32",
       "--ink": "#ffffff",
@@ -286,7 +305,7 @@ export const designs: Record<KindId, Design> = {
       "--paper-ink": "#12351c",
       "--band": "#d3e86b",
       "--band-ink": "#12351c",
-      "--pop": "#e5322d",
+      "--street": "#9fdcf5",
     },
     load: () => import("./scenes/lawn"),
   },
@@ -295,6 +314,7 @@ export const designs: Record<KindId, Design> = {
     face: "paytone",
     words: "row",
     toy: "Soap it up",
+    board: "rows",
     colors: {
       "--back": "#ffffff",
       "--ink": "#0b1f6b",
@@ -304,7 +324,7 @@ export const designs: Record<KindId, Design> = {
       "--paper-ink": "#0b1f6b",
       "--band": "#c3f1ff",
       "--band-ink": "#0b1f6b",
-      "--pop": "#ff5a36",
+      "--street": "#ff5a36",
     },
     load: () => import("./scenes/cleaning"),
   },
@@ -313,6 +333,7 @@ export const designs: Record<KindId, Design> = {
     face: "alfa",
     words: "row",
     toy: "Give it a shake",
+    board: "rows",
     colors: {
       "--back": "#ffc224",
       "--ink": "#201a12",
@@ -322,7 +343,7 @@ export const designs: Record<KindId, Design> = {
       "--paper-ink": "#201a12",
       "--band": "#201a12",
       "--band-ink": "#ffc224",
-      "--pop": "#d2432b",
+      "--street": "#d2432b",
     },
     load: () => import("./scenes/handy"),
   },
@@ -331,6 +352,7 @@ export const designs: Record<KindId, Design> = {
     face: "alfa",
     words: "row",
     toy: "Pull the tablecloth",
+    board: "menu",
     colors: {
       "--back": "#173d2b",
       "--ink": "#fff6e6",
@@ -340,7 +362,7 @@ export const designs: Record<KindId, Design> = {
       "--paper-ink": "#173d2b",
       "--band": "#d92f22",
       "--band-ink": "#ffffff",
-      "--pop": "#d92f22",
+      "--street": "#ffc94d",
     },
     load: () => import("./scenes/restaurant"),
   },
@@ -349,6 +371,7 @@ export const designs: Record<KindId, Design> = {
     face: "lilita",
     words: "left",
     toy: "Take a slice",
+    board: "menu",
     colors: {
       "--back": "#0f5a36",
       "--ink": "#fff3da",
@@ -358,7 +381,7 @@ export const designs: Record<KindId, Design> = {
       "--paper-ink": "#0a3f25",
       "--band": "#cf3325",
       "--band-ink": "#fff8ea",
-      "--pop": "#ffcb55",
+      "--street": "#ffcb55",
     },
     load: () => import("./scenes/pizza"),
   },
@@ -367,16 +390,17 @@ export const designs: Record<KindId, Design> = {
     face: "grandstander",
     words: "row",
     toy: "Knock them over",
+    board: "steps",
     colors: {
       "--back": "#c3e8ff",
       "--ink": "#1b2a63",
-      "--button": "#ee3b34",
+      "--button": "#e0302a",
       "--on-button": "#ffffff",
       "--paper": "#fffdf5",
       "--paper-ink": "#1b2a63",
-      "--band": "#2f7df0",
+      "--band": "#1f69dc",
       "--band-ink": "#ffffff",
-      "--pop": "#ffc21c",
+      "--street": "#ffc21c",
     },
     load: () => import("./scenes/school"),
   },
@@ -386,6 +410,7 @@ export const designs: Record<KindId, Design> = {
     more: ["anton", "shrikhand", "rozha", "archivo", "chango", "caveatBrush", "alfa", "bungee", "luckiest"],
     words: "row",
     toy: "Shuffle it",
+    board: "tiles",
     colors: {
       "--back": "#2438ff",
       "--ink": "#ffffff",
@@ -395,7 +420,7 @@ export const designs: Record<KindId, Design> = {
       "--paper-ink": "#16161c",
       "--band": "#ff4fa3",
       "--band-ink": "#16161c",
-      "--pop": "#2438ff",
+      "--street": "#2438ff",
     },
     load: () => import("./scenes/youth"),
   },
@@ -404,17 +429,18 @@ export const designs: Record<KindId, Design> = {
     face: "paytone",
     words: "row",
     toy: "Do the wave",
+    board: "tiles",
     colors: {
       "--back": "#ffcf33",
       "--ink": "#ffffff",
       "--menu": "#0d3f47",
-      "--button": "#ee5a3c",
+      "--button": "#f56e52",
       "--on-button": "#0b2f36",
       "--paper": "#fffdf6",
       "--paper-ink": "#0d3f47",
       "--band": "#ffcf33",
       "--band-ink": "#0d3f47",
-      "--pop": "#ee5a3c",
+      "--street": "#9ad7cd",
     },
     load: () => import("./scenes/nonprofit"),
   },
@@ -423,6 +449,7 @@ export const designs: Record<KindId, Design> = {
     face: "gloock",
     words: "row",
     toy: "Change the color",
+    board: "menu",
     colors: {
       "--back": "#ffd5cf",
       "--ink": "#4a0d17",
@@ -433,7 +460,7 @@ export const designs: Record<KindId, Design> = {
       "--paper-ink": "#4a0d17",
       "--band": "#b64f1a",
       "--band-ink": "#fff3ea",
-      "--pop": "#b64f1a",
+      "--street": "#f6b8a2",
     },
     load: () => import("./scenes/salon"),
   },
@@ -442,6 +469,7 @@ export const designs: Record<KindId, Design> = {
     face: "modak",
     words: "row",
     toy: "Next color",
+    board: "menu",
     colors: {
       "--back": "#ffc3dc",
       "--ink": "#4d0626",
@@ -451,7 +479,7 @@ export const designs: Record<KindId, Design> = {
       "--paper-ink": "#4d0626",
       "--band": "#e3062e",
       "--band-ink": "#ffffff",
-      "--pop": "#5b2ad0",
+      "--street": "#5b2ad0",
     },
     load: () => import("./scenes/nails"),
   },
@@ -460,6 +488,7 @@ export const designs: Record<KindId, Design> = {
     face: "nunito",
     words: "row",
     toy: "Say ahh",
+    board: "tiles",
     colors: {
       "--back": "#8fe8cf",
       "--ink": "#07473f",
@@ -469,7 +498,7 @@ export const designs: Record<KindId, Design> = {
       "--paper-ink": "#07473f",
       "--band": "#e11d36",
       "--band-ink": "#ffffff",
-      "--pop": "#2b5cf0",
+      "--street": "#2b5cf0",
     },
     load: () => import("./scenes/dentist"),
   },
@@ -478,6 +507,7 @@ export const designs: Record<KindId, Design> = {
     face: "caprasimo",
     words: "row",
     toy: "New season",
+    board: "menu",
     colors: {
       "--back": "#cdbdf5",
       "--ink": "#25124f",
@@ -487,7 +517,7 @@ export const designs: Record<KindId, Design> = {
       "--paper-ink": "#25124f",
       "--band": "#ffc52e",
       "--band-ink": "#25124f",
-      "--pop": "#e8371f",
+      "--street": "#cdbdf5",
     },
     load: () => import("./scenes/shop"),
   },
@@ -496,6 +526,7 @@ export const designs: Record<KindId, Design> = {
     face: "bevan",
     words: "row",
     toy: "Start the tractor",
+    board: "menu",
     colors: {
       "--back": "#2a5c2f",
       "--ink": "#fff6e0",
@@ -506,7 +537,7 @@ export const designs: Record<KindId, Design> = {
       "--paper-ink": "#1f3a22",
       "--band": "#c4281c",
       "--band-ink": "#fff6e0",
-      "--pop": "#f0b429",
+      "--street": "#f0b429",
     },
     load: () => import("./scenes/farm"),
   },
@@ -515,6 +546,7 @@ export const designs: Record<KindId, Design> = {
     face: "staatliches",
     words: "row",
     toy: "Build it again",
+    board: "rows",
     colors: {
       "--back": "#0e1c3f",
       "--ink": "#ffffff",
@@ -524,7 +556,7 @@ export const designs: Record<KindId, Design> = {
       "--paper-ink": "#0e1c3f",
       "--band": "#1749c9",
       "--band-ink": "#ffffff",
-      "--pop": "#ffd21f",
+      "--street": "#ffd21f",
     },
     load: () => import("./scenes/builder"),
   },
@@ -533,17 +565,18 @@ export const designs: Record<KindId, Design> = {
     face: "racing",
     words: "row",
     toy: "Take it apart",
+    board: "rows",
     colors: {
       "--back": "#cdeefb",
       "--ink": "#ffffff",
       "--menu": "#17324a",
-      "--button": "#e8361f",
+      "--button": "#dc2d17",
       "--on-button": "#ffffff",
       "--paper": "#f6fcff",
       "--paper-ink": "#17324a",
-      "--band": "#e8361f",
+      "--band": "#dc2d17",
       "--band-ink": "#ffffff",
-      "--pop": "#ffcf33",
+      "--street": "#ffcf33",
     },
     load: () => import("./scenes/auto"),
   },
@@ -552,6 +585,7 @@ export const designs: Record<KindId, Design> = {
     face: "dela",
     words: "row",
     toy: "Warm it up",
+    board: "rows",
     colors: {
       "--back": "#1c5ee0",
       "--ink": "#ffffff",
@@ -561,7 +595,7 @@ export const designs: Record<KindId, Design> = {
       "--paper-ink": "#0a2a6b",
       "--band": "#ff6a14",
       "--band-ink": "#2a0d00",
-      "--pop": "#ff6a14",
+      "--street": "#bfe3ff",
     },
     load: () => import("./scenes/heating"),
   },
@@ -570,6 +604,7 @@ export const designs: Record<KindId, Design> = {
     face: "dmSerif",
     words: "left",
     toy: "Turn on the lights",
+    board: "tiles",
     colors: {
       "--back": "#171238",
       "--ink": "#fff0d2",
@@ -579,7 +614,7 @@ export const designs: Record<KindId, Design> = {
       "--paper-ink": "#241a4d",
       "--band": "#e8674a",
       "--band-ink": "#1c0f33",
-      "--pop": "#e8432e",
+      "--street": "#ffd257",
     },
     load: () => import("./scenes/realty"),
   },
@@ -588,6 +623,7 @@ export const designs: Record<KindId, Design> = {
     face: "cinzel",
     words: "row",
     toy: "Back to stone",
+    board: "rows",
     colors: {
       "--back": "#1c2a24",
       "--ink": "#f6efe0",
@@ -598,7 +634,7 @@ export const designs: Record<KindId, Design> = {
       "--paper-ink": "#1c2a24",
       "--band": "#1c2a24",
       "--band-ink": "#f6efe0",
-      "--pop": "#c9a24a",
+      "--street": "#c9a24a",
     },
     load: () => import("./scenes/office"),
   },
@@ -607,6 +643,7 @@ export const designs: Record<KindId, Design> = {
     face: "limelight",
     words: "row",
     toy: "Encore",
+    board: "tiles",
     colors: {
       "--back": "#17072e",
       "--ink": "#fff3d6",
@@ -616,7 +653,7 @@ export const designs: Record<KindId, Design> = {
       "--paper-ink": "#2a0b3f",
       "--band": "#b80d24",
       "--band-ink": "#fff3d6",
-      "--pop": "#ffd35c",
+      "--street": "#ffd35c",
     },
     load: () => import("./scenes/events"),
   },
@@ -626,6 +663,7 @@ export const designs: Record<KindId, Design> = {
     more: ["lily", "kalam"],
     words: "row",
     toy: "Turn it over",
+    board: "tiles",
     colors: {
       "--back": "#17857f",
       "--ink": "#ffffff",
@@ -635,7 +673,7 @@ export const designs: Record<KindId, Design> = {
       "--paper-ink": "#0b3f3c",
       "--band": "#d3232f",
       "--band-ink": "#ffffff",
-      "--pop": "#ffc63b",
+      "--street": "#ffc63b",
     },
     load: () => import("./scenes/inn"),
   },
@@ -644,6 +682,7 @@ export const designs: Record<KindId, Design> = {
     face: "abril",
     words: "row",
     toy: "Flip the sign",
+    board: "rows",
     colors: {
       "--back": "#0d4435",
       "--ink": "#fff3da",
@@ -651,9 +690,9 @@ export const designs: Record<KindId, Design> = {
       "--on-button": "#07291f",
       "--paper": "#fffaf0",
       "--paper-ink": "#0d3529",
-      "--band": "#d2392a",
+      "--band": "#c93224",
       "--band-ink": "#fff3da",
-      "--pop": "#e6c06a",
+      "--street": "#e6c06a",
     },
     load: () => import("./scenes/other"),
   },

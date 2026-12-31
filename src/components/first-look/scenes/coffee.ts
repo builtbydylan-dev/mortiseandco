@@ -23,6 +23,7 @@ const coffee: MakeScene = ({ name, font }) => {
   let shades: Uint32Array;
   let clock = 0;
   let whirl = 0;
+  let rim: CanvasGradient;
   let spoon = { x: 0, y: 0, tilt: 0 };
   let bubbles: { x: number; y: number; r: number; at: number }[] = [];
 
@@ -81,7 +82,7 @@ const coffee: MakeScene = ({ name, font }) => {
     fit(next) {
       room = next;
       const { free, narrow, w, h } = room;
-      const size = Math.min(1, Math.sqrt(DOTS / (w * h)));
+      const size = Math.min(1, Math.sqrt((DOTS * room.effort) / (w * h)));
       [canvas, pen] = sheet(w * size, h * size);
       image = pen.createImageData(canvas.width, canvas.height);
       dots = new Uint32Array(image.data.buffer);
@@ -106,6 +107,16 @@ const coffee: MakeScene = ({ name, font }) => {
         at: roll() * TAU,
       }));
       whirl = 0.5;
+      // In the shade of the cup's rim at the top and the bottom. The words are there, and cream drifts under them.
+      const [dark, clear] = ["rgba(38,17,7,.86)", "rgba(38,17,7,0)"];
+      rim = blend(on.createLinearGradient(0, 0, 0, h), [
+        [0, "rgba(38,17,7,.7)"],
+        [free.y / h, "rgba(38,17,7,.5)"],
+        [Math.min(0.4, (free.y * 1.7) / h), clear],
+        [Math.max(0.5, room.words.y / h - 0.13), clear],
+        [Math.min(1, room.words.y / h - 0.01), dark],
+        [1, "rgba(38,17,7,.95)"],
+      ]);
     },
     step({ now, dt, hand }) {
       clock = now;
@@ -137,12 +148,14 @@ const coffee: MakeScene = ({ name, font }) => {
         disc(to, x - r * 0.3, up - r * 0.3, r * 0.22, "rgba(255,246,226,.9)");
       }
       stir(to, Math.min(w, h) * (room.narrow ? 0.17 : 0.12));
+      to.fillStyle = rim;
+      to.fillRect(0, 0, w, h);
     },
     tap: (x, y) => fluid.whirl(x / cell, y / cell, 5, (Math.min(room.w, room.h) * 0.16) / cell),
     play: () => void (whirl = 1.7),
   };
 
-  /** Every dot shows the part of the picture that has drifted to it. */
+  /** Every dot shows the part of the picture that has drifted to it. There are a lot of them, so this is kept plain. */
   function paint() {
     const [w, h] = [canvas.width, canvas.height];
     const { columns, rows, awayX, awayY } = fluid;
@@ -165,24 +178,26 @@ const coffee: MakeScene = ({ name, font }) => {
         let sy = y + acrossY[c] + (acrossY[c + 1] - acrossY[c]) * fx;
         sx = sx < 0 ? 0 : sx > w - 2 ? w - 2 : sx;
         sy = sy < 0 ? 0 : sy > h - 2 ? h - 2 : sy;
-        const [ix, iy] = [sx | 0, sy | 0];
-        const [px, py] = [sx - ix, sy - iy];
+        const ix = sx | 0;
+        const iy = sy | 0;
+        const px = sx - ix;
         const s = iy * w + ix;
-        const cream =
-          (foam[s] * (1 - px) + foam[s + 1] * px) * (1 - py) + (foam[s + w] * (1 - px) + foam[s + w + 1] * px) * py;
+        const above = foam[s] + (foam[s + 1] - foam[s]) * px;
+        const below = foam[s + w] + (foam[s + w + 1] - foam[s + w]) * px;
+        const cream = above + (below - above) * (sy - iy);
         dots[at] = shades[brew[s] * FOAM + (cream | 0)];
       }
     }
     pen.putImageData(image, 0, 0);
   }
 
-  /** The spoon: its bowl under the surface at the hand, its handle out of the picture at the lower right. */
+  /** The spoon: its bowl under the surface at the hand, its handle out of the picture at the upper right. */
   function stir(to: Pen, size: number) {
     const { x, y, tilt } = spoon;
     const draw = () => {
       to.fillStyle = "rgba(36,14,5,.3)";
       to.beginPath();
-      to.ellipse(6, 10, size * 0.42, size * 0.6, 0, 0, TAU);
+      to.ellipse(-11, 0, size * 0.42, size * 0.6, 0, 0, TAU);
       to.fill();
       to.fillStyle = blend(to.createLinearGradient(-size * 0.4, 0, size * 0.4, 0), ["#93603a", "#d3a778", "#7d4b29"]);
       to.beginPath();
@@ -195,7 +210,7 @@ const coffee: MakeScene = ({ name, font }) => {
       handle.lineTo(size * 0.17, long);
       handle.lineTo(-size * 0.17, long);
       handle.closePath();
-      put(to, 16, 8, () => {
+      put(to, -15, -3, () => {
         to.fillStyle = "rgba(36,14,5,.28)";
         to.fill(handle);
       });
@@ -203,7 +218,7 @@ const coffee: MakeScene = ({ name, font }) => {
       to.fillStyle = blend(to.createLinearGradient(-size * 0.13, 0, size * 0.13, 0), steel);
       to.fill(handle);
     };
-    put(to, x, y, draw, { turn: -0.72 + tilt });
+    put(to, x, y, draw, { turn: -2.42 + tilt });
   }
 };
 

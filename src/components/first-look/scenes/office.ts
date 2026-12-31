@@ -102,14 +102,17 @@ const office: MakeScene = ({ name, font }) => {
         const at = y * width + x;
         const dx = lx - x;
         const near = 1 / Math.sqrt(dx * dx + dy * dy + lz * lz);
-        const [nx, ny] = [across[at], down[at]];
+        const nx = across[at];
+        const ny = down[at];
         const nz = Math.sqrt(1 - nx * nx - ny * ny);
         let bright = (dx * nx + dy * ny + lz * nz) * near;
         bright = bright < 0 ? 0 : bright;
         const fall = 0.62 + 0.52 * lz * near;
         const cut = deep[at];
         const shade = (0.44 + 0.72 * bright * fall) * tone[at] * (1 - cut * 0.34);
-        let [r, g, b] = [240 * shade, 232 * shade, 217 * shade];
+        let r = 240 * shade;
+        let g = 232 * shade;
+        let b = 217 * shade;
         if (cut > 0.04 && x < front) {
           const much = Math.min(1, cut * 6) * Math.min(1, (front - x) / 60);
           const shine = bright ** 14 * 150;
@@ -127,7 +130,7 @@ const office: MakeScene = ({ name, font }) => {
     fit(next) {
       room = next;
       const { free, narrow, w, h } = room;
-      const small = Math.min(1, Math.sqrt(DOTS / (w * h)));
+      const small = Math.min(1, Math.sqrt((DOTS * room.effort) / (w * h)));
       [stone, on] = sheet(w, h, small);
       image = on.createImageData(stone.width, stone.height);
       pixels = new Uint32Array(image.data.buffer);

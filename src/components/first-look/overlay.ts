@@ -37,7 +37,7 @@ export function drawOverlay(design: Design, words: Words, toy: string, w: number
   pen.font = font(600, LINE);
   const lines = balance(pen, words.line, LINE * 21);
   const tall = lines.length * LINE * 1.32;
-  const pills = words.buttons.map((label) => pill(pen, label, BUTTON, { border: 2.5 }));
+  const pills = words.buttons.map((label) => pill(pen, label, BUTTON, { border: 2 }));
   pen.font = font(700, BUTTON);
   const toyWide = pen.measureText(toy).width;
   const does = pills[0].wide + BUTTON * 0.7 + pills[1].wide + BUTTON * 1.5 + toyWide;

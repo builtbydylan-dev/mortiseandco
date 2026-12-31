@@ -244,6 +244,10 @@ const auto: MakeScene = ({ name, font }) => {
   let speed = 900;
   let apart = false;
   let entered = 0;
+  /** How far apart the whole car is. The name moves up for the roof, and a car in a narrow window gets smaller. */
+  const opened = new Spring(0, 62, 12);
+  let up = 1;
+  let small = 1;
   const loose = PARTS.map(() => new Spring(0, 62, 9.5));
 
   return {
@@ -263,6 +267,8 @@ const auto: MakeScene = ({ name, font }) => {
       write(pen, letters, "fill", -size * 0.05, size * 0.05);
       pen.fillStyle = "#e8361f";
       write(pen, letters);
+      small = Math.min(1, (w * 0.98) / (1150 * u));
+      up = clamp((ground - 455 * u * small - letters.box.y) / letters.box.h, 0.4, 1);
       entered = 0;
     },
     step({ now, dt, hand }) {
@@ -270,6 +276,8 @@ const auto: MakeScene = ({ name, font }) => {
       entered = Math.min(1, entered + dt / 1.25);
       speed += ((apart ? 0 : 420) - speed) * Math.min(1, dt * 2.4);
       spin += ((speed * (entered < 1 ? 2.4 : 1)) / 62) * dt;
+      opened.to = apart ? 1 : 0;
+      opened.step(dt);
       const [hx, hy] = [(hand.x - room.w / 2) / u, (hand.y - ground) / u];
       loose.forEach((spring, i) => {
         const { at, to } = PARTS[i];
@@ -289,7 +297,8 @@ const auto: MakeScene = ({ name, font }) => {
       pen.fillRect(0, ground, w, h);
       pen.fillStyle = "#ffffff";
       for (let x = -side, i = 0; x < w + side; x += side, i++) if (i % 2) pen.fillRect(x, ground, side, 15 * u);
-      pen.drawImage(title, 0, 0, w, h);
+      const { box } = letters;
+      put(pen, w / 2, box.y, () => pen.drawImage(title, -w / 2, -box.y, w, h), { size: lerp(1, up, opened.at) });
 
       const drive = 1 - (1 - entered) ** 3;
       const x = lerp(-w * 0.5 - 500 * u, w / 2, drive);
@@ -348,7 +357,7 @@ const auto: MakeScene = ({ name, font }) => {
             pen.globalAlpha = 1;
           });
         },
-        { size: u },
+        { size: u * lerp(1, small, opened.at) },
       );
     },
     tap(x, y) {

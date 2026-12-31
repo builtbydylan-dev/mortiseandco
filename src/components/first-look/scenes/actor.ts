@@ -13,11 +13,12 @@ export async function cast({ face, more = [], load }: Design, name: string): Pro
 }
 
 /** The room in a picture of this size, with a menu that ends at `menu` and the sentence and buttons at `words`. */
-export function roomFor(w: number, h: number, menu: number, words: Box, scale: number): Room {
+export function roomFor(w: number, h: number, menu: number, words: Box, scale: number, effort = 1): Room {
   const side = w > 820 ? w * 0.044 : 20;
   const gap = Math.min(w, h) * 0.028;
-  const free = { x: side, y: menu, w: w - side * 2, h: words.y - gap - menu };
-  return { w, h, free, words, scale, narrow: w < h * 0.95 };
+  // Even in a window that has hardly any room, there has to be something to draw in.
+  const free = { x: side, y: menu, w: Math.max(120, w - side * 2), h: Math.max(80, words.y - gap - menu) };
+  return { w, h, free, words, scale, effort, narrow: w < h * 0.95 };
 }
 
 /** Seconds after the last touch before the hand goes for a stroll. */

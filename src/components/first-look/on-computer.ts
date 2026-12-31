@@ -52,7 +52,7 @@ async function bringToLife(name: string, kind: KindId, phone: boolean): Promise<
   const { width, height } = SCREEN;
   const scale = phone ? 0.625 : 1;
   const over = drawOverlay(design, kinds[kind], design.toy, width, height, scale);
-  const room = roomFor(width, height, over.menu, over.box, scale);
+  const room = roomFor(width, height, over.menu, over.box, scale, scale);
   const hand = createHand(room);
   const [picture, pen] = sheet(width, height, scale);
   await breathe();

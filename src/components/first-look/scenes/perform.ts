@@ -31,6 +31,8 @@ export async function perform(
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const tooSlow = createPace();
   let sharpness = 2;
+  /** Phones have plenty of dots and less to work them out with. */
+  let effort = window.matchMedia("(pointer: coarse)").matches ? 0.75 : 1;
   let room = measure();
   const hand = createHand(room);
   let request = 0;
@@ -47,7 +49,7 @@ export async function perform(
     };
     const menu = part("menu");
     const scale = Math.min(window.devicePixelRatio || 1, sharpness, Math.sqrt(ENOUGH / (w * h)));
-    return roomFor(w, h, menu.y + menu.h, part("words"), scale);
+    return roomFor(w, h, menu.y + menu.h, part("words"), scale, effort);
   }
 
   function fit(next: Room) {
@@ -87,6 +89,7 @@ export async function perform(
     if (dt <= 0) return;
     if (tooSlow(now) && room.scale > 0.7) {
       sharpness = room.scale * 0.75;
+      effort *= 0.75;
       refit();
     }
     move(dt);
