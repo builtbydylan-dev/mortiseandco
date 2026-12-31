@@ -112,6 +112,16 @@
 ::view-transition-new(.surface) {
   animation: appear 0.45s ease-out both;
 }
+/* In a wide window the screen shows about the same page, only larger. So it comes up right on top of that first, and
+   then settles into place. */
+@media (min-aspect-ratio: 3 / 2) and (width > 820px) {
+  ::view-transition-new(.surface) {
+    transform-origin: 50% 0;
+    animation:
+      appear 0.18s linear both,
+      settle 0.6s 0.1s cubic-bezier(0.35, 0, 0.1, 1) both;
+  }
+}
 :root:active-view-transition-type(dive)::view-transition-group(root) {
   opacity: 1 !important; /* React would hide it */
 }
@@ -130,6 +140,11 @@ body:has(.hero-stage[data-opening]) > header {
 @keyframes appear {
   from {
     opacity: 0;
+  }
+}
+@keyframes settle {
+  from {
+    transform: translateY(calc(50vh - 38.5vw)) scale(1.125);
   }
 }
 

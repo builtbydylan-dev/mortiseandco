@@ -80,8 +80,12 @@ export function Hero({
     return () => stage.stop();
   }, [sites, price, stageRef, setFlat]);
 
-  /** Opens the visitor's own website in full size, in one of its looks. */
-  const open = (it: Website, look?: number) => router.push(it.path(look), { transitionTypes: ["dive"] });
+  /** Opens the visitor's own website in full size, in one of its looks. It takes over from the computer's screen, if
+      the page has moved in on that (see "surface" in globals.css). */
+  const open = (it: Website, look?: number) => {
+    const inside = rootRef.current?.hasAttribute("data-opening");
+    router.push(it.path(look), { transitionTypes: inside ? ["dive"] : [] });
+  };
 
   /** Presses one of the computer's keys: ← and → flip through what it's showing, and Enter opens it. */
   const press = (key: Key) => {
