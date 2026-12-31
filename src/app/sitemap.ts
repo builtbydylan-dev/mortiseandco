@@ -8,7 +8,7 @@ import { siteUrl } from "@/lib/site-url";
  * alone when only the looks do. Projects keep their own date in src/content/projects.ts.
  */
 const pages = {
-  "": "2026-12-30",
+  "": "2026-12-31",
   "/services": "2026-12-30",
   "/work": "2026-12-30",
   "/process": "2026-12-30",

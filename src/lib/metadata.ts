@@ -6,7 +6,7 @@ const previewImage = {
   url: "/opengraph-image.png",
   width: 1200,
   height: 630,
-  alt: 'Mortise & Co.: "Solid websites, built right." beside a vintage-style desktop computer covered in stickers, with a client website on its screen.',
+  alt: 'Mortise & Co.: "See your website before you pay." beside a vintage-style desktop computer, with a website on its screen that says "Your name here".',
 };
 
 /**

@@ -6,15 +6,13 @@ import {
   Vector4,
   type WebGLRenderer,
 } from "three";
-import { breathe, drawIcon, loadPicture, makeCanvas, type Fonts } from "@/lib/canvas";
+import { breathe, drawIcon, makeCanvas, type Fonts } from "@/lib/canvas";
 import { STARTUP_LINES, type Screen } from "./player";
-import type { Site } from "./sites";
+import { SCREEN, type Reel } from "./reel";
 
 /* What the computer's screen looks like: the startup lines, the sites rolling by, and the name tag. */
 
-/** The screen in its own pixels. A site's picture is 1280 of these wide. */
-const WIDTH = 1280;
-const HEIGHT = 886;
+const { width: WIDTH, height: HEIGHT } = SCREEN;
 /** The dark bar between two sites as they roll by, as a share of the screen's height. */
 const GAP = 0.09;
 /** The name tag's height, padding and text size, in its own pixels. */
@@ -81,23 +79,10 @@ void main() {
   gl_FragColor = vec4(color, 1.);
 }`;
 
-/** A site's picture: the tall one, the ordinary one if that fails, or just its name on a plain card. */
-async function sitePicture(site: Site, phone: boolean, fonts: Fonts) {
-  try {
-    return await loadPicture(phone ? site.tallSmall : site.tall);
-  } catch {
-    const [card, pen] = makeCanvas(WIDTH, HEIGHT);
-    pen.fillStyle = "#1c1510";
-    pen.fillRect(0, 0, WIDTH, HEIGHT);
-    pen.fillStyle = site.accent;
-    pen.font = `italic 400 90px ${fonts.serif}`;
-    pen.textBaseline = "middle";
-    pen.fillText(site.name, 77, HEIGHT / 2);
-    return card;
-  }
-}
+export function createScreen(renderer: WebGLRenderer, fonts: Fonts) {
+  /** What's on. */
+  let reel: Pick<Reel, "startup" | "sites"> = { startup: [], sites: [] };
 
-export function createScreen(renderer: WebGLRenderer, sites: Site[], fonts: Fonts) {
   // Drawn as they are, like a real screen: no lighting and no color conversion.
   const sharp = <T extends Texture>(texture: T) => {
     texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -109,7 +94,7 @@ export function createScreen(renderer: WebGLRenderer, sites: Site[], fonts: Font
   const startup = sharp(new CanvasTexture(startupCanvas));
   const [tagCanvas, tagPen] = makeCanvas(1024, 128);
   const tag = sharp(new CanvasTexture(tagCanvas));
-  const pictures: Texture[] = [];
+  let pictures: Texture[] = [];
 
   const material = new ShaderMaterial({
     vertexShader: VERTEX,
@@ -134,14 +119,6 @@ export function createScreen(renderer: WebGLRenderer, sites: Site[], fonts: Font
 
   /* ---------- startup ---------- */
 
-  const lines: [text: string, result?: string][] = [
-    ["MORTISE & CO.  WORKSHOP OS 1.0"],
-    ["checking joints", "ok"],
-    ["loading fonts", "ok"],
-    ["loading our work", `${sites.length} sites`],
-    [""],
-    ["press → to skip ahead"],
-  ];
   let painted = "";
 
   /** The first `count` lines and a blinking cursor. Below zero the screen is off. */
@@ -160,9 +137,10 @@ export function createScreen(renderer: WebGLRenderer, sites: Site[], fonts: Font
       pen.font = `500 40px ${fonts.mono}`;
       pen.textBaseline = "top";
       const letter = pen.measureText("0").width;
-      lines.slice(0, shown).forEach(([text, result], i) => {
+      reel.startup.slice(0, shown).forEach(([text, result], i) => {
         const y = 96 + i * 72;
-        pen.fillStyle = i ? "#e9dcc6" : "#f1dcad";
+        // The first line is the computer's name, and one that starts with ">" is what a visitor typed.
+        pen.fillStyle = text.startsWith(">") ? "#d6a957" : i ? "#e9dcc6" : "#f1dcad";
         pen.fillText(text, 84, y);
         if (!result) return;
         pen.fillStyle = "#7d6b57";
@@ -187,18 +165,19 @@ export function createScreen(renderer: WebGLRenderer, sites: Site[], fonts: Font
   function paintTag(index: number) {
     if (index === tagged) return;
     tagged = index;
-    const number = `${String(index + 1).padStart(2, "0")}  `;
+    const { name, accent, number } = reel.sites[index];
+    const start = `${number}  `;
     const y = TAG.height / 2 + 3;
     tagPen.fillStyle = "#17110c";
     tagPen.fillRect(0, 0, 1024, 128);
     tagPen.font = `500 ${TAG.text}px ${fonts.mono}`;
     tagPen.textBaseline = "middle";
     letterWidth = tagPen.measureText("0").width;
-    letters = number.length + sites[index].name.length;
-    tagPen.fillStyle = sites[index].accent;
-    tagPen.fillText(number, TAG.padding, y);
+    letters = start.length + name.length;
+    tagPen.fillStyle = accent;
+    tagPen.fillText(start, TAG.padding, y);
     tagPen.fillStyle = "#f5efe4";
-    tagPen.fillText(sites[index].name, TAG.padding + number.length * letterWidth, y);
+    tagPen.fillText(name, TAG.padding + start.length * letterWidth, y);
     tag.needsUpdate = true;
   }
 
@@ -223,12 +202,21 @@ export function createScreen(renderer: WebGLRenderer, sites: Site[], fonts: Font
   return {
     material,
 
-    /** Loads every site's picture and hands it to the graphics card ahead of time, so rolling never stutters. */
-    async load(phone: boolean) {
-      const loading = sites.map((site) => sitePicture(site, phone, fonts));
-      for (const [i, picture] of loading.entries()) {
-        pictures[i] = sharp(new Texture(await picture));
-        renderer.initTexture(pictures[i]);
+    /**
+     * Changes what's on: the startup lines right away, and every site's picture once it has loaded. They're
+     * handed to the graphics card ahead of time, so rolling never stutters. Rejects if they can't be loaded.
+     */
+    async load(next: Reel, phone: boolean) {
+      reel = next;
+      painted = "";
+      tagged = -1;
+      for (const old of pictures) old.dispose();
+      const own: Texture[] = (pictures = []);
+      for (const picture of await next.pictures(phone)) {
+        if (own !== pictures) return; // something else is on by now
+        const texture = sharp(new Texture(picture));
+        renderer.initTexture(texture);
+        own.push(texture);
         await breathe();
       }
     },

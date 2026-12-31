@@ -17,7 +17,8 @@ Open http://localhost:3000. Without a Resend key, contact form submissions are p
 
 | Page | What's on it |
 | --- | --- |
-| `/` | The homepage: a 3D computer that flips through our work, then a quick tour of everything below |
+| `/` | The homepage: a 3D computer that flips through our work, and puts up a website with the visitor's name on it when they type one. Then a quick tour of everything below |
+| `/first-look` | That website in full size: three looks to flip through, and a form for anyone who wants to keep it (see "First looks" below). Kept out of search results and the sitemap |
 | `/services` | An adding machine that works out what a project starts at, then services and prices, who we build for, the extras, how it works and pricing questions |
 | `/work` | The projects as books on a turning shelf, then side by side, with a page for each one at `/work/<slug>` (the goal, what we built, the phone view) |
 | `/process` | A whole project on one board, showing who does what, and what we'll need from the client as a list to tick off |
@@ -68,13 +69,41 @@ On the inner pages:
 
 The blank book at the end of the shelf is `yours`, in the same file.
 
+## First looks
+
+"See your website before you pay." Someone types the name of their church or business on the homepage, the computer starts up with a website that has that name on it, and the page moves in and opens it in full size at `/first-look`. The words and pictures on it are stand-ins, and the bar at the bottom says so. **Keep it** opens a short form that reaches you the same way the contact form does, with a link to what they were looking at.
+
+You can also make one for somebody and send them the link. Only the name is needed:
+
+```
+https://www.mortiseandco.com/first-look?name=Cedar+Hollow+Church&kind=church&look=bright
+```
+
+- `kind` is `church`, `food`, `trades`, `beauty` or `other`. Without it, we go by the name.
+- `look` is `sunrise` (the first one), `bright` or `roadside`.
+- `&keep` at the end opens the form right away.
+
+Everything is in `src/components/first-look/`:
+
+- **`kinds.ts`** has the stand-in words for each kind of place, and the words in a name that give the kind away ("chapel", "plumbing"). Add to those when the wrong picture comes up.
+- **`looks.ts`** has the three looks and their colors. How they're laid out is in `look.tsx` and `look.module.css`, and their drawings in `scenes.tsx`, `buildings.tsx` and `rounds.tsx`.
+- **`fit.ts`** makes a name fit, from "Joy" to "First Presbyterian Church of Northeast Ohio" (`name.ts` tidies it up first).
+- **`viewer.tsx`** is the page around it, with the bar, and **`keep.tsx`** is the form. Its prices come from `services.ts`.
+
+The computer shows pictures of the looks, in `public/looks/`, with the name drawn on top. After changing how a look is drawn, its words or its colors, take them again:
+
+```bash
+npm run build && npm start
+node scripts/looks.mjs http://localhost:3000
+```
+
 ## Brand
 
 - **Look:** editorial and plain-spoken, with a few things done by hand. A warm white page, large serif headings, real client sites up front (on an old computer), and a ruled 12-column grid: each section opens with a thin rule, a small label on the left and the heading beside it (`SectionHead` in `src/components/ui.tsx`). Lists are ruled rows with short brass dashes rather than cards or check marks.
-- **Hand-drawn marks** (`src/components/marks.tsx`): one word in each page title gets a marker underline or a loose circle (`mark` on `PageHero`), plus "Solid" in the hero, the "$500" price, "Dylan" and "project" in the contact headings. There are two short handwritten notes, and Dylan's photo is a taped instant photo.
+- **Hand-drawn marks** (`src/components/marks.tsx`): one word in each page title gets a marker underline or a loose circle (`mark` on `PageHero`), plus the "$500" price, "Dylan" and "project" in the contact headings. There are two short handwritten notes, and Dylan's photo is a taped instant photo.
 - **Color blocks:** a tilted honey band of services across the top of the walnut "What we do" section, honey for the process steps, walnut for the contact section and the closing "Have a project in mind?" band. Solid buttons sit on a brass edge and press in when clicked.
 - **Colors** (Walnut & Brass) are Tailwind tokens at the top of `src/app/globals.css`: page `#faf7f2`, walnut `#5b3a26` (buttons and the walnut sections), brass `#b0843a` (marks and details), honey `#f1dcad` (the band, process and highlights), ink `#1c1510` (the work section and footer).
-- **Type:** Fraunces (serif) for headings and the wordmark, Libre Franklin for text, buttons and labels, Caveat for the handwritten notes, Geist Mono for anything the computer "types". All four are self-hosted in `src/app/fonts/`.
+- **Type:** Fraunces (serif) for headings and the wordmark, Libre Franklin for text, buttons and labels, Caveat for the handwritten notes, Geist Mono for anything the computer "types". They're self-hosted in `src/app/fonts/`, along with four more that only the first looks use, so those don't look like our own site: Young Serif, Caprasimo, Big Shoulders and Figtree.
 - **Logo:** "The Joint", two pieces that fit together. `LogoMark` and `Wordmark` in `src/components/ui.tsx` draw it in code (it also separates the items in the moving band); the browser-tab icon is `src/app/icon.svg`. Google and phones can't use an SVG, so `node scripts/icons.mjs` draws the other icons from it: run it again if the logo changes.
 
 ## Email signature
@@ -83,7 +112,7 @@ The blank book at the end of the shelf is `yours`, in the same file.
 
 ## Motion
 
-- **Hero:** a 3D computer that starts up and flips through the projects by itself (`src/components/computer/`, see below).
+- **Hero:** a 3D computer that starts up and flips through the projects by itself, until someone types a name (`src/components/computer/`, see below). Then it turns to face them, and the page moves in through its screen onto their first look.
 - **Work:** on large screens the section pins and the projects slide sideways as you scroll (`work-gallery.tsx`). On phones it's a simple list.
 - **Hand-drawn marks** draw themselves in: in page titles once the words have landed, everywhere else the first time they scroll into view (`reveal.tsx` marks them as seen). The "they look you up." underline draws as that part of the statement lights up.
 - **Globe** (`globe.tsx`): the projects on a globe that turns slowly and can be spun. Picking one opens it in the library.
@@ -91,7 +120,7 @@ The blank book at the end of the shelf is `yours`, in the same file.
 - **View label:** with a mouse, a round "View" label follows the pointer over project screenshots (`cursor-label.tsx`; anything with `data-cursor="View"`).
 - **Smaller touches:** the services band drifts across the page, the "What we do" statement lights up word by word as you scroll, project screenshots open up as they come into view, the process line draws itself, and the numbers beside the globe roll like an old counter (`rolling-number.tsx`).
 
-All of it respects "reduce motion": those visitors see a still page with everything fully visible (marks drawn, no View label, a computer that only changes sites when they press a key). Without JavaScript the marks are simply there.
+All of it respects "reduce motion": those visitors see a still page with everything fully visible (marks drawn, no View label, a computer that only changes sites when they press a key, and a first look that opens right away). Without JavaScript the marks are simply there.
 
 ### The inner pages
 
@@ -120,13 +149,14 @@ Use `rooms` for the About page, `lift` for the 404 page, or nothing for all thre
 
 - It browses by itself: a site sits for a moment, scrolls down, and the next one rolls up. The times are at the top of `player.ts`. Scrolling the page turns the computer to the front, moves in through its screen and flips through the sites on the way.
 - ← and → (its own keys, or the ones on a keyboard) flip through the sites, and Enter opens **the library**: every project full screen, to scroll or drag through. Picking one there opens the live website in a new tab. The "Open the library" link in the work section and the globe open it too.
+- When someone types a name, their first look takes the place of our work on the screen, and opens by itself after a moment (`LOOK` in `stage.ts`). Pressing ← or →, or scrolling, keeps them on the computer instead, and Enter opens the look that's up. Without 3D, the form goes straight to the page.
 - It makes a soft clack when someone presses a key, and never by itself. The speaker button in the header turns that off.
 - three.js only loads on the homepage, after the text. Until it's ready, a **still picture** of the computer stands in. Browsers without a graphics card to draw it (and visitors with data saver on) keep the picture, with a site on its screen, and the hero is one screen tall.
 - **If you change how the computer looks,** remake the still pictures in `src/components/computer/stills/`, or it will jump when the 3D takes over. They are the 3D canvas saved as a picture while the computer is at rest: from a 1600×1000 window, cropped to x 460–1204 and y 208–832; and from a 600×1052 window, cropped to x 56–600 and y 228–652 (the `-tall` ones). `off` has the screen off, `on` has the first site on it.
 
 ## Link preview image
 
-`src/app/opengraph-image.png` is the picture people see when the link is shared (Messages, Slack, social). It's a 1200×630 card made from the homepage's logo, headline and computer; remake it if those change, keep it under 300 KB (some messaging apps skip bigger ones), and update `opengraph-image.alt.txt` and the `alt` in `src/lib/metadata.ts` to match.
+`src/app/opengraph-image.png` is the picture people see when the link is shared (Messages, Slack, social). It's a 1200×630 card made from the homepage's logo, headline and computer, which has the first look for "Your name here" on its screen; remake it if those change, keep it under 300 KB (some messaging apps skip bigger ones), and update `opengraph-image.alt.txt` and the `alt` in `src/lib/metadata.ts` to match.
 
 ## Domain
 
@@ -159,7 +189,7 @@ With both set, **www.mortiseandco.com/book** shows the Layeron form right on the
 
 ## Contact form → your inbox (Resend)
 
-The form posts to a server action (`src/app/actions.ts`), which validates input, filters out bots (honeypot field plus a too-fast-to-be-human check) and emails you through Resend. Replying to the email replies straight to the person who filled it in.
+The form (and the one behind **Keep it** on a first look) posts to a server action (`src/app/actions.ts`), which validates input, filters out bots (honeypot field plus a too-fast-to-be-human check) and emails you through Resend. Replying to the email replies straight to the person who filled it in.
 
 One-time setup (no domain needed):
 
@@ -185,7 +215,7 @@ src/
   app/
     layout.tsx            fonts, metadata, skip link, header and footer
     page.tsx              the homepage: composes the sections + JSON-LD structured data
-    services/ work/ process/ about/ faq/ contact/ book/ thanks/
+    services/ work/ process/ about/ faq/ contact/ book/ thanks/ first-look/
                           one folder per page (work/[slug] is the project page)
     actions.ts            contact form server action
     globals.css           brand tokens, type styles, motion
@@ -193,15 +223,18 @@ src/
     icon.svg, robots.ts, sitemap.ts, not-found.tsx
     favicon.ico, icon1.png, apple-icon.png
                           the same icon for Google and phones (scripts/icons.mjs draws them)
-    fonts/                self-hosted Fraunces, Libre Franklin, Caveat and Geist Mono (no Google Fonts request)
+    fonts/                self-hosted Fraunces, Libre Franklin, Caveat and Geist Mono, and the first looks' own
+                          four (no Google Fonts request)
   components/             one file per section, plus ui.tsx primitives (logo, buttons, frames, section shell),
                           page-parts.tsx (page hero, breadcrumbs, closing call to action), marks.tsx (hand-drawn
                           underlines, circles and notes), page-sketches.tsx (the five small pages on Services),
-                          needs-list.tsx (the list to tick off on Process), settle-height.tsx (keeps the page still
-                          when there's no 3D), reveal.tsx and cursor-label.tsx
+                          needs-list.tsx (the list to tick off on Process), field.tsx (what both forms' boxes look like),
+                          settle-height.tsx (keeps the page still when there's no 3D), on-site.tsx (leaves our header and
+                          footer off a first look), reveal.tsx and cursor-label.tsx
   components/computer/    the homepage computer: stage.ts runs it as the page scrolls, player.ts decides which site
-                          is up, model.ts and stickers.ts build it, scene.ts lights and draws it, screen.ts is its
-                          screen, still.tsx the picture before the 3D is ready, library.tsx the library
+                          is up, reel.ts what it has to show, model.ts and stickers.ts build it, scene.ts lights and draws
+                          it, screen.ts is its screen, still.tsx the picture before the 3D is ready, library.tsx the library
+  components/first-look/  a website with a visitor's name on it (see "First looks")
   components/adding-machine/ bookshelf/ board/ card-index/ rooms/ lift/
                           what each inner page and the 404 page open with (see "The inner pages")
   content/                editable copy (see above)
@@ -209,9 +242,9 @@ src/
                           booking and contact forms, prices as numbers (rates.ts, money.ts), and what the 3D pages
                           share: can-draw.ts decides who gets 3D, gl.ts, canvas.ts, ease.ts, pace.ts
 scripts/                  makes the pictures the 3D pages need: stills.mjs, rooms-light.mjs, clouds.mjs;
-                          icons.mjs draws the icons from icon.svg
+                          looks.mjs takes the pictures of the first looks; icons.mjs draws the icons from icon.svg
 ```
 
 Styles are Tailwind classes, except in the inner pages' folders, which keep plain CSS in a `.module.css` file next to the component. `data-header` on a section tells the header what's behind it: `dark`, or `clear` for a section that fills the window.
 
-Fonts: [Fraunces](https://github.com/undercasetype/Fraunces), [Libre Franklin](https://github.com/impallari/Libre-Franklin), [Caveat](https://github.com/googlefonts/caveat) and [Geist Mono](https://github.com/vercel/geist-font), all under the SIL Open Font License. Caveat and Geist Mono are cut down to the characters the site uses to keep them small.
+Fonts: [Fraunces](https://github.com/undercasetype/Fraunces), [Libre Franklin](https://github.com/impallari/Libre-Franklin), [Caveat](https://github.com/googlefonts/caveat), [Geist Mono](https://github.com/vercel/geist-font), [Young Serif](https://github.com/noirblancrouge/YoungSerif), [Caprasimo](https://github.com/docrepair-fonts/caprasimo-fonts), [Big Shoulders](https://github.com/xotypeco/big_shoulders) and [Figtree](https://github.com/erikdkennedy/figtree), all under the SIL Open Font License. Caveat and Geist Mono are cut down to the characters the site uses to keep them small.

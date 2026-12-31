@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Suspense } from "react";
 import { CursorLabel } from "@/components/cursor-label";
+import { OnSite } from "@/components/on-site";
 import { RevealObserver } from "@/components/reveal";
 import { SiteFooter } from "@/components/site-footer";
 import { HeaderShell, SiteHeader } from "@/components/site-header";
@@ -91,10 +92,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <Suspense fallback={<HeaderShell pathname={null} />}>
-          <SiteHeader />
+          <OnSite>
+            <SiteHeader />
+          </OnSite>
         </Suspense>
         {children}
-        <SiteFooter />
+        <Suspense fallback={<SiteFooter />}>
+          <OnSite>
+            <SiteFooter />
+          </OnSite>
+        </Suspense>
         <RevealObserver />
         <CursorLabel />
       </body>

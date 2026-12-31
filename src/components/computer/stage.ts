@@ -1,8 +1,9 @@
 import { canDraw } from "@/lib/can-draw";
 import { fontNames, loadFonts } from "@/lib/canvas";
-import { between, clamp, swoop } from "@/lib/ease";
+import { between, clamp, smooth, swoop } from "@/lib/ease";
 import type { Key } from "./model";
 import { createPlayer } from "./player";
+import { ourWork, type Reel } from "./reel";
 import type { ComputerScene } from "./scene";
 import type { Site } from "./sites";
 
@@ -11,7 +12,12 @@ import type { Site } from "./sites";
  * front, moves in on its screen, and covers it with squares of the page color, which the next section
  * scrolls over. Everything but the 3D itself happens here, so the hero works before the 3D has loaded:
  * until then, a still picture of the computer stands in.
+ *
+ * It shows our work, until a visitor asks to see their own website on it (see showWebsite).
  */
+
+/** Seconds a visitor's own website is on the computer before the page moves in on it. */
+const LOOK = 2.3;
 
 export type Stage = ReturnType<typeof createStage>;
 
@@ -52,10 +58,12 @@ export function createStage({
   const touch = !window.matchMedia("(pointer: fine)").matches;
 
   let scene: ComputerScene | undefined;
+  /** What the computer is showing, and what it shows by itself. */
+  let reel: Reel | undefined;
+  let work: Reel | undefined;
   const player = createPlayer({
-    count: sites.length,
     still,
-    onShow: (index) => root.setAttribute("data-site", sites[index].slug),
+    onShow: (index) => root.setAttribute("data-site", reel?.sites[index].id ?? ""),
     onNext: () => scene?.press("right"),
   });
 
@@ -65,6 +73,8 @@ export function createStage({
   let visible = true;
   let playing = true;
   let switchedOn = false;
+  /** Somebody is typing, on a device that may scroll the page to make room for its keyboard. */
+  let typing = false;
   let request = 0;
   let last = 0;
   let clock = 0;
@@ -76,8 +86,12 @@ export function createStage({
   /** How far the page has scrolled through the hero, 0 to 1, following the scrollbar a little behind. */
   let progress = 0;
   /** A quick move in without scrolling (Enter): when it began, what comes after, and how far it is. */
-  let rush: { began: number; arrived: () => void } | undefined;
+  let rush: { began: number; arrived: (site: number) => void } | undefined;
   let rushed = 0;
+  /** A visitor's own website is on. It turns toward them (0 to 1), and after a while it opens by itself. */
+  let facing = false;
+  let faced = 0;
+  let opening: ((site: number) => void) | undefined;
   /** The mouse, from the middle of the window, and the computer following it. */
   const mouse = { x: 0, y: 0 };
   const lean = { x: 0, y: 0 };
@@ -116,6 +130,13 @@ export function createStage({
     return distance > 0 ? clamp(-hero.getBoundingClientRect().top / distance) : 0;
   }
 
+  /** Moves in on the screen without scrolling. The header steps aside for a visitor's own website. */
+  function moveIn(arrived: (site: number) => void) {
+    rush = { began: performance.now(), arrived };
+    root.toggleAttribute("data-opening", reel !== work);
+    wake();
+  }
+
   /** Fits everything to the stage, unless it has no size (the visitor is on another page). */
   function fit() {
     const { clientWidth, clientHeight } = root;
@@ -123,8 +144,15 @@ export function createStage({
     width = clientWidth;
     height = clientHeight;
     layOutSquares();
-    scene?.resize(width, height);
+    scene?.resize(width, height, raised());
     wake();
+  }
+
+  /** How much higher the page puts the still picture than the 3D would put the computer (see .hero-still). */
+  function raised() {
+    const usual = width / height < 0.839 ? height / 2 - 0.49667 * width : 0.208 * height;
+    const up = usual - (picture.querySelector("img")?.offsetTop ?? usual);
+    return Math.abs(up) < 1 ? 0 : up;
   }
 
   function wake() {
@@ -137,7 +165,7 @@ export function createStage({
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
 
-    const target = scrolled();
+    const target = typing ? 0 : scrolled();
     if (!visible) {
       progress = target; // scrolled past: keep its place and draw nothing
       return;
@@ -146,14 +174,20 @@ export function createStage({
     if (Math.abs(target - progress) < 0.0005) progress = target;
     const moving = progress !== target;
 
+    if (opening && progress > 0.03) opening = undefined; // on their way in by themselves
+    if (opening && player.screen.to >= 0 && player.screen.since > LOOK) {
+      moveIn(opening);
+      opening = undefined;
+    }
     if (rush) {
       rushed = Math.min(1, (now - rush.began) / 750);
       if (rushed === 1) {
         const { arrived } = rush;
         rush = undefined;
-        arrived();
+        arrived(player.current);
       }
     }
+    if (facing) faced = Math.min(1, faced + dt / 1.5);
 
     // The scroll, or the quick move in, whichever is further.
     const along = Math.max(progress, 0.82 * swoop(rushed));
@@ -162,7 +196,8 @@ export function createStage({
 
     // It keeps still until it has fully taken over from the picture.
     if (playing && switchedOn && !still) clock += dt;
-    player.tick(dt, progress, moving, playing && !still && !rushed);
+    // It doesn't move on, or scroll down, while it's about to be opened.
+    player.tick(dt, progress, moving, playing && !still && !rushed && !opening);
     const swaying = { x: Math.sin(clock * 0.5) * 0.2, y: 0 };
     const toward = touch || !switchedOn ? swaying : mouse;
     lean.x += (toward.x - lean.x) * Math.min(1, dt * 4);
@@ -179,13 +214,15 @@ export function createStage({
     }
 
     const { screen } = player;
-    const pressing = scene.draw({ now, screen, turn, dive, leanX: lean.x, leanY: lean.y, clock });
+    const pressing = scene.draw({ now, screen, turn, dive, face: smooth(faced), leanX: lean.x, leanY: lean.y, clock });
 
     if (progress === 1 && !rush) return; // covered up: nothing to draw until the page scrolls back
     const busy =
       pressing ||
       moving ||
       rush ||
+      opening ||
+      (facing && faced < 1) ||
       screen.to < 0 ||
       screen.roll < 1 ||
       screen.since < 3 ||
@@ -204,17 +241,28 @@ export function createStage({
     wake();
   }
 
+  /** Switches the computer on, or starts it up again, with something else on. */
+  async function show(next: Reel, loading: Promise<void>) {
+    reel = next;
+    player.turnOn(next.sites.length);
+    wake();
+    await loading;
+    if (reel !== next) return;
+    player.ready();
+    wake();
+  }
+
   /** Loads the 3D and switches the computer on. Resolves to false if it can't be done here. */
   async function load() {
     if (scene || loading) return true;
     if (hero.hasAttribute("data-flat") || !canDraw()) return false;
     loading = true;
+    const fonts = fontNames();
     try {
-      const fonts = fontNames();
       const loaded = loadFonts([`400 20px ${fonts.serif}`, `italic 400 20px ${fonts.serif}`, `500 20px ${fonts.mono}`]);
       const [{ createScene }] = await Promise.all([import("./scene"), loaded]);
-      const created = await createScene({ canvas, sites, fonts, price, ticker });
-      created.resize(width, height);
+      const created = await createScene({ canvas, fonts, price, ticker });
+      created.resize(width, height, raised());
       scene = created;
     } catch (error) {
       console.error(error);
@@ -226,14 +274,11 @@ export function createStage({
     setLive(true);
 
     // The still picture and the 3D match, so the canvas can fade in over it. Then the computer starts up.
-    setTimeout(() => {
-      switchedOn = true;
-      player.turnOn();
-      wake();
-    }, 600);
-    await scene.load(width < 700);
-    player.ready();
-    wake();
+    work = ourWork(sites, fonts);
+    const pictures = scene.load(work, width < 700);
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    switchedOn = true;
+    await show(work, pictures);
     return true;
   }
 
@@ -257,6 +302,8 @@ export function createStage({
     /** Starts (or carries on) while the homepage is showing. */
     start() {
       running = true;
+      rushed = 0;
+      root.removeAttribute("data-opening");
       progress = scrolled();
       last = performance.now();
       fit();
@@ -269,6 +316,8 @@ export function createStage({
 
     stop() {
       running = false;
+      rush = opening = undefined;
+      root.removeAttribute("data-opening"); // other pages need their header
       cancelAnimationFrame(request);
       request = 0;
       inView.disconnect();
@@ -280,6 +329,7 @@ export function createStage({
     /** Stops drawing while something covers the page. */
     hold(on: boolean) {
       held = on;
+      opening = undefined;
       if (on) return;
       rushed = 0;
       wake();
@@ -290,9 +340,9 @@ export function createStage({
       wake();
     },
 
-    /** The site on the screen. */
+    /** Which of our sites is on the screen. */
     get current() {
-      return player.current;
+      return reel === work ? player.current : 0;
     },
 
     /** Whether the computer is what the visitor is looking at (so the arrow keys and Enter belong to it). */
@@ -300,20 +350,56 @@ export function createStage({
       return running && !held && progress <= 0.4 && hero.getBoundingClientRect().bottom >= window.innerHeight * 0.6;
     },
 
-    /** The key under the mouse, if any. */
+    /** The key under the mouse, if any. The screen counts as Enter. */
     keyAt(clientX: number, clientY: number) {
       const box = canvas.getBoundingClientRect();
       return scene?.keyAt((clientX - box.left) / box.width, (clientY - box.top) / box.height);
     },
 
-    /** ← and → flip through the sites. Enter moves in on the screen, then calls `arrived`. */
-    press(key: Key, arrived: () => void) {
+    /** ← and → flip through the sites. Enter moves in on the one that's up, then calls `arrived` with it. */
+    press(key: Key, arrived: (site: number) => void) {
       if (rush) return;
+      opening = undefined;
       scene?.press(key);
       if (key !== "enter") player.move(key === "left" ? -1 : 1, progress);
-      else if (still || !scene) arrived();
-      else rush = { began: performance.now(), arrived };
+      else if (still || !scene) arrived(player.current);
+      else moveIn(arrived);
       wake();
+    },
+
+    /**
+     * Holds still while somebody types their name, even if a phone scrolls the page to make room for its
+     * keyboard. Afterwards the page goes back to where it was.
+     */
+    type(on: boolean) {
+      if (!touch) return;
+      typing = on;
+      if (!on && scrolled() > 0) window.scrollTo({ top: window.scrollY + hero.getBoundingClientRect().top });
+      wake();
+    },
+
+    /**
+     * Puts a visitor's own website on the computer: it starts up again and turns toward them. Once they've had a
+     * look, the page moves in on it and `open` is called with what's on the screen. Resolves to false if there's
+     * no computer to show it on.
+     */
+    async showWebsite(website: Reel, open: (site: number) => void) {
+      if (!scene || !work || !live || !switchedOn || still) return false;
+      opening = rush = undefined;
+      scene.press("enter");
+      facing = true;
+      try {
+        await show(website, scene.load(website, width < 700));
+      } catch {
+        if (reel === website) {
+          facing = false;
+          faced = 0;
+          void show(work, scene.load(work, width < 700));
+        }
+        return false;
+      }
+      if (reel === website && running) opening = open;
+      return true;
     },
   };
 }

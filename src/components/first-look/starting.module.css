@@ -1,0 +1,44 @@
+/* The computer's startup screen, as large as the window (see paintStartup() in screen.ts). */
+.screen {
+  min-height: 100svh;
+  background: #17110c;
+  padding: clamp(28px, 7vw, 96px);
+  color: #e9dcc6;
+  font-family: var(--font-mono);
+  font-size: clamp(15px, 2.2vw, 28px);
+  font-weight: 500;
+  line-height: 1.85;
+}
+.first {
+  color: #f1dcad;
+}
+.done span {
+  color: #7d6b57;
+}
+.done b {
+  color: #d6a957;
+  font-weight: inherit;
+}
+.done {
+  animation: come-up 0s 0.3s backwards;
+}
+.done + .done {
+  animation-delay: 0.6s;
+}
+.done + .done + .done {
+  animation-delay: 0.9s;
+}
+.note {
+  max-width: 36em;
+  margin-top: 2em;
+  color: #f1dcad;
+}
+.note a {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+@keyframes come-up {
+  from {
+    visibility: hidden;
+  }
+}

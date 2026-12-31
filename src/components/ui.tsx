@@ -224,6 +224,11 @@ export const Check = (p: SVGProps<SVGSVGElement>) => (
     <path d="M5 12.5l4.5 4.5L19 7.5" />
   </Icon>
 );
+export const Pencil = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <path d="M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19 4 20zM14 6.5l3.5 3.5" />
+  </Icon>
+);
 export const Plus = (p: SVGProps<SVGSVGElement>) => (
   <Icon strokeWidth={1.5} {...p}>
     <path d="M12 4v16M4 12h16" />

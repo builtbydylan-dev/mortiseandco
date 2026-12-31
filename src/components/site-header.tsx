@@ -97,14 +97,14 @@ export function HeaderShell({ pathname }: { pathname: string | null }) {
     <header
       className={`fixed inset-x-0 top-0 z-40 border-b transition-[background-color,border-color] duration-300 ${shell}`}
     >
-      <div className="site-wrap flex h-[68px] items-center justify-between gap-6">
+      <div className="site-wrap flex h-[68px] items-center justify-between gap-3 sm:gap-6">
         <NavLink href="/" className="joint-hover flex items-center gap-2.5 whitespace-nowrap" aria-label={`${site.name} home`}>
-          <LogoMark id="hdr" tone={onDark ? "dark" : "light"} animate className="size-9" />
-          <Wordmark tone={onDark ? "dark" : "light"} className="text-[22px]" />
+          <LogoMark id="hdr" tone={onDark ? "dark" : "light"} animate className="size-9 max-[359px]:size-8" />
+          <Wordmark tone={onDark ? "dark" : "light"} className="text-[22px] max-[359px]:text-[19px]" />
         </NavLink>
 
         <nav aria-label="Main" className="hidden md:block">
-          <ul className="flex items-center gap-7 text-[15px] font-medium">
+          <ul className="flex items-center gap-5 text-[15px] font-medium lg:gap-7">
             {site.nav.map((item) => {
               const current = isCurrent(item.href);
               return (
@@ -131,7 +131,7 @@ export function HeaderShell({ pathname }: { pathname: string | null }) {
         <div className="flex items-center gap-2">
           {pathname === "/" ? <SoundButton onDark={onDark} /> : null}
           <div className="hidden sm:block">
-            <NavLink href="/contact" className={buttonClass(onDark ? "light" : "primary", "", "sm")}>
+            <NavLink href="/contact" className={buttonClass(onDark ? "light" : "primary", "whitespace-nowrap", "sm")}>
               Let’s talk
             </NavLink>
           </div>
@@ -145,7 +145,7 @@ export function HeaderShell({ pathname }: { pathname: string | null }) {
             onClick={() => setOpen((v) => !v)}
           >
             {open ? "Close" : "Menu"}
-            <svg viewBox="0 0 20 20" className="size-4" fill="none" aria-hidden="true">
+            <svg viewBox="0 0 20 20" className="size-4 max-[359px]:hidden" fill="none" aria-hidden="true">
               {open ? (
                 <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
               ) : (

@@ -1,17 +1,15 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useRef, type FormEvent, type ReactNode } from "react";
+import { startTransition, useActionState, useEffect, useRef, type FormEvent } from "react";
 import { sendInquiry } from "@/app/actions";
 import { LIMITS, NEEDS, TIMELINES, type InquiryField, type InquiryState } from "@/lib/inquiry";
 import { site } from "@/content/site";
+import { Field, FieldError, inputClass } from "./field";
 import { ArrowRight, buttonClass, Check } from "./ui";
 
 const initialState: InquiryState = { status: "idle" };
 
 const FIELD_ORDER: InquiryField[] = ["name", "email", "business", "need", "timeline", "message"];
-
-const inputClass =
-  "w-full rounded-md border border-fg/20 bg-surface px-4 py-3 text-[16px] text-fg placeholder:text-faint/80 outline-none transition-[border-color,box-shadow] duration-150 hover:border-fg/40 focus:border-walnut focus:shadow-[0_0_0_3px_rgb(176_132_58_/_0.28)] aria-[invalid=true]:border-rose";
 
 export function ContactForm() {
   const [state, formAction, pending] = useActionState(sendInquiry, initialState);
@@ -241,38 +239,5 @@ export function ContactForm() {
         <p className="text-sm text-muted">We reply {site.replyTime}.</p>
       </div>
     </form>
-  );
-}
-
-function Field({
-  id,
-  label,
-  optional,
-  error,
-  children,
-}: {
-  id: string;
-  label: string;
-  optional?: boolean;
-  error?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div>
-      <label htmlFor={id} className="mb-2 flex items-baseline justify-between text-[15px] font-semibold text-fg">
-        {label}
-        {optional ? <span className="text-sm font-normal text-faint">Optional</span> : null}
-      </label>
-      {children}
-      {error ? <FieldError id={`${id}-error`}>{error}</FieldError> : null}
-    </div>
-  );
-}
-
-function FieldError({ id, children }: { id: string; children: ReactNode }) {
-  return (
-    <p id={id} className="mt-1.5 text-sm text-rose">
-      {children}
-    </p>
   );
 }

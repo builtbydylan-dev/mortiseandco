@@ -1,0 +1,245 @@
+"use client";
+
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { usd } from "@/lib/money";
+import type { Rates } from "@/lib/rates";
+import { NavLink } from "../nav-link";
+import { ArrowRight, buttonClass, LogoMark, Pencil } from "../ui";
+import { firstLookPath, firstLookTitle, readFirstLook, type FirstLook } from "./address";
+import { lookFonts } from "./fonts";
+import { Keep } from "./keep";
+import { guessKind, kindIds, kinds } from "./kinds";
+import { Look } from "./look";
+import { lookIds, looks, type LookId } from "./looks";
+import { NAME_LIMIT, tidyName } from "./name";
+import styles from "./viewer.module.css";
+
+const NOBODY = "Your name here";
+
+/** Someone's name on a whole website, filling the window, with our bar under it. */
+export function Viewer({ rates }: { rates: Rates }) {
+  const params = useSearchParams();
+  // A new visit starts fresh. Going back to one brings it back as it was.
+  const { bfcacheId } = useRouter();
+  return <Preview key={bfcacheId} start={readFirstLook(params)} wanted={params.has("keep")} rates={rates} />;
+}
+
+function Preview({
+  start,
+  wanted,
+  rates,
+}: {
+  start: FirstLook;
+  /** They said they'd like to keep it before they got here. */
+  wanted: boolean;
+  rates: Rates;
+}) {
+  const [view, setView] = useState(start);
+  /** While one look makes way for another: which one, how far down it was, and whether that was with → (1) or ← (-1). */
+  const [turn, setTurn] = useState<{ from: LookId; top: number; step: 1 | -1 }>();
+  /** What's in the name box, before it's tidied up. */
+  const [typed, setTyped] = useState(start.name);
+  const [said, setSaid] = useState("");
+  /** On a phone, what this is comes up above the bar for a moment, and then makes room. */
+  const [telling, setTelling] = useState(false);
+  const [keeping, setKeeping] = useState(wanted);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const nameBox = useRef<HTMLInputElement>(null);
+
+  const name = view.name || NOBODY;
+  const at = lookIds.indexOf(view.look);
+  const path = firstLookPath(view);
+
+  // The address keeps up, so a reload or a shared link shows the same thing. Typing settles first.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (path !== window.location.pathname + window.location.search) window.history.replaceState(null, "", path);
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [path]);
+
+  useEffect(() => {
+    document.title = firstLookTitle(view.name);
+  }, [view.name]);
+
+  useEffect(() => {
+    const timers = [setTimeout(() => setTelling(true), 1600), setTimeout(() => setTelling(false), 7000)];
+    return () => timers.forEach(clearTimeout);
+  }, []);
+
+  // Without a name, that comes first.
+  useEffect(() => {
+    if (!start.name && !wanted) document.getElementById("first-look-name")?.showPopover();
+  }, [start, wanted]);
+
+  // What the bar said goes away after a while.
+  useEffect(() => {
+    if (!said) return;
+    const timer = setTimeout(() => setSaid(""), 4200);
+    return () => clearTimeout(timer);
+  }, [said]);
+
+  const flip = (step: 1 | -1) => {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTurn(still ? undefined : { from: view.look, top: window.scrollY, step });
+    setView((v) => ({ ...v, look: lookIds[(at + step + lookIds.length) % lookIds.length] }));
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
+
+  const onKeyDown = useEffectEvent((e: KeyboardEvent) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+    if (e.target instanceof Element && e.target.closest("input, textarea, select, dialog")) return;
+    e.preventDefault();
+    flip(e.key === "ArrowRight" ? 1 : -1);
+  });
+  useEffect(() => {
+    const listener = (e: KeyboardEvent) => onKeyDown(e);
+    window.addEventListener("keydown", listener);
+    return () => window.removeEventListener("keydown", listener);
+  }, []);
+
+  /** A finger drawn across the page flips it, too. */
+  const onPointerUp = (e: PointerEvent) => {
+    const from = swipe.current;
+    swipe.current = null;
+    if (!from || e.pointerType === "mouse") return;
+    const [x, y] = [e.clientX - from.x, e.clientY - from.y];
+    if (Math.abs(x) > 60 && Math.abs(x) > Math.abs(y) * 2) flip(x < 0 ? 1 : -1);
+  };
+
+  const share = async () => {
+    const url = window.location.origin + path;
+    try {
+      if (navigator.share && window.matchMedia("(pointer: coarse)").matches) {
+        await navigator.share({ title: `A first look at a website for ${name}`, url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        setSaid("Link copied. Whoever you send it to sees just this.");
+      }
+    } catch (err) {
+      // Closing the phone's share sheet lands here too, and needs no answer.
+      if (!(err instanceof DOMException && err.name === "AbortError"))
+        setSaid("Copy the address at the top to share it.");
+    }
+  };
+
+  const rename = (text: string) => {
+    setTyped(text);
+    const tidied = tidyName(text);
+    setView((v) => ({ ...v, name: tidied, kind: v.picked ? v.kind : guessKind(tidied) }));
+  };
+
+  return (
+    <div className={`${lookFonts} ${styles.page}`}>
+      <div
+        className={styles.site}
+        data-look-page="" // for scripts/looks.mjs
+        onPointerDown={(e) => (swipe.current = e.isPrimary ? { x: e.clientX, y: e.clientY } : null)}
+        onPointerUp={onPointerUp}
+        onPointerCancel={() => (swipe.current = null)}
+      >
+        {(turn ? [turn.from, view.look] : [view.look]).map((look) => {
+          const leaving = look !== view.look;
+          return (
+            <div
+              key={look}
+              className={turn && (leaving ? styles.leaving : styles.arriving)}
+              style={turn && ({ "--step": turn.step } as CSSProperties)}
+              inert={leaving}
+              onAnimationEnd={(e) => e.target === e.currentTarget && !leaving && setTurn(undefined)}
+            >
+              <div style={{ translate: leaving ? `0 ${-turn!.top}px` : undefined }}>
+                <Look
+                  name={name}
+                  kind={view.kind}
+                  look={look}
+                  onPress={(label) => setSaid(`On your real site, “${label}” will work.`)}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className={styles.bar} role="region" aria-label="About this first look">
+        <NavLink href="/" className={styles.home} aria-label="Mortise & Co. homepage">
+          <LogoMark tone="dark" className="size-8" />
+        </NavLink>
+        <p role="status" className={styles.note} data-quiet={said || telling ? undefined : ""}>
+          {said || "A first look, with stand-in words and pictures."}
+        </p>
+        <div className={styles.flip}>
+          <button type="button" className={styles.key} onClick={() => flip(-1)} aria-label="Previous look">
+            <ArrowRight className="size-5 rotate-180" />
+          </button>
+          <p aria-live="polite">
+            <span className="sr-only">{looks[view.look].label}, </span>
+            {at + 1} of {lookIds.length}
+          </p>
+          <button type="button" className={styles.key} onClick={() => flip(1)} aria-label="Next look">
+            <ArrowRight className="size-5" />
+          </button>
+        </div>
+        <div className={styles.more}>
+          <button type="button" popoverTarget="first-look-name" className={styles.small}>
+            <Pencil className="size-5" />
+            <span>Change the name</span>
+          </button>
+          <button type="button" onClick={share} className={`${styles.small} ${styles.wide}`}>
+            Send it to someone
+          </button>
+        </div>
+        <button type="button" className={buttonClass("light", styles.keep)} onClick={() => setKeeping(true)}>
+          <span>
+            Keep it<span className={styles.from}>, from {usd(rates.onePage)}</span>
+          </span>
+        </button>
+      </div>
+
+      <div
+        id="first-look-name"
+        popover="auto"
+        role="dialog"
+        aria-label="Change the name"
+        className={styles.change}
+        onToggle={(e) => e.newState === "open" && nameBox.current?.select()}
+      >
+        <div>
+          <label htmlFor="first-look-name-box">Name on the website</label>
+          <input
+            ref={nameBox}
+            id="first-look-name-box"
+            type="text"
+            autoComplete="organization"
+            maxLength={NAME_LIMIT}
+            value={typed}
+            onChange={(e) => rename(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && document.getElementById("first-look-name")?.hidePopover()}
+          />
+          <p>We go by the name to pick a picture. If it’s off, choose what fits.</p>
+        </div>
+        <fieldset>
+          <legend>What kind of place is it?</legend>
+          {kindIds.map((id) => (
+            <label key={id}>
+              <input
+                type="radio"
+                name="first-look-kind"
+                checked={view.kind === id}
+                onChange={() => setView((v) => ({ ...v, kind: id, picked: true }))}
+                onClick={() => setView((v) => ({ ...v, kind: id, picked: true }))}
+              />
+              {kinds[id].label}
+            </label>
+          ))}
+        </fieldset>
+        <button type="button" onClick={share} className={buttonClass("secondary", styles.send)}>
+          Send it to someone
+        </button>
+      </div>
+
+      <Keep open={keeping} onClose={() => setKeeping(false)} view={view} path={path} rates={rates} />
+    </div>
+  );
+}

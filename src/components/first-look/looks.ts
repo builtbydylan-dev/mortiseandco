@@ -1,0 +1,200 @@
+import type { Room } from "./fit";
+import type { KindId } from "./kinds";
+
+/*
+ * The three looks. Each one sets the name in a box of a fixed shape (width over height), so it can be fitted
+ * without measuring the page, and has its own colors for each kind of place.
+ */
+
+type Look = {
+  label: string;
+  room: Room;
+  /** The shape of the name's box: beside the picture in a wide window, above it in a narrow one. */
+  shape: { wide: number; narrow: number };
+  capitals?: boolean;
+  colors: Record<KindId, Record<`--${string}`, string>>;
+};
+
+export const looks = {
+  sunrise: {
+    label: "Sunrise",
+    room: { face: "young", leading: 1, lines: 3, tallest: 0.52 },
+    shape: { wide: 2.5, narrow: 1.85 },
+    colors: {
+      church: {
+        "--name": "#17332f",
+        "--ink": "#17332f",
+        "--paper": "#fffaf0",
+        "--sky": "#fbe6cb",
+        "--sky2": "#f9d8b2",
+        "--sky3": "#f7c798",
+        "--sky4": "#f4b17c",
+        "--sun": "#fff3da",
+        "--h1": "#8fae9a",
+        "--h2": "#5d8a78",
+        "--h3": "#2f6152",
+        "--h4": "#17332f",
+        "--path": "#f3d9ae",
+        "--wall": "#fffaf0",
+        "--shade": "#ecdfc6",
+        "--roof": "#17332f",
+        "--glass": "#e58b56",
+        "--door": "#a4482f",
+      },
+      food: {
+        "--name": "#3f1d14",
+        "--ink": "#3f1d14",
+        "--paper": "#fffaf0",
+        "--sky": "#fff0c9",
+        "--sky2": "#ffe5a6",
+        "--sky3": "#ffd67f",
+        "--sky4": "#ffc158",
+        "--sun": "#fff8e2",
+        "--h1": "#b9bd7c",
+        "--h2": "#8a9a55",
+        "--h3": "#5b7239",
+        "--h4": "#2c3d22",
+        "--path": "#f6dfae",
+        "--wall": "#fffaf0",
+        "--shade": "#eedfc0",
+        "--roof": "#3f1d14",
+        "--glass": "#ffc658",
+        "--door": "#d2412a",
+      },
+      trades: {
+        "--name": "#12303d",
+        "--ink": "#12303d",
+        "--paper": "#fbfaf3",
+        "--sky": "#e3eeec",
+        "--sky2": "#d2e4e3",
+        "--sky3": "#bfd8d9",
+        "--sky4": "#f8d9a4",
+        "--sun": "#fff6df",
+        "--h1": "#93b4b5",
+        "--h2": "#5f8d94",
+        "--h3": "#2f6270",
+        "--h4": "#12303d",
+        "--path": "#ead9b4",
+        "--wall": "#fffaf0",
+        "--shade": "#e2dcc9",
+        "--roof": "#12303d",
+        "--glass": "#ffcf73",
+        "--door": "#d9571f",
+      },
+      beauty: {
+        "--name": "#4a1330",
+        "--ink": "#4a1330",
+        "--paper": "#fff8f4",
+        "--sky": "#fde8e2",
+        "--sky2": "#fbd6d0",
+        "--sky3": "#f8c0be",
+        "--sky4": "#f4a4a8",
+        "--sun": "#fff4e6",
+        "--h1": "#dba0a8",
+        "--h2": "#b96f8a",
+        "--h3": "#87446a",
+        "--h4": "#4a1330",
+        "--path": "#f8dcc6",
+        "--wall": "#fff8f0",
+        "--shade": "#f1dcd3",
+        "--roof": "#4a1330",
+        "--glass": "#ffd08a",
+        "--door": "#cf2f55",
+      },
+      other: {
+        "--name": "#1b2f4f",
+        "--ink": "#1b2f4f",
+        "--paper": "#fffaf0",
+        "--sky": "#fdf0d2",
+        "--sky2": "#fbe3b2",
+        "--sky3": "#f8d290",
+        "--sky4": "#f4bb6a",
+        "--sun": "#fff7e2",
+        "--h1": "#94aec2",
+        "--h2": "#6386a5",
+        "--h3": "#395f85",
+        "--h4": "#1b2f4f",
+        "--path": "#f3deb4",
+        "--wall": "#fffaf0",
+        "--shade": "#e6dcc8",
+        "--roof": "#1b2f4f",
+        "--glass": "#ffc868",
+        "--door": "#c4432d",
+      },
+    },
+  },
+  bright: {
+    label: "Big and bright",
+    room: { face: "caprasimo", leading: 0.94, lines: 4, tallest: 0.42 },
+    shape: { wide: 1.75, narrow: 1.85 },
+    colors: {
+      church: {
+        "--name": "#fff3d0",
+        "--ink": "#fff3d0",
+        "--back": "#2546b8",
+        "--button": "#ffc02e",
+        "--on-button": "#0d1a45",
+        "--panel": "#0d1a45",
+        "--panel-ink": "#fff3d0",
+        "--pop": "#ffc02e",
+      },
+      food: {
+        "--name": "#5a1a12",
+        "--ink": "#5a1a12",
+        "--back": "#ffd23f",
+        "--button": "#5a1a12",
+        "--on-button": "#fff0c2",
+        "--panel": "#5a1a12",
+        "--panel-ink": "#fff0c2",
+        "--pop": "#ffd23f",
+      },
+      trades: {
+        "--name": "#12244a",
+        "--ink": "#12244a",
+        "--back": "#ff7a33",
+        "--button": "#12244a",
+        "--on-button": "#fff3da",
+        "--panel": "#12244a",
+        "--panel-ink": "#fff3da",
+        "--pop": "#ff9a5c",
+      },
+      beauty: {
+        "--name": "#7a0f34",
+        "--ink": "#7a0f34",
+        "--back": "#ffbccb",
+        "--button": "#7a0f34",
+        "--on-button": "#fff0ee",
+        "--panel": "#7a0f34",
+        "--panel-ink": "#fff0ee",
+        "--pop": "#ffbccb",
+      },
+      other: {
+        "--name": "#fff3da",
+        "--ink": "#fff3da",
+        "--back": "#0f6b52",
+        "--button": "#ffc94a",
+        "--on-button": "#16302a",
+        "--panel": "#16302a",
+        "--panel-ink": "#fff3da",
+        "--pop": "#ffc94a",
+      },
+    },
+  },
+  roadside: {
+    label: "Roadside",
+    room: { face: "shoulders", leading: 0.92, lines: 3, tallest: 0.86 },
+    shape: { wide: 4.1, narrow: 4.1 },
+    capitals: true,
+    colors: {
+      church: { "--name": "#fff6dc", "--cabinet": "#1f6b52" },
+      food: { "--name": "#fff6dc", "--cabinet": "#c5301f" },
+      trades: { "--name": "#fff6dc", "--cabinet": "#1f5fa8" },
+      beauty: { "--name": "#fff6dc", "--cabinet": "#b8265c" },
+      other: { "--name": "#fff6dc", "--cabinet": "#0f7a80" },
+    },
+  },
+} satisfies Record<string, Look>;
+
+export type LookId = keyof typeof looks;
+
+export const lookIds = Object.keys(looks) as LookId[];

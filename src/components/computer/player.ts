@@ -43,13 +43,10 @@ export type Screen = {
 export type Player = ReturnType<typeof createPlayer>;
 
 export function createPlayer({
-  count,
   still,
   onShow,
   onNext,
 }: {
-  /** How many sites there are. */
-  count: number;
   /** Switch sites at once, without startup, rolling or typing (for visitors who prefer less motion). */
   still: boolean;
   /** Another site has come up. */
@@ -58,7 +55,9 @@ export function createPlayer({
   onNext: () => void;
 }) {
   const screen: Screen = { line: -1, from: -1, to: -1, fromY: 0, toY: 0, roll: 1, direction: 1, since: 0 };
-  const cuts = count > 1 ? CUTS : [];
+  /** How many sites there are, and where in the page scroll the next one comes up. */
+  let count = 1;
+  let cuts: number[] = [];
   const cutsPassed = (progress: number) => cuts.filter((cut) => progress >= cut).length;
   const wrap = (i: number) => ((i % count) + count) % count;
 
@@ -114,11 +113,16 @@ export function createPlayer({
     get current() {
       return screen.to < 0 ? wrap(first + step) : screen.to;
     },
-    /** Switch the computer on. */
-    turnOn() {
-      if (screen.line < 0) screen.line = 0;
+    /** Switch the computer on, with this many sites to show. If it was on already, it starts up again. */
+    turnOn(sites: number) {
+      count = sites;
+      cuts = count > 1 ? CUTS : [];
+      first = 0;
+      time = 0;
+      loaded = false;
+      Object.assign(screen, { line: 0, from: -1, to: -1, fromY: 0, toY: 0, roll: 1, since: 0 });
     },
-    /** The pictures are here. */
+    /** Their pictures are here. */
     ready() {
       loaded = true;
     },

@@ -1,13 +1,28 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type FormEvent,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { site } from "@/content/site";
 import type { Key } from "./computer/model";
 import { useComputer } from "./computer/provider";
 import { playSound } from "./computer/sound";
 import { createStage } from "./computer/stage";
+import { NAME_LIMIT, tidyName } from "./first-look/name";
 import { flatten, SettleHeight } from "./settle-height";
 import { buttonClass, PageTitle } from "./ui";
+
+/** What puts a visitor's own website on the computer. Only loaded when somebody wants to see theirs. */
+const websites = () => import("./first-look/on-computer");
+type Website = ReturnType<Awaited<ReturnType<typeof websites>>["websiteFor"]> & { name: string };
 
 /** Keys on a real keyboard, and the ones on the computer that they press. */
 const keyboard: Record<string, Key | undefined> = { ArrowLeft: "left", ArrowRight: "right", Enter: "enter" };
@@ -17,9 +32,11 @@ const typing = "input, textarea, select, dialog, [contenteditable]";
 const clickable = `a, button, summary, ${typing}`;
 
 /**
- * The top of the homepage: a computer that flips through our work. It turns to the front as you scroll,
- * then the page moves in through its screen (see computer/stage.ts). It starts as a still picture, and
- * stays one where there's no 3D.
+ * The top of the homepage: a computer that flips through our work, until you type a name. Then it shows you a
+ * website with that name on it, and the page moves in on it to show it in full size (see first-look).
+ *
+ * As you scroll, the computer turns to the front and the page moves in through its screen (see
+ * computer/stage.ts). It starts as a still picture, and stays one where there's no 3D.
  */
 export function Hero({
   price,
@@ -31,10 +48,15 @@ export function Hero({
   children: ReactNode;
 }) {
   const { sites, stageRef, openLibrary, flat, setFlat } = useComputer();
+  const router = useRouter();
   const rootRef = useRef<HTMLDivElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
   /** The 3D is up, and has taken over from the still picture. */
   const [live, setLive] = useState(false);
   const [playing, setPlaying] = useState(true);
+  const [typed, setTyped] = useState("");
+  /** The visitor's own website, once they've asked for it. */
+  const [website, setWebsite] = useState<Website>();
 
   useEffect(() => {
     const root = rootRef.current;
@@ -58,26 +80,47 @@ export function Hero({
     return () => stage.stop();
   }, [sites, price, stageRef, setFlat]);
 
-  /** Presses one of the computer's keys: ← and → flip through the sites, Enter opens the library. */
+  /** Opens the visitor's own website in full size, in one of its looks. */
+  const open = (it: Website, look?: number) => router.push(it.path(look), { transitionTypes: ["dive"] });
+
+  /** Presses one of the computer's keys: ← and → flip through what it's showing, and Enter opens it. */
   const press = (key: Key) => {
     playSound(key);
-    stageRef.current?.press(key, () => openLibrary());
+    stageRef.current?.press(key, (shown) => (website ? open(website, shown) : openLibrary()));
   };
 
+  const onKeyDown = useEffectEvent((e: KeyboardEvent) => {
+    const key = keyboard[e.key];
+    if (!key || e.defaultPrevented || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (e.target instanceof Element && e.target.closest(key === "enter" ? clickable : typing)) return;
+    if (!stageRef.current?.inReach) return;
+    e.preventDefault();
+    press(key);
+  });
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      const key = keyboard[e.key];
-      if (!key || e.defaultPrevented || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-      if (e.target instanceof Element && e.target.closest(key === "enter" ? clickable : typing)) return;
-      const stage = stageRef.current;
-      if (!stage?.inReach) return;
-      e.preventDefault();
-      playSound(key);
-      stage.press(key, () => openLibrary());
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [openLibrary, stageRef]);
+    const listener = (e: KeyboardEvent) => onKeyDown(e);
+    window.addEventListener("keydown", listener);
+    return () => window.removeEventListener("keydown", listener);
+  }, []);
+
+  /** Somebody typed a name: their website goes on the computer, or right to full size if there isn't one. */
+  const show = async (e: FormEvent) => {
+    e.preventDefault();
+    const name = tidyName(typed);
+    if (!name) return nameRef.current?.focus();
+    nameRef.current?.blur(); // the arrow keys are the computer's from here, and a phone puts its keyboard away
+    if (name === website?.name) return press("enter");
+    playSound("enter");
+    let next: Website;
+    try {
+      next = { name, ...(await websites()).websiteFor(name) };
+    } catch {
+      return router.push(`/first-look?${new URLSearchParams({ name })}`);
+    }
+    setWebsite(next);
+    router.prefetch(next.path());
+    if (!(await stageRef.current?.showWebsite(next.reel, (look) => open(next, look)))) open(next);
+  };
 
   /** A first nudge into the computer. Where the page doesn't move through it, this is a plain link. */
   const explore = (e: MouseEvent) => {
@@ -123,44 +166,81 @@ export function Hero({
             <p data-part="label" className="hero-side right-0 text-right">
               Northeast&nbsp;Ohio &amp;&nbsp;remote
             </p>
-            <PageTitle
-              id="hero-title"
-              data-part="label"
-              className="hero-title display"
-              text={"Solid websites, built\u00a0right."}
-              mark={{ word: "Solid", kind: "underline" }}
-              accent={{ word: "built\u00a0right.", className: "italic" }}
-            />
-            <p data-part="label" className="hero-hint">
-              <kbd>←</kbd> <kbd>→</kbd> flip through our work · <kbd>Enter</kbd> opens the library
-            </p>
-            <div className="hero-actions">
-              <a
+            <div className="hero-foot">
+              <PageTitle
+                id="hero-title"
                 data-part="label"
-                href="#what-we-do"
-                onClick={explore}
-                className={buttonClass("light", "pointer-events-auto")}
-              >
-                Scroll to explore
-                <svg viewBox="0 0 12 12" aria-hidden="true" className="size-3">
-                  <path d="M6 2v8M2.5 6.5L6 10l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-                </svg>
-              </a>
-              <button
-                data-part="play"
-                type="button"
-                className="hero-play pointer-events-auto"
-                aria-label={playing ? "Pause the computer" : "Play the computer"}
-                title={playing ? "Pause the computer" : "Play the computer"}
-                onClick={() => {
-                  setPlaying(!playing);
-                  stageRef.current?.setPlaying(!playing);
-                }}
-              >
-                <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" className="size-4">
-                  <path d={playing ? "M4 3h3v10H4zM9 3h3v10H9z" : "M5 2.8v10.4L13.2 8z"} />
-                </svg>
-              </button>
+                className="hero-title display"
+                text={"See your website before\u00a0you\u00a0pay."}
+                accent={{ word: "before\u00a0you\u00a0pay.", className: "italic" }}
+              />
+              <div className="hero-ask">
+                {/* Without scripts it goes to the same page by itself. */}
+                <form data-part="label" action="/first-look" onSubmit={show} className="pointer-events-auto">
+                  <label htmlFor="hero-name">Type your church or business name</label>
+                  <div className="hero-name">
+                    <input
+                      ref={nameRef}
+                      id="hero-name"
+                      name="name"
+                      type="text"
+                      required
+                      autoComplete="organization"
+                      enterKeyHint="go"
+                      maxLength={NAME_LIMIT}
+                      placeholder="e.g. Nora’s Bakery"
+                      value={typed}
+                      onChange={(e) => setTyped(e.target.value)}
+                      onFocus={() => {
+                        stageRef.current?.type(true);
+                        router.prefetch("/first-look");
+                        websites().catch(() => {}); // it's tried again when it's needed
+                      }}
+                      onBlur={() => stageRef.current?.type(false)}
+                    />
+                    <button type="submit" className={buttonClass("primary", "shrink-0 cursor-pointer")}>
+                      {website && tidyName(typed) === website.name ? "Full size" : "Show me"}
+                    </button>
+                  </div>
+                </form>
+                <div className="hero-more">
+                  <p data-part="label" className="pointer-events-auto">
+                    {website ? (
+                      <span key={website.name} data-like="" className="block">
+                        Like it?{" "}
+                        <Link href={`${website.path()}&keep`} prefetch={false}>
+                          Keep it, from {price}
+                        </Link>
+                      </span>
+                    ) : (
+                      <a href="#what-we-do" onClick={explore}>
+                        Scroll to explore
+                        <svg viewBox="0 0 12 12" aria-hidden="true">
+                          <path d="M6 2v8M2.5 6.5L6 10l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                        </svg>
+                      </a>
+                    )}
+                  </p>
+                  <button
+                    data-part="play"
+                    type="button"
+                    className="hero-play pointer-events-auto"
+                    aria-label={playing ? "Pause the computer" : "Play the computer"}
+                    title={playing ? "Pause the computer" : "Play the computer"}
+                    onClick={() => {
+                      setPlaying(!playing);
+                      stageRef.current?.setPlaying(!playing);
+                    }}
+                  >
+                    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" className="size-4">
+                      <path d={playing ? "M4 3h3v10H4zM9 3h3v10H9z" : "M5 2.8v10.4L13.2 8z"} />
+                    </svg>
+                  </button>
+                </div>
+                <p role="status" className="sr-only">
+                  {website && live ? `${website.name} is going up on the computer, and opens in a moment.` : ""}
+                </p>
+              </div>
             </div>
           </div>
         </div>

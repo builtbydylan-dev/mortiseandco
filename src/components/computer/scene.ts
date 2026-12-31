@@ -21,7 +21,6 @@ import { createPace } from "@/lib/pace";
 import { buildComputer, KEY_REST, type Key } from "./model";
 import type { Screen } from "./player";
 import { createScreen } from "./screen";
-import type { Site } from "./sites";
 
 /*
  * Draws the computer in 3D, one moment at a time. Loaded only once the page is up (three.js is big);
@@ -35,6 +34,8 @@ export type Moment = {
   /** How far the computer has turned to face the front, and how far the camera has moved in (0 to 1). */
   turn: number;
   dive: number;
+  /** How far it has turned toward a visitor to show them their own website, without the camera following (0 to 1). */
+  face: number;
   /** Where the mouse is, from the middle of the window (-0.5 to 0.5). The computer leans toward it. */
   leanX: number;
   leanY: number;
@@ -49,17 +50,18 @@ const FIELD_OF_VIEW = 30;
 const SPREAD = Math.tan((FIELD_OF_VIEW * Math.PI) / 360);
 /** The height the camera moves in at: the middle of the screen. */
 const SCREEN_HEIGHT = 0.41;
+/** Which way the computer points: as it stands on the page, and turned toward a visitor. */
+const ASIDE = -0.62;
+const FACING = -0.26;
 
 /** Sets everything up, a piece at a time, so the page keeps responding meanwhile. */
 export async function createScene({
   canvas,
-  sites,
   fonts,
   price,
   ticker,
 }: {
   canvas: HTMLCanvasElement;
-  sites: Site[];
   fonts: Fonts;
   price: string;
   ticker: string;
@@ -96,9 +98,8 @@ export async function createScene({
   sun.shadow.normalBias = 0.02;
   scene.add(sun);
 
-  const screen = createScreen(renderer, sites, fonts);
+  const screen = createScreen(renderer, fonts);
   const computer = buildComputer({ screen: screen.material, fonts, price, ticker });
-  const keys = Object.values(computer.keys);
   scene.add(computer.group);
   await breathe();
 
@@ -125,6 +126,7 @@ export async function createScene({
   let far = 9;
   let near = 3;
   let drop = 0;
+  let raised = 0;
   /** The most pixels to draw per CSS pixel, lowered on devices that can't keep up. */
   let sharpness = 2;
   const tooSlow = createPace();
@@ -148,12 +150,14 @@ export async function createScene({
   const pointer = new Raycaster();
 
   return {
-    /** Loads the pictures of the sites (smaller ones for a phone). */
+    /** Changes what's on the screen. */
     load: screen.load,
 
-    resize(w: number, h: number) {
+    /** `up` is how many pixels higher than usual the computer stands on the page (see .hero-still). */
+    resize(w: number, h: number, up: number) {
       width = w;
       height = h;
+      raised = up;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       // Wide windows are filled from top to bottom, tall ones (narrower than 0.839 to 1) from side to
@@ -169,28 +173,32 @@ export async function createScene({
       pressedAt[key] = performance.now();
     },
 
-    /** The key under a point on the canvas, given from its top left corner (0 to 1). */
+    /** The key under a point on the canvas, given from its top left corner (0 to 1). The screen counts as Enter. */
     keyAt(x: number, y: number) {
       pointer.setFromCamera(new Vector2(x * 2 - 1, 1 - y * 2), camera);
-      return pointer.intersectObjects(keys, false)[0]?.object.name as Key | undefined;
+      return pointer.intersectObjects(computer.pressable, false)[0]?.object.name as Key | undefined;
     },
 
     /** Draws one moment. Returns true while a key is still on its way back up. */
-    draw({ now, screen: showing, turn, dive, leanX, leanY, clock }: Moment) {
+    draw({ now, screen: showing, turn, dive, face, leanX, leanY, clock }: Moment) {
       keepUp(now);
 
       const loose = 1 - turn; // it stops leaning and floating as it turns to the front
       const { group } = computer;
-      group.rotation.y = (-0.62 + leanX * 0.5) * loose;
+      group.rotation.y = (mix(ASIDE, FACING, face) + leanX * 0.5) * loose;
       group.rotation.x = leanY * 0.16 * loose;
       group.position.y = -0.23 + Math.sin(clock * 0.9) * 0.02 * loose;
       computer.ticker.offset.x = (clock * 0.045) % 1;
 
       camera.position.set(0, mix(0.55 + drop * 0.3, SCREEN_HEIGHT, turn), mix(far, near, swoop(dive)));
       camera.lookAt(0, mix(drop - 0.02, SCREEN_HEIGHT, turn), 0);
+      // Slides the picture up without looking at the computer from another side. Turned toward a visitor its foot
+      // reaches lower, so it goes up a little more.
+      const up = (raised + face * height * 0.03) * loose;
+      if (up || camera.view) camera.setViewOffset(width, height, 0, up, width, height);
 
       let pressing = false;
-      for (const [key, mesh] of Object.entries(computer.keys) as [Key, (typeof keys)[number]][]) {
+      for (const [key, mesh] of Object.entries(computer.keys) as [Key, Mesh][]) {
         const travel = (now - pressedAt[key]) / 200;
         mesh.position.z = KEY_REST - (travel < 1 ? Math.sin(travel * Math.PI) * 0.06 : 0);
         pressing ||= travel < 1;

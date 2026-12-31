@@ -108,6 +108,31 @@
   }
 }
 
+/* A visitor's website, in full size: it comes up over the computer's screen, which stays put behind it. */
+::view-transition-new(.surface) {
+  animation: appear 0.45s ease-out both;
+}
+:root:active-view-transition-type(dive)::view-transition-group(root) {
+  opacity: 1 !important; /* React would hide it */
+}
+:root:active-view-transition-type(dive)::view-transition-old(root) {
+  animation: none;
+}
+:root:active-view-transition-type(dive)::view-transition-new(root) {
+  display: none;
+}
+
+/* Our header makes way for it. */
+body:has(.hero-stage[data-opening]) > header {
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
 @layer components {
   /* Headings are set in Fraunces, the logo's serif. Sizes come from each heading. */
   .display {
@@ -314,6 +339,8 @@
   }
 
   .hero-stage {
+    --size: clamp(32px, 4.6vw, 66px); /* the headline's */
+    --lift: 0px; /* how much higher than usual the computer stands; the 3D follows (see stage.ts) */
     position: sticky;
     top: 0;
     height: 100svh;
@@ -334,12 +361,12 @@
   .hero-picture {
     position: absolute;
     inset: 0;
-    transform-origin: calc(50% - 13.7cqh) 41.9cqh;
+    transform-origin: calc(50% - 13.7cqh) calc(41.9cqh - var(--lift));
   }
 
   .hero-still img {
     position: absolute;
-    top: 20.8cqh;
+    top: calc(20.8cqh - var(--lift));
     left: calc(50% - 34cqh);
     width: 74.4cqh;
     max-width: none;
@@ -348,11 +375,11 @@
   /* In a tall window the computer is as wide as the page instead (see resize() in scene.ts). */
   @media (max-aspect-ratio: 839 / 1000) {
     .hero-picture {
-      transform-origin: 35.5cqw calc(50% - 25.9cqw);
+      transform-origin: 35.5cqw calc(50% - 25.9cqw - var(--lift));
     }
 
     .hero-still img {
-      top: calc(50% - 49.667cqw);
+      top: calc(50% - 49.667cqw - var(--lift));
       left: 9.333cqw;
       width: 90.667cqw;
     }
@@ -400,44 +427,88 @@
     text-wrap: balance;
   }
 
-  .hero-title {
-    --size: clamp(38px, 4.6vw, 66px);
+  .hero-foot {
     position: absolute;
-    bottom: 22px;
-    left: 0;
-    max-width: 9.5em;
+    inset: auto 0 22px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px 32px;
+  }
+
+  .hero-title {
+    flex: none;
+    max-width: 8em;
     font-size: var(--size);
   }
 
-  .hero-hint {
-    position: absolute;
-    right: 0;
-    bottom: 84px;
-    color: var(--color-muted);
-    font-size: 13px;
+  /* The name box */
+  .hero-ask {
+    flex: 1 1 260px;
+    min-width: 0;
+    max-width: 404px;
+    font-size: 15px;
     line-height: 1.4;
-    white-space: nowrap;
   }
 
-  .hero-hint kbd {
-    border: 1px solid var(--color-line-strong);
-    border-radius: 4px;
-    background: #fffdf9;
-    padding: 2px 6px;
-    color: var(--color-fg);
-    font-family: var(--font-mono);
-    font-size: 12px;
+  .hero-ask label {
+    display: block;
+    margin-bottom: 8px;
     font-weight: 500;
-    line-height: 1;
   }
 
-  .hero-actions {
-    position: absolute;
-    right: 0;
-    bottom: 22px;
+  .hero-name {
+    display: flex;
+    gap: 11px;
+  }
+
+  .hero-name input {
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    border: 1.5px solid var(--color-fg);
+    border-radius: 6px;
+    background: var(--color-surface);
+    padding: 0 14px;
+    font-size: 17px;
+  }
+
+  .hero-name input::placeholder {
+    color: #786b5e;
+    opacity: 1;
+  }
+
+  .hero-more {
     display: flex;
     align-items: center;
-    gap: 14px;
+    justify-content: space-between;
+    margin-top: 10px;
+  }
+
+  .hero-more a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding-block: 10px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--color-brass);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 5px;
+  }
+
+  .hero-more a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .hero-more svg {
+    width: 13px;
+  }
+
+  /* "Like it?" waits until there's something to like. */
+  .hero-more [data-like] {
+    animation: appear 0.4s 3s backwards;
   }
 
   .hero-play {
@@ -454,39 +525,75 @@
     border-color: var(--color-fg);
   }
 
-  /* The arrow keys need a keyboard, and room. */
-  @media (width <= 900px) or (pointer: coarse) {
-    .hero-hint {
+  /* The computer needs the room at its sides, and the name box some of the room under it. */
+  @media (width <= 760px) or (max-aspect-ratio: 6 / 5) {
+    .hero-side {
       display: none;
     }
   }
 
-  /* Upright tablets: the computer fills the width, so the two labels sit above the headline. */
-  @media (width > 640px) and (max-aspect-ratio: 6 / 5) {
-    .hero-side {
-      top: auto;
-      bottom: calc(42px + 1.96 * clamp(38px, 4.6vw, 66px));
-      max-width: none;
-      translate: none;
+  @media (max-aspect-ratio: 3 / 2) {
+    .hero-stage {
+      --lift: 3cqh;
     }
   }
 
-  @media (width <= 640px) {
-    .hero-side {
-      top: 84px;
-      max-width: 11em;
-      translate: none;
-      font-size: 13px;
+  /* Phones and upright tablets: the name box goes under the headline, and the computer stands halfway between that
+     and the header. */
+  @media (max-aspect-ratio: 839 / 1000) {
+    .hero-stage {
+      --size: clamp(36px, 10.5vw, 58px);
+      --foot: calc(170px + 2.1 * var(--size)); /* from the bottom of the window to the top of the headline */
+      --lift: calc(var(--foot) / 2 - 34px - 14.3cqw);
     }
 
-    .hero-title {
-      --size: clamp(36px, 10.5vw, 46px);
-      bottom: 84px;
+    .hero-foot {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: stretch;
     }
 
-    .hero-actions {
-      left: 0;
-      justify-content: space-between;
+    .hero-ask {
+      flex: none;
+      max-width: 560px;
+    }
+  }
+
+  @media (width <= 350px) or (height <= 520px) {
+    .hero-name input {
+      padding: 0 11px;
+      font-size: 16px;
+    }
+  }
+
+  /* A phone on its side: only the box, next to the headline. */
+  @media (height <= 520px) and (min-aspect-ratio: 839 / 1000) {
+    .hero-stage {
+      --size: clamp(25px, 4.6vw, 38px);
+    }
+
+    .hero-foot {
+      column-gap: 20px;
+    }
+
+    .hero-ask {
+      display: flex;
+      align-items: flex-end;
+      gap: 14px;
+    }
+
+    .hero-ask form {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .hero-ask label {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+
+    .hero-more p {
+      display: none;
     }
   }
 
@@ -497,13 +604,12 @@
     }
   }
 
-  /* The still picture has no keys to press either. */
-  .hero[data-flat] :is(.hero-hint, .hero-play) {
+  /* The still picture doesn't move either. */
+  .hero[data-flat] .hero-play {
     display: none;
   }
 
   @media (scripting: none) {
-    .hero-hint,
     .hero-play {
       display: none;
     }

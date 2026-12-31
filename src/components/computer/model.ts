@@ -186,7 +186,8 @@ export function buildComputer({
     points.setZ(i, 0.05 * (1 - x * x) * (1 - y * y));
   }
   bulge.computeVertexNormals();
-  addFlat(bulge, screen, 0, 0.64, 1.005);
+  const display = addFlat(bulge, screen, 0, 0.64, 1.005);
+  display.name = "enter" satisfies Key; // pressing the screen itself does the same as Enter
   const reflections = new MeshBasicMaterial({
     map: drawn(256, 256, glass),
     transparent: true,
@@ -290,5 +291,5 @@ export function buildComputer({
   underneath.rotation.x = -Math.PI / 2;
   underneath.receiveShadow = false;
 
-  return { group, keys, ticker: tape };
+  return { group, keys, pressable: [display, ...Object.values(keys)], ticker: tape };
 }

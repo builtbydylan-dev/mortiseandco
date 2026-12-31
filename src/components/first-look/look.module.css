@@ -1,0 +1,574 @@
+/*
+ * The first looks: whole websites in miniature code. Sizes follow the window (cqw is a hundredth of its width)
+ * and --bar is the height of our own bar under them. The name's box keeps its shape, so the fitted size holds.
+ */
+
+.look {
+  container: look / inline-size;
+  overflow: clip;
+  font-family: var(--figtree), sans-serif;
+  line-height: 1.4;
+}
+.look button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.look :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+.top {
+  --window: calc(100svh - var(--bar, 0px));
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: max(var(--window), 540px);
+  overflow: hidden;
+}
+
+/* The name */
+.name {
+  container-type: size;
+  display: grid;
+  align-content: end;
+  color: var(--name);
+}
+.name span {
+  display: block;
+  white-space: nowrap;
+  font-size: calc(var(--wide) * 100cqh);
+}
+br.narrow {
+  display: none;
+}
+
+/* The website's own menu */
+.menu {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 3cqw, 48px);
+  padding: clamp(18px, 2.4cqw, 32px) 4.4cqw;
+  font-size: clamp(16px, 1.45cqw, 21px);
+  font-weight: 600;
+}
+.menu ul {
+  display: flex;
+  gap: clamp(20px, 3cqw, 48px);
+}
+.menu li button {
+  padding: 6px 0;
+}
+.menu li button:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.menu .burger {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+}
+.menu .first {
+  margin-left: auto;
+}
+.first,
+.buttons button {
+  border-radius: 999px;
+  padding: 0.72em 1.3em;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7em;
+}
+.look .first {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* What the sentence and the buttons under the name share */
+.lead p {
+  text-wrap: balance;
+}
+
+/* Sunrise: a building on its hill */
+.look.sunrise {
+  background: var(--paper);
+  color: var(--ink);
+}
+.sunrise .top {
+  background: var(--sky);
+}
+.valley {
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  aspect-ratio: 1280 / 886;
+  overflow: visible;
+}
+.sunrise .lead {
+  margin: clamp(0px, 1.6cqw, 28px) 4.4cqw 0;
+}
+.sunrise .name {
+  aspect-ratio: 2.5;
+  width: min(55cqw, var(--window) * 1.2);
+  font-family: var(--young), serif;
+  line-height: 1;
+}
+.sunrise .lead p {
+  max-width: 22em;
+  margin-top: 0.85em;
+  font-size: clamp(19px, min(2.1cqw, var(--window) * 0.034), 32px);
+  font-weight: 500;
+}
+.sunrise .lead .buttons {
+  margin-top: 1.5em;
+  font-size: clamp(17px, min(1.7cqw, var(--window) * 0.028), 25px);
+}
+.sunrise .buttons button {
+  border: 2.5px solid var(--ink);
+  background: color-mix(in srgb, var(--ground, var(--sky)) 70%, transparent);
+}
+.sunrise .buttons button:first-child {
+  border-color: var(--door);
+  background: var(--door);
+  color: #fffaf0;
+}
+
+/* Big and bright: one giant round thing */
+.look.bright {
+  background: var(--back);
+  color: var(--ink);
+}
+.round {
+  --size: max(66cqw, var(--window) * 0.98);
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 51.5cqw;
+  width: var(--size);
+  height: var(--size);
+  margin-top: calc(var(--size) * -0.47);
+}
+.bright .first {
+  display: none;
+  background: var(--button);
+  color: var(--on-button);
+}
+.bright .lead {
+  margin: auto 4.4cqw;
+  padding-bottom: 4%;
+}
+.bright .name {
+  aspect-ratio: 1.75;
+  width: min(47cqw, var(--window) * 0.98);
+  font-family: var(--caprasimo), serif;
+  line-height: 0.94;
+}
+.bright .lead p {
+  max-width: 20em;
+  margin-top: 0.9em;
+  font-size: clamp(19px, min(2.1cqw, var(--window) * 0.034), 32px);
+  font-weight: 600;
+}
+.bright .lead .buttons {
+  margin-top: 1.4em;
+  font-size: clamp(17px, min(1.7cqw, var(--window) * 0.028), 25px);
+}
+.bright .buttons button {
+  border: 3px solid var(--button);
+}
+.bright .buttons button:first-child {
+  background: var(--button);
+  color: var(--on-button);
+}
+
+/* Roadside: the name on a letter sign, last light behind it */
+.look.roadside {
+  --ink: #fff6dc;
+  --paper: #0f1c31;
+  --letters: var(--shoulders), "Arial Narrow", sans-serif;
+  background: #0f1c31;
+  color: #fff6dc;
+}
+.evening {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.dusk {
+  /* the building is dark, with its lights on */
+  --wall: #2b4469;
+  --shade: #223858;
+  --roof: #0b1526;
+  --glass: #ffd27a;
+  --door: #a5402f;
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.dusk .place {
+  transform: translate(1010px, 548px) scale(0.5);
+}
+.roadside .first {
+  background: #fff6dc;
+  color: #0f1c31;
+}
+.sign {
+  container-type: inline-size;
+  position: relative;
+  width: min(60cqw, var(--window) * 0.82);
+  margin: 0 auto;
+}
+.sign::before,
+.sign::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 60%;
+  bottom: calc(var(--window) * -1);
+  width: 3.4%;
+  background: linear-gradient(90deg, #4a5f7d 40%, #2f4360 40%);
+}
+.sign::before {
+  left: 13%;
+}
+.sign::after {
+  right: 13%;
+}
+.cabinet {
+  position: relative;
+  border-radius: 3cqw;
+  padding: 1.1cqw;
+  background: #101b2e;
+}
+.cabinet::before {
+  content: "";
+  position: absolute;
+  inset: 1.1cqw;
+  border: 1.7cqw dotted #ffdf8e;
+  border-radius: 2.4cqw;
+  background: var(--cabinet);
+  background-clip: border-box;
+}
+.roadside .name {
+  position: relative;
+  aspect-ratio: 4.1;
+  align-content: center;
+  margin: 3.3cqw 4.4cqw;
+  text-align: center;
+  font: 800 1em/0.92 var(--letters);
+}
+.letters {
+  margin: 1.4cqw 1.6cqw 0;
+  border: 1.1cqw solid #101b2e;
+  border-radius: 1.2cqw;
+  padding: 1cqw 0;
+  background: #fff6dc;
+  color: #17120f;
+  text-align: center;
+}
+.letters p {
+  border-block: 0.28cqw solid #dccfa9;
+  margin: 0.5cqw 0;
+  font: 700 11cqw/11.6cqw var(--letters);
+  letter-spacing: 0.035em;
+  word-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.roadside .lead {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em 2.4em;
+  padding: clamp(18px, 2.4cqw, 34px) 4.4cqw clamp(24px, 3cqw, 42px);
+  background: #0f1c31;
+}
+.roadside .lead p {
+  max-width: 24em;
+  font-size: clamp(18px, min(1.9cqw, var(--window) * 0.032), 29px);
+  font-weight: 500;
+}
+.roadside .lead .buttons {
+  font-size: clamp(17px, min(1.6cqw, var(--window) * 0.028), 24px);
+}
+.roadside .buttons button {
+  border: 2.5px solid #fff6dc;
+}
+.roadside .buttons button:first-child {
+  border-color: #ffcf5c;
+  background: #ffcf5c;
+  color: #17120f;
+}
+
+/* Under the fold */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.list {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: 2em 5cqw;
+  padding: clamp(48px, 6cqw, 96px) 4.4cqw;
+}
+.list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2em 2em;
+}
+.close {
+  padding: clamp(48px, 6cqw, 96px) 4.4cqw;
+}
+.close h2 {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.close .buttons {
+  margin-top: 1.8em;
+  font-size: clamp(17px, 1.6cqw, 23px);
+}
+
+.sunrise .facts {
+  padding: clamp(28px, 3.4cqw, 54px) 4.4cqw;
+}
+.sunrise .facts div + div {
+  border-left: 2px solid var(--sky3);
+  padding-left: 2.6cqw;
+}
+.sunrise dt {
+  font-size: clamp(16px, 1.4cqw, 20px);
+  font-weight: 600;
+  opacity: 0.8;
+}
+.sunrise dd,
+.sunrise .list strong {
+  font: 400 clamp(21px, 2.1cqw, 32px)/1.25 var(--young), serif;
+}
+.sunrise .list {
+  background: var(--sky);
+}
+.sunrise .list h2,
+.sunrise .close h2 {
+  font: 400 clamp(38px, 5cqw, 78px)/1.02 var(--young), serif;
+}
+.sunrise .list li {
+  align-items: baseline;
+  border-top: 2px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  padding: 0.95em 0;
+  font-size: clamp(17px, 1.5cqw, 22px);
+}
+.sunrise .close {
+  --ground: var(--h4);
+  --ink: var(--paper);
+  background: var(--h4);
+  color: var(--paper);
+}
+.sunrise .close p,
+.bright .close p,
+.roadside .close p {
+  margin-top: 1em;
+  font-size: clamp(17px, 1.6cqw, 23px);
+}
+
+.bright .facts {
+  background: var(--panel);
+  color: var(--panel-ink);
+  padding: clamp(30px, 3.6cqw, 56px) 4.4cqw;
+  gap: 1.4em 3cqw;
+}
+.bright dt {
+  color: var(--pop);
+  font-size: clamp(17px, 1.5cqw, 22px);
+  font-weight: 700;
+}
+.bright dd,
+.bright .list strong {
+  font: 400 clamp(23px, 2.4cqw, 36px)/1.15 var(--caprasimo), serif;
+}
+.bright .list h2,
+.bright .close h2 {
+  font: 400 clamp(42px, 6cqw, 92px)/0.96 var(--caprasimo), serif;
+}
+.bright .list li {
+  align-items: baseline;
+  border-top: 5px solid currentColor;
+  padding: 0.9em 0 1.1em;
+  font-size: clamp(17px, 1.6cqw, 23px);
+  font-weight: 600;
+}
+.bright .close {
+  --button: var(--pop);
+  --on-button: var(--panel);
+  background: var(--panel);
+  color: var(--panel-ink);
+}
+
+.roadside .facts {
+  gap: 1.6cqw;
+  padding: clamp(26px, 3cqw, 48px) 4.4cqw;
+  border-top: 8px dashed #ffcf5c;
+  border-image: repeating-linear-gradient(90deg, #ffcf5c 0 70px, transparent 70px 120px) 8;
+}
+.roadside .facts div {
+  border: 8px solid #0b6248;
+  border-radius: 16px;
+  padding: 0.9em 1.2em 1em;
+  background: #0b6248;
+  outline: 3px solid #fff6dc;
+  outline-offset: -8px;
+}
+.roadside dt {
+  font-size: clamp(16px, 1.4cqw, 20px);
+  font-weight: 600;
+}
+.roadside dd {
+  font: 700 clamp(27px, 2.9cqw, 44px)/1.1 var(--letters);
+}
+.roadside .list {
+  align-items: start;
+}
+.roadside .list h2,
+.roadside .close h2 {
+  font: 800 clamp(48px, 6.4cqw, 100px)/0.95 var(--letters);
+  text-transform: uppercase;
+}
+.roadside .list ul {
+  border: 10px solid #6d4a2c;
+  border-radius: 6px;
+  padding: 0.4em 1.6em 0.9em;
+  background: repeating-linear-gradient(#1b1715 0 9px, #26211e 9px 11px);
+}
+.roadside .list li {
+  align-items: baseline;
+  padding-top: 0.7em;
+  font: 600 clamp(22px, 2.2cqw, 33px)/1.2 var(--letters);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.roadside .list strong {
+  color: #ffcf5c;
+  font-weight: 700;
+}
+.roadside .close {
+  background: #16294a;
+}
+
+/* Narrow windows: the name above, the picture under it */
+@container look (max-width: 820px) {
+  .menu {
+    padding: 14px 20px;
+    font-size: 16px;
+  }
+  .menu .burger {
+    display: flex;
+  }
+  .menu ul {
+    display: none;
+  }
+  .name span {
+    font-size: calc(var(--narrow) * 100cqh);
+  }
+  br.wide {
+    display: none;
+  }
+  br.narrow {
+    display: inline;
+  }
+  .top .lead {
+    margin-inline: 20px;
+  }
+  .top .lead p {
+    font-size: clamp(18px, 4.8cqw, 26px);
+  }
+  .top .lead .buttons {
+    font-size: clamp(16px, 4.2cqw, 22px);
+  }
+
+  .sunrise .top {
+    padding-bottom: min(69cqw, 470px);
+  }
+  .valley {
+    right: -4cqw;
+    height: min(92cqw, 640px);
+  }
+  .sunrise .name {
+    aspect-ratio: 1.85;
+    width: 100%;
+  }
+
+  .bright .top {
+    padding-bottom: 86cqw;
+  }
+  .bright .first {
+    display: block;
+  }
+  .round {
+    --size: 108cqw;
+    top: auto;
+    bottom: -20cqw;
+    left: 50%;
+    margin: 0 0 0 calc(var(--size) / -2);
+  }
+  .bright .lead {
+    margin-block: 0;
+    padding: 0 0 26px;
+  }
+  .bright .name {
+    aspect-ratio: 1.85;
+    width: 100%;
+  }
+
+  .dusk .place {
+    transform: translate(548px, 690px) scale(0.55);
+  }
+  .sign {
+    width: calc(100% - 28px);
+    margin-top: 6cqw;
+  }
+  .roadside .top .lead {
+    margin: 0;
+    padding: 20px 20px 30px;
+  }
+
+  .facts,
+  .list {
+    grid-template-columns: 1fr;
+  }
+  .list,
+  .close {
+    padding-inline: 20px;
+  }
+  .look .facts {
+    gap: 18px;
+    padding-inline: 20px;
+  }
+  .sunrise .facts div + div {
+    border: 0;
+    border-top: 2px solid var(--sky3);
+    padding: 16px 0 0;
+  }
+}
+
+/* Not enough room under the sign for the building */
+@media (max-width: 820px) and (max-height: 720px) {
+  .dusk .place {
+    display: none;
+  }
+}
