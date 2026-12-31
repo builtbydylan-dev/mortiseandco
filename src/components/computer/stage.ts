@@ -17,7 +17,7 @@ import type { Site } from "./sites";
  */
 
 /** Seconds a visitor's own website is on the computer before the page moves in on it. */
-const LOOK = 2.3;
+const LOOK = 3.4;
 
 export type Stage = ReturnType<typeof createStage>;
 
@@ -94,6 +94,8 @@ export function createStage({
   let opening: ((site: number) => void) | undefined;
   /** The mouse, from the middle of the window, and the computer following it. */
   const mouse = { x: 0, y: 0 };
+  /** Where that is in the window, once there is one. */
+  let pointer: { x: number; y: number } | undefined;
   const lean = { x: 0, y: 0 };
 
   /* ---------- squares of the page color ---------- */
@@ -214,7 +216,18 @@ export function createStage({
     }
 
     const { screen } = player;
-    const pressing = scene.draw({ now, screen, turn, dive, face: smooth(faced), leanX: lean.x, leanY: lean.y, clock });
+    const pressing = scene.draw({
+      now,
+      dt: playing ? dt : 0,
+      screen,
+      turn,
+      dive,
+      face: smooth(faced),
+      leanX: lean.x,
+      leanY: lean.y,
+      clock,
+      mouse: reel?.sites[screen.to]?.moves && pointer ? scene.screenAt(...onCanvas(pointer.x, pointer.y)) : undefined,
+    });
 
     if (progress === 1 && !rush) return; // covered up: nothing to draw until the page scrolls back
     const busy =
@@ -228,6 +241,12 @@ export function createStage({
       screen.since < 3 ||
       Math.abs(toward.x - lean.x) + Math.abs(toward.y - lean.y) > 0.001;
     if (busy || (playing && !still)) wake();
+  }
+
+  /** A point in the window as a share of the canvas, from its top left corner. */
+  function onCanvas(clientX: number, clientY: number) {
+    const box = canvas.getBoundingClientRect();
+    return [(clientX - box.left) / box.width, (clientY - box.top) / box.height] as const;
   }
 
   /* ---------- the 3D ---------- */
@@ -244,7 +263,7 @@ export function createStage({
   /** Switches the computer on, or starts it up again, with something else on. */
   async function show(next: Reel, loading: Promise<void>) {
     reel = next;
-    player.turnOn(next.sites.length);
+    player.turnOn(next.sites);
     wake();
     await loading;
     if (reel !== next) return;
@@ -286,6 +305,7 @@ export function createStage({
 
   const onMouse = (e: PointerEvent) => {
     if (e.pointerType !== "mouse" || still) return;
+    pointer = { x: e.clientX, y: e.clientY };
     mouse.x = e.clientX / window.innerWidth - 0.5;
     mouse.y = e.clientY / window.innerHeight - 0.5;
     wake();
@@ -352,8 +372,7 @@ export function createStage({
 
     /** The key under the mouse, if any. The screen counts as Enter. */
     keyAt(clientX: number, clientY: number) {
-      const box = canvas.getBoundingClientRect();
-      return scene?.keyAt((clientX - box.left) / box.width, (clientY - box.top) / box.height);
+      return scene?.keyAt(...onCanvas(clientX, clientY));
     },
 
     /** ← and → flip through the sites. Enter moves in on the one that's up, then calls `arrived` with it. */

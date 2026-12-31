@@ -1,20 +1,15 @@
-import {
-  CanvasTexture,
-  ShaderMaterial,
-  Texture,
-  Vector3,
-  Vector4,
-  type WebGLRenderer,
-} from "three";
+import { CanvasTexture, ShaderMaterial, Texture, Vector3, Vector4, type WebGLRenderer } from "three";
 import { breathe, drawIcon, makeCanvas, type Fonts } from "@/lib/canvas";
 import { STARTUP_LINES, type Screen } from "./player";
-import { SCREEN, type Reel } from "./reel";
+import { SCREEN, type Moving, type Point, type Reel } from "./reel";
 
 /* What the computer's screen looks like: the startup lines, the sites rolling by, and the name tag. */
 
 const { width: WIDTH, height: HEIGHT } = SCREEN;
 /** The dark bar between two sites as they roll by, as a share of the screen's height. */
 const GAP = 0.09;
+/** A website that takes longer than this to draw, in milliseconds, is drawn for every other frame. */
+const HEAVY = 7;
 /** The name tag's height, padding and text size, in its own pixels. */
 const TAG = { height: 76, padding: 24, text: 44 };
 
@@ -94,7 +89,7 @@ export function createScreen(renderer: WebGLRenderer, fonts: Fonts) {
   const startup = sharp(new CanvasTexture(startupCanvas));
   const [tagCanvas, tagPen] = makeCanvas(1024, 128);
   const tag = sharp(new CanvasTexture(tagCanvas));
-  let pictures: Texture[] = [];
+  let pictures: { texture: Texture; move?: (dt: number, mouse?: Point) => void }[] = [];
 
   const material = new ShaderMaterial({
     vertexShader: VERTEX,
@@ -185,7 +180,7 @@ export function createScreen(renderer: WebGLRenderer, fonts: Fonts) {
 
   /** Points one of the shader's two pictures at a site, scrolled `y` of the way down. */
   function place(picture: "pictureA" | "pictureB", part: "partA" | "partB", index: number, y: number) {
-    const texture = pictures[index];
+    const texture = pictures[index]?.texture;
     u[picture].value = texture ?? startup;
     if (!texture) return void u[part].value.set(0, 0, 1, 1);
     let width = 1;
@@ -195,6 +190,21 @@ export function createScreen(renderer: WebGLRenderer, fonts: Fonts) {
       height = 1;
     }
     u[part].value.set((1 - width) / 2, y * (1 - height), width, height);
+  }
+
+  /** Keeps a website moving. Returns what to call on every frame it's in view. */
+  function animate({ beat }: Moving, texture: Texture) {
+    let cost = 0;
+    let waiting = 0;
+    return (dt: number, mouse?: Point) => {
+      waiting += dt;
+      if (!dt || (cost > HEAVY && waiting < 0.028)) return;
+      const began = performance.now();
+      beat(Math.min(0.05, waiting), mouse);
+      cost += (performance.now() - began - cost) * 0.1;
+      waiting = 0;
+      texture.needsUpdate = true;
+    };
   }
 
   paintStartup(-1, 0);
@@ -210,13 +220,14 @@ export function createScreen(renderer: WebGLRenderer, fonts: Fonts) {
       reel = next;
       painted = "";
       tagged = -1;
-      for (const old of pictures) old.dispose();
-      const own: Texture[] = (pictures = []);
-      for (const picture of await next.pictures(phone)) {
+      for (const { texture } of pictures) texture.dispose();
+      const own: typeof pictures = (pictures = []);
+      for (const it of await next.pictures(phone)) {
         if (own !== pictures) return; // something else is on by now
-        const texture = sharp(new Texture(picture));
+        const moving = "beat" in it ? it : undefined;
+        const texture = sharp(new Texture(moving?.picture ?? (it as HTMLImageElement)));
         renderer.initTexture(texture);
-        own.push(texture);
+        own.push({ texture, move: moving && animate(moving, texture) });
         await breathe();
       }
     },
@@ -224,9 +235,15 @@ export function createScreen(renderer: WebGLRenderer, fonts: Fonts) {
     /**
      * Gets the screen ready for the next frame. `inView` is how much of the screen's height the view
      * takes in (more than 1 from a distance), `width` and `height` the view in CSS pixels, and `dive`
-     * how far the camera has moved in.
+     * how far the camera has moved in. A website that moves goes on by `dt` seconds, and follows the `mouse`.
      */
-    update(screen: Screen, now: number, dive: number, inView: number, width: number, height: number) {
+    update(
+      screen: Screen,
+      { now, dt, dive, mouse }: { now: number; dt: number; dive: number; mouse?: Point },
+      { inView, width, height }: { inView: number; width: number; height: number },
+    ) {
+      pictures[screen.to]?.move?.(dt, mouse);
+      if (screen.roll < 1 && screen.from !== screen.to) pictures[screen.from]?.move?.(dt);
       if (screen.to < 0 || (screen.from < 0 && screen.roll < 1)) paintStartup(screen.line, now);
       if (screen.to >= 0) paintTag(screen.to);
 

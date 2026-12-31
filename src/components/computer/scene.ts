@@ -20,6 +20,7 @@ import { mix, swoop } from "@/lib/ease";
 import { createPace } from "@/lib/pace";
 import { buildComputer, KEY_REST, type Key } from "./model";
 import type { Screen } from "./player";
+import { SCREEN, type Point } from "./reel";
 import { createScreen } from "./screen";
 
 /*
@@ -41,6 +42,10 @@ export type Moment = {
   leanY: number;
   /** Seconds of idle movement so far (floating, the ticker). */
   clock: number;
+  /** Seconds since the last moment, or none while the computer is paused. */
+  dt: number;
+  /** Where the mouse is on the computer's screen (see screenAt). */
+  mouse?: Point;
 };
 
 export type ComputerScene = Awaited<ReturnType<typeof createScene>>;
@@ -179,8 +184,16 @@ export async function createScene({
       return pointer.intersectObjects(computer.pressable, false)[0]?.object.name as Key | undefined;
     },
 
+    /** Which of the screen's own pixels is under a point on the canvas, if any. */
+    screenAt(x: number, y: number): Point | undefined {
+      pointer.setFromCamera(new Vector2(x * 2 - 1, 1 - y * 2), camera);
+      const [hit] = pointer.intersectObjects(computer.pressable, false);
+      if (hit?.object !== computer.pressable[0] || !hit.uv) return;
+      return { x: hit.uv.x * SCREEN.width, y: (1 - hit.uv.y) * SCREEN.height };
+    },
+
     /** Draws one moment. Returns true while a key is still on its way back up. */
-    draw({ now, screen: showing, turn, dive, face, leanX, leanY, clock }: Moment) {
+    draw({ now, dt, screen: showing, turn, dive, face, leanX, leanY, clock, mouse }: Moment) {
       keepUp(now);
 
       const loose = 1 - turn; // it stops leaning and floating as it turns to the front
@@ -206,7 +219,7 @@ export async function createScene({
 
       // How much of the screen's height the view takes in, from here.
       const inView = (2 * SPREAD * (camera.position.z - 1.03)) / 1.04;
-      screen.update(showing, now, dive, inView, width, height);
+      screen.update(showing, { now, dt, dive, mouse }, { inView, width, height });
       renderer.render(scene, camera);
       return pressing;
     },

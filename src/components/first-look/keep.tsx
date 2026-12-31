@@ -10,7 +10,7 @@ import { Field, inputClass } from "../field";
 import { ArrowRight, buttonClass, Plus } from "../ui";
 import type { FirstLook } from "./address";
 import { kinds } from "./kinds";
-import { looks } from "./looks";
+import { labelOf } from "./looks";
 
 const choices = (rates: Rates) => [
   {
@@ -73,7 +73,7 @@ export function Keep({
     data.set(
       "message",
       `${note || "I’d like a website like this one."}\n\n` +
-        `First look: ${looks[view.look].label} (${kinds[view.kind].label})\n${window.location.origin}${path}`,
+        `First look: ${labelOf(view.look, view.kind)} (${kinds[view.kind].label})\n${window.location.origin}${path}`,
     );
     startTransition(() => send(data));
   };

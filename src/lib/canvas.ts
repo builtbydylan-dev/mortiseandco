@@ -27,7 +27,8 @@ export function fontNames(): Fonts {
 /** Waits for fonts ("400 20px …"), but not for long: on a slow connection the fallbacks will do. */
 export async function loadFonts(fonts: string[]) {
   await Promise.race([
-    Promise.allSettled(fonts.map((font) => document.fonts.load(font))),
+    // Only the first family of each: the stand-ins after it may not exist here, and one that fails ends the wait.
+    Promise.allSettled(fonts.map((font) => document.fonts.load(font.split(",")[0]))),
     new Promise((resolve) => setTimeout(resolve, 2500)),
   ]);
 }

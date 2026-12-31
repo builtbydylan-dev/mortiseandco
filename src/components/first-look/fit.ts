@@ -30,8 +30,8 @@ const WIDTHS = {
 
 export type Face = keyof typeof WIDTHS;
 
-/** How wide a text is, in ems. */
-function widthOf(text: string, face: Face) {
+/** How wide a text is in one of the faces above, in ems. */
+const measure = (face: Face) => (text: string) => {
   let width = 0;
   for (const letter of text.normalize("NFD")) {
     if (/\p{M}/u.test(letter)) continue; // an accent sits on the letter before it
@@ -39,10 +39,9 @@ function widthOf(text: string, face: Face) {
     width += WIDTHS[face][code - 32] ?? (code < 0x2e80 ? 750 : 1200);
   }
   return width / 1000;
-}
+};
 
 export type Room = {
-  face: Face;
   /** From one line to the next, in ems. */
   leading: number;
   /** The most lines to use. */
@@ -54,8 +53,12 @@ export type Room = {
 /** Words that shouldn't end a line: they go with the one after them. */
 const LEANING = /^(&|\+|and|of|the|at|in|on|for|by|a|an|st\.?|mt\.?|dr\.?)$/i;
 
-/** Breaks a name into lines for a room `shape` times as wide as it is high. `width` is the longest line's, in ems. */
-export function fit(name: string, room: Room, shape: number) {
+/**
+ * Breaks a name into lines for a room `shape` times as wide as it is high. `letters` says which face it's in, or
+ * how wide a text is in ems. `width` is the longest line's.
+ */
+export function fit(name: string, room: Room, shape: number, letters: Face | ((text: string) => number)) {
+  const widthOf = typeof letters === "string" ? measure(letters) : letters;
   const words = name.split(" ");
   const pairs: string[] = [];
   let leaning = false;
@@ -64,14 +67,19 @@ export function fit(name: string, room: Room, shape: number) {
     else pairs.push(word);
     leaning = LEANING.test(word);
   }
-  const free = fill(words, room, shape);
-  const kept = fill(pairs, room, shape);
+  const free = fill(words, room, shape, widthOf);
+  const kept = fill(pairs, room, shape, widthOf);
   return kept.size > free.size * 0.8 ? kept : free;
 }
 
-function fill(texts: string[], { face, leading, lines: most, tallest }: Room, shape: number) {
-  const space = widthOf(" ", face);
-  const words = texts.map((text) => ({ text, width: widthOf(text, face) }));
+function fill(
+  texts: string[],
+  { leading, lines: most, tallest }: Room,
+  shape: number,
+  widthOf: (text: string) => number,
+) {
+  const space = widthOf(" ");
+  const words = texts.map((text) => ({ text, width: widthOf(text) }));
 
   const wrap = (limit: number) => {
     const lines: typeof words = [];
@@ -88,7 +96,7 @@ function fill(texts: string[], { face, leading, lines: most, tallest }: Room, sh
   };
 
   const name = texts.join(" ");
-  let best = { lines: [name], width: widthOf(name, face), size: 0 };
+  let best = { lines: [name], width: widthOf(name), size: 0 };
   // The right limit is the width of some run of words, so those are the ones to try.
   for (let from = 0; from < words.length; from++) {
     let limit = -space;

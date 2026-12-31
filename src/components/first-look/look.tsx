@@ -2,9 +2,11 @@ import { Fragment, type CSSProperties } from "react";
 import { fit } from "./fit";
 import { kinds, type KindId, type Words } from "./kinds";
 import styles from "./look.module.css";
-import { looks, type LookId } from "./looks";
+import { designs } from "./designs";
+import { looks, type LookId, type SharedLookId } from "./looks";
 import { rounds } from "./rounds";
 import { Dusk, Valley } from "./scenes";
+import { useScene } from "./signature";
 
 type Props = {
   name: string;
@@ -18,14 +20,44 @@ type Props = {
 export function Look({ name, kind, look, onPress }: Props) {
   const words: Words = kinds[kind];
   const Site = sites[look];
+  const colors = look === "own" ? designs[kind].colors : looks[look].colors[kind];
   return (
-    <div className={`${styles.look} ${styles[look]}`} style={looks[look].colors[kind] as CSSProperties}>
+    <div className={`${styles.look} ${styles[look]}`} style={colors as CSSProperties}>
       <Site name={name} kind={kind} words={words} press={(label) => onPress?.(label)} />
     </div>
   );
 }
 
 type SiteProps = { name: string; kind: KindId; words: Words; press: (label: string) => void };
+
+/** The design drawn for just this kind of place. The name is in the picture. */
+function Own({ name, kind, words, press }: SiteProps) {
+  const { top, picture, toy, play } = useScene(kind, name);
+  const { face, words: place } = designs[kind];
+  return (
+    <div
+      style={{ "--face": `var(--${face.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)})` } as CSSProperties}
+    >
+      <section ref={top} className={styles.top} data-place={place} data-hands="">
+        {picture}
+        <Menu words={words} press={press} />
+        <h1 className="sr-only">{name}</h1>
+        <div className={styles.lead} data-part="words">
+          <p>{words.line}</p>
+          <div className={styles.does}>
+            <Buttons words={words} press={press} />
+            <button type="button" className={styles.toy} onClick={play}>
+              {toy}
+            </button>
+          </div>
+        </div>
+      </section>
+      <Facts words={words} />
+      <List words={words} />
+      <Close name={name} words={words} press={press} />
+    </div>
+  );
+}
 
 function Sunrise({ name, kind, words, press }: SiteProps) {
   return (
@@ -98,14 +130,14 @@ function Roadside({ name, kind, words, press }: SiteProps) {
   );
 }
 
-const sites = { sunrise: Sunrise, bright: Bright, roadside: Roadside };
+const sites = { own: Own, sunrise: Sunrise, bright: Bright, roadside: Roadside };
 
 /** The name, as large as its box allows. A wide and a narrow window can break it into different lines. */
-function Name({ name, look }: { name: string; look: LookId }) {
-  const { room, shape } = looks[look];
+function Name({ name, look }: { name: string; look: SharedLookId }) {
+  const { face, room, shape } = looks[look];
   const text = "capitals" in looks[look] ? name.toUpperCase() : name;
-  const wide = fit(text, room, shape.wide);
-  const narrow = fit(text, room, shape.narrow);
+  const wide = fit(text, room, shape.wide, face);
+  const narrow = fit(text, room, shape.narrow, face);
   const [wideEnds, narrowEnds] = [wide, narrow].map(({ lines }) => {
     let words = 0;
     return lines.map((line) => (words += line.split(" ").length));
@@ -129,7 +161,7 @@ function Name({ name, look }: { name: string; look: LookId }) {
 
 function Menu({ words, press }: { words: Words; press: SiteProps["press"] }) {
   return (
-    <div className={styles.menu}>
+    <div className={styles.menu} data-part="menu">
       <button type="button" className={styles.burger} onClick={() => press("Menu")}>
         <svg viewBox="0 0 24 16" width="24" height="16" aria-hidden="true">
           <path d="M1 2h22M1 8h22M1 14h14" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />

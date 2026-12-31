@@ -4,14 +4,30 @@ import type { Site } from "./sites";
 /** The computer's screen, in its own pixels. */
 export const SCREEN = { width: 1280, height: 886 };
 
+/** A place on the screen, in its own pixels. */
+export type Point = { x: number; y: number };
+
+/** A website that moves: a picture as large as the screen, drawn again on every beat. */
+export type Moving = {
+  picture: HTMLCanvasElement;
+  /** Draws what it looks like `dt` seconds later, with the mouse at a point on the screen, if it's on there. */
+  beat: (dt: number, mouse?: Point) => void;
+};
+
 /** Something for the computer to show: a few websites, one after the other. */
 export type Reel = {
   /** What it says while it starts up: each line, and what comes of it. There are STARTUP_LINES (player.ts) of them. */
   startup: [text: string, result?: string][];
   /** Every website's name tag. The number is in the accent color. */
-  sites: { id: string; number: string; name: string; accent: string }[];
+  sites: {
+    id: string;
+    number: string;
+    name: string;
+    accent: string;
+    /** It stays up a little longer. */ moves?: boolean;
+  }[];
   /** A picture of each, as wide as the screen and usually taller (smaller ones for a phone). */
-  pictures: (phone: boolean) => Promise<(HTMLImageElement | HTMLCanvasElement)[]>;
+  pictures: (phone: boolean) => Promise<(HTMLImageElement | HTMLCanvasElement | Moving)[]>;
 };
 
 /** Our own work, which is what it shows until somebody asks to see theirs. */

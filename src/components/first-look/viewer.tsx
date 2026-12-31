@@ -7,11 +7,13 @@ import type { Rates } from "@/lib/rates";
 import { NavLink } from "../nav-link";
 import { ArrowRight, buttonClass, LogoMark, Pencil } from "../ui";
 import { firstLookPath, firstLookTitle, readFirstLook, type FirstLook } from "./address";
+import { faceVariables } from "./faces";
 import { lookFonts } from "./fonts";
 import { Keep } from "./keep";
-import { guessKind, kindIds, kinds } from "./kinds";
+import { guessKind } from "./guess";
+import { kinds, shelves, type KindId } from "./kinds";
 import { Look } from "./look";
-import { lookIds, looks, type LookId } from "./looks";
+import { labelOf, lookIds, type LookId } from "./looks";
 import { NAME_LIMIT, tidyName } from "./name";
 import styles from "./viewer.module.css";
 
@@ -107,6 +109,8 @@ function Preview({
     const from = swipe.current;
     swipe.current = null;
     if (!from || e.pointerType === "mouse") return;
+    // A picture that moves has its own use for a finger.
+    if (e.target instanceof Element && e.target.closest("[data-hands]")) return;
     const [x, y] = [e.clientX - from.x, e.clientY - from.y];
     if (Math.abs(x) > 60 && Math.abs(x) > Math.abs(y) * 2) flip(x < 0 ? 1 : -1);
   };
@@ -135,7 +139,7 @@ function Preview({
   };
 
   return (
-    <div className={`${lookFonts} ${styles.page}`}>
+    <div className={`${lookFonts} ${faceVariables} ${styles.page}`}>
       <div
         className={styles.site}
         data-look-page="" // for scripts/looks.mjs
@@ -190,7 +194,7 @@ function Preview({
             <ArrowRight className="size-5 rotate-180" />
           </button>
           <p aria-live="polite">
-            <span className="sr-only">{looks[view.look].label}, </span>
+            <span className="sr-only">{labelOf(view.look, view.kind)}, </span>
             {at + 1} of {lookIds.length}
           </p>
           <button type="button" className={styles.key} onClick={() => flip(1)} aria-label="Next look">
@@ -239,23 +243,26 @@ function Preview({
               value={typed}
               onChange={(e) => rename(e.target.value)}
             />
-            <p>We go by the name to pick a picture. If it’s off, choose what fits.</p>
+            <p>We go by the name to pick the design. If it’s off, choose what fits.</p>
           </div>
-          <fieldset>
-            <legend>What kind of place is it?</legend>
-            {kindIds.map((id) => (
-              <label key={id}>
-                <input
-                  type="radio"
-                  name="first-look-kind"
-                  checked={view.kind === id}
-                  onChange={() => setView((v) => ({ ...v, kind: id, picked: true }))}
-                  onClick={() => setView((v) => ({ ...v, kind: id, picked: true }))}
-                />
-                {kinds[id].label}
-              </label>
-            ))}
-          </fieldset>
+          <div className={styles.kind}>
+            <label htmlFor="first-look-kind">What kind of place is it?</label>
+            <select
+              id="first-look-kind"
+              value={view.kind}
+              onChange={(e) => setView((v) => ({ ...v, kind: e.target.value as KindId, picked: true }))}
+            >
+              {shelves.map(([title, ids]) => (
+                <optgroup key={title} label={title}>
+                  {ids.map((id) => (
+                    <option key={id} value={id}>
+                      {kinds[id].label}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+          </div>
           <div className={styles.done}>
             <button type="submit" className={buttonClass("primary", "cursor-pointer")}>
               Done

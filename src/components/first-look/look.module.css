@@ -213,6 +213,7 @@ br.narrow {
   --roof: #0b1526;
   --glass: #ffd27a;
   --door: #a5402f;
+  --lit: #ffe6ad;
   position: absolute;
   z-index: -2;
   inset: 0;
@@ -316,6 +317,129 @@ br.narrow {
   color: #17120f;
 }
 
+/* A design of its own: the picture is a canvas, and the words sit along the bottom of it */
+.look.own {
+  background: var(--paper);
+  color: var(--paper-ink);
+}
+.own .top {
+  background: var(--back);
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.scene {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.scene[data-up] {
+  opacity: 1;
+}
+.own .menu {
+  color: var(--menu, var(--ink));
+}
+.own .menu .first {
+  background: var(--button);
+  color: var(--on-button);
+}
+.own .top .lead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2em 3cqw;
+  margin: auto 4.4cqw 0;
+  padding-bottom: clamp(22px, 3cqw, 46px);
+}
+.own .top .lead p {
+  max-width: 21em;
+  font-size: clamp(18px, min(1.9cqw, var(--window) * 0.032), 29px);
+  font-weight: 600;
+  line-height: 1.32;
+}
+.does {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9em 1.5em;
+  font-size: clamp(17px, min(1.5cqw, var(--window) * 0.027), 23px);
+}
+.own .buttons button {
+  border: 2.5px solid currentColor;
+}
+.own .buttons button:first-child {
+  border-color: var(--button);
+  background: var(--button);
+  color: var(--on-button);
+}
+.own .toy {
+  border-bottom: 2.5px solid currentColor;
+  padding: 0.3em 0 0.1em;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.own .toy:hover {
+  opacity: 0.8;
+}
+.own [data-place="left"] .lead,
+.own [data-place="middle"] .lead {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.own [data-place="middle"] .lead {
+  align-items: center;
+  text-align: center;
+}
+.own [data-place="middle"] .does {
+  justify-content: center;
+}
+
+.own .facts {
+  gap: 1.4em 3cqw;
+  background: var(--band);
+  color: var(--band-ink);
+  padding: clamp(30px, 3.6cqw, 56px) 4.4cqw;
+}
+.own dt {
+  font-size: clamp(16px, 1.4cqw, 21px);
+  font-weight: 600;
+  opacity: 0.85;
+}
+.own dd,
+.own .list strong {
+  font:
+    400 clamp(22px, 2.2cqw, 34px)/1.18 var(--face),
+    sans-serif;
+}
+.own .list h2,
+.own .close h2 {
+  font:
+    400 clamp(40px, 5.4cqw, 84px)/1 var(--face),
+    sans-serif;
+}
+.own .list li {
+  align-items: baseline;
+  border-top: 3px solid currentColor;
+  padding: 0.95em 0 1.05em;
+  font-size: clamp(17px, 1.6cqw, 23px);
+  font-weight: 500;
+}
+.own .close {
+  --button: var(--band-ink);
+  --on-button: var(--band);
+  background: var(--band);
+  color: var(--band-ink);
+}
+.own .close p {
+  margin-top: 1em;
+  font-size: clamp(17px, 1.6cqw, 23px);
+}
+
 /* Under the fold */
 .facts {
   display: grid;
@@ -359,14 +483,18 @@ br.narrow {
 }
 .sunrise dd,
 .sunrise .list strong {
-  font: 400 clamp(21px, 2.1cqw, 32px)/1.25 var(--young), serif;
+  font:
+    400 clamp(21px, 2.1cqw, 32px)/1.25 var(--young),
+    serif;
 }
 .sunrise .list {
   background: var(--sky);
 }
 .sunrise .list h2,
 .sunrise .close h2 {
-  font: 400 clamp(38px, 5cqw, 78px)/1.02 var(--young), serif;
+  font:
+    400 clamp(38px, 5cqw, 78px)/1.02 var(--young),
+    serif;
 }
 .sunrise .list li {
   align-items: baseline;
@@ -400,11 +528,15 @@ br.narrow {
 }
 .bright dd,
 .bright .list strong {
-  font: 400 clamp(23px, 2.4cqw, 36px)/1.15 var(--caprasimo), serif;
+  font:
+    400 clamp(23px, 2.4cqw, 36px)/1.15 var(--caprasimo),
+    serif;
 }
 .bright .list h2,
 .bright .close h2 {
-  font: 400 clamp(42px, 6cqw, 92px)/0.96 var(--caprasimo), serif;
+  font:
+    400 clamp(42px, 6cqw, 92px)/0.96 var(--caprasimo),
+    serif;
 }
 .bright .list li {
   align-items: baseline;
@@ -499,6 +631,20 @@ br.narrow {
   }
   .top .lead .buttons {
     font-size: clamp(16px, 4.2cqw, 22px);
+  }
+
+  .own .top .lead {
+    flex-direction: column;
+    align-items: flex-start;
+    margin: auto 20px 0;
+    padding-bottom: 26px;
+  }
+  .own .top .lead p {
+    font-size: clamp(17px, 4.5cqw, 26px);
+  }
+  .does {
+    gap: 14px 20px;
+    font-size: clamp(16px, 4cqw, 21px);
   }
 
   .sunrise .top {

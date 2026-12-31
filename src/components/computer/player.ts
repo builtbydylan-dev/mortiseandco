@@ -9,8 +9,9 @@ import { clamp, smooth } from "@/lib/ease";
  * Nothing here draws anything; screen.ts paints what `screen` says.
  */
 
-/** Seconds a site stays up, and how much longer one that somebody flipped to does. */
+/** Seconds a site stays up, and how much longer one that moves does, and one that somebody flipped to. */
 const HOLD = 5;
+const MOVES = 4;
 const LONGER = 4;
 /** Seconds before a site starts scrolling down, and how long that takes. */
 const READ = 1.9;
@@ -55,7 +56,8 @@ export function createPlayer({
   onNext: () => void;
 }) {
   const screen: Screen = { line: -1, from: -1, to: -1, fromY: 0, toY: 0, roll: 1, direction: 1, since: 0 };
-  /** How many sites there are, and where in the page scroll the next one comes up. */
+  /** How long each site stays up, how many there are, and where in the page scroll the next one comes up. */
+  let holds = [HOLD];
   let count = 1;
   let cuts: number[] = [];
   const cutsPassed = (progress: number) => cuts.filter((cut) => progress >= cut).length;
@@ -113,9 +115,10 @@ export function createPlayer({
     get current() {
       return screen.to < 0 ? wrap(first + step) : screen.to;
     },
-    /** Switch the computer on, with this many sites to show. If it was on already, it starts up again. */
-    turnOn(sites: number) {
-      count = sites;
+    /** Switch the computer on, with these sites to show. If it was on already, it starts up again. */
+    turnOn(sites: { moves?: boolean }[]) {
+      holds = sites.map(({ moves }) => (moves ? HOLD + MOVES : HOLD));
+      count = sites.length;
       cuts = count > 1 ? CUTS : [];
       first = 0;
       time = 0;
@@ -167,11 +170,11 @@ export function createPlayer({
 
       if (browse && !moving && count > 1 && step < cuts.length) {
         time += dt;
-        if (time > HOLD - 0.12 && !warned) {
+        if (time > holds[screen.to] - 0.12 && !warned) {
           warned = true;
           onNext();
         }
-        if (time > HOLD) {
+        if (time > holds[screen.to]) {
           first = wrap(first + 1);
           show(first + step, 1, 0, progress);
         }
