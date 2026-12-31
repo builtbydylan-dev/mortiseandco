@@ -45,6 +45,7 @@ function Preview({
   const [telling, setTelling] = useState(false);
   const [keeping, setKeeping] = useState(wanted);
   const swipe = useRef<{ x: number; y: number } | null>(null);
+  const nameWindow = useRef<HTMLDialogElement>(null);
   const nameBox = useRef<HTMLInputElement>(null);
 
   const name = view.name || NOBODY;
@@ -70,8 +71,10 @@ function Preview({
 
   // Without a name, that comes first.
   useEffect(() => {
-    if (!start.name && !wanted) document.getElementById("first-look-name")?.showPopover();
-  }, [start, wanted]);
+    const dialog = nameWindow.current;
+    if (!wanted && !nameBox.current?.value) dialog?.showModal();
+    return () => dialog?.close();
+  }, [wanted]);
 
   // What the bar said goes away after a while.
   useEffect(() => {
@@ -109,6 +112,7 @@ function Preview({
   };
 
   const share = async () => {
+    nameWindow.current?.close();
     const url = window.location.origin + path;
     try {
       if (navigator.share && window.matchMedia("(pointer: coarse)").matches) {
@@ -162,12 +166,24 @@ function Preview({
         })}
       </div>
 
+      {/* For whoever was sent the link, and wonders who's behind it. */}
+      <aside aria-label="Mortise & Co." className={styles.ours}>
+        <p>
+          <strong>Mortise &amp; Co. made this first look.</strong> We’re a small web studio in Northeast Ohio, building
+          websites for small businesses, churches and startups.
+        </p>
+        <p>
+          <NavLink href="/work">See our work</NavLink>
+          <NavLink href="/services">What it costs</NavLink>
+        </p>
+      </aside>
+
       <div className={styles.bar} role="region" aria-label="About this first look">
         <NavLink href="/" className={styles.home} aria-label="Mortise & Co. homepage">
           <LogoMark tone="dark" className="size-8" />
         </NavLink>
         <p role="status" className={styles.note} data-quiet={said || telling ? undefined : ""}>
-          {said || "A first look, with stand-in words and pictures."}
+          {said || "A first look by Mortise & Co., with stand-in words and pictures."}
         </p>
         <div className={styles.flip}>
           <button type="button" className={styles.key} onClick={() => flip(-1)} aria-label="Previous look">
@@ -182,7 +198,14 @@ function Preview({
           </button>
         </div>
         <div className={styles.more}>
-          <button type="button" popoverTarget="first-look-name" className={styles.small}>
+          <button
+            type="button"
+            className={styles.small}
+            onClick={() => {
+              nameWindow.current?.showModal();
+              nameBox.current?.select();
+            }}
+          >
             <Pencil className="size-5" />
             <span>Change the name</span>
           </button>
@@ -197,47 +220,52 @@ function Preview({
         </button>
       </div>
 
-      <div
-        id="first-look-name"
-        popover="auto"
-        role="dialog"
+      <dialog
+        ref={nameWindow}
         aria-label="Change the name"
         className={styles.change}
-        onToggle={(e) => e.newState === "open" && nameBox.current?.select()}
+        onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
       >
-        <div>
-          <label htmlFor="first-look-name-box">Name on the website</label>
-          <input
-            ref={nameBox}
-            id="first-look-name-box"
-            type="text"
-            autoComplete="organization"
-            maxLength={NAME_LIMIT}
-            value={typed}
-            onChange={(e) => rename(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && document.getElementById("first-look-name")?.hidePopover()}
-          />
-          <p>We go by the name to pick a picture. If it’s off, choose what fits.</p>
-        </div>
-        <fieldset>
-          <legend>What kind of place is it?</legend>
-          {kindIds.map((id) => (
-            <label key={id}>
-              <input
-                type="radio"
-                name="first-look-kind"
-                checked={view.kind === id}
-                onChange={() => setView((v) => ({ ...v, kind: id, picked: true }))}
-                onClick={() => setView((v) => ({ ...v, kind: id, picked: true }))}
-              />
-              {kinds[id].label}
-            </label>
-          ))}
-        </fieldset>
-        <button type="button" onClick={share} className={buttonClass("secondary", styles.send)}>
-          Send it to someone
-        </button>
-      </div>
+        <form method="dialog" className={styles.choices}>
+          <div className={styles.name}>
+            <label htmlFor="first-look-name-box">Name on the website</label>
+            <input
+              ref={nameBox}
+              id="first-look-name-box"
+              type="text"
+              autoComplete="organization"
+              enterKeyHint="done"
+              maxLength={NAME_LIMIT}
+              value={typed}
+              onChange={(e) => rename(e.target.value)}
+            />
+            <p>We go by the name to pick a picture. If it’s off, choose what fits.</p>
+          </div>
+          <fieldset>
+            <legend>What kind of place is it?</legend>
+            {kindIds.map((id) => (
+              <label key={id}>
+                <input
+                  type="radio"
+                  name="first-look-kind"
+                  checked={view.kind === id}
+                  onChange={() => setView((v) => ({ ...v, kind: id, picked: true }))}
+                  onClick={() => setView((v) => ({ ...v, kind: id, picked: true }))}
+                />
+                {kinds[id].label}
+              </label>
+            ))}
+          </fieldset>
+          <div className={styles.done}>
+            <button type="submit" className={buttonClass("primary", "cursor-pointer")}>
+              Done
+            </button>
+            <button type="button" onClick={share} className={buttonClass("secondary", styles.send)}>
+              Send it to someone
+            </button>
+          </div>
+        </form>
+      </dialog>
 
       <Keep open={keeping} onClose={() => setKeeping(false)} view={view} path={path} rates={rates} />
     </div>

@@ -30,6 +30,41 @@
   }
 }
 
+/* The end of the page, which runs on into the bar */
+.ours {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 48px;
+  padding: 30px 24px 28px;
+  background: var(--color-ink);
+  color: var(--color-cream-muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.ours strong {
+  color: var(--color-cream);
+  font-weight: 600;
+}
+.ours p:first-child {
+  flex: 1 1 420px;
+  max-width: 620px;
+}
+.ours a {
+  display: inline-block;
+  margin-right: 24px;
+  padding: 8px 0;
+  color: var(--color-cream);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-brass);
+  text-underline-offset: 5px;
+}
+.ours a:hover {
+  text-decoration-color: currentColor;
+}
+
 .bar {
   position: fixed;
   z-index: 40;
@@ -115,25 +150,41 @@
   position: fixed;
   inset: auto 24px calc(var(--bar) + 14px) auto;
   width: 580px;
+  max-height: calc(100dvh - var(--bar) - 28px);
   margin: 0;
   border: 1px solid var(--color-line-strong);
   border-radius: 10px;
-  padding: 20px 22px 22px;
   background: var(--color-bg);
   color: var(--color-fg);
   box-shadow: 0 18px 40px -12px rgb(28 21 16 / 0.45);
 }
-.change:popover-open {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 18px 28px;
+.change::backdrop {
+  background: none; /* the name changes on the website while they type */
 }
-.change div label,
+.choices {
+  display: grid;
+  grid-template: "name kinds" auto "done kinds" 1fr / 1fr 1fr;
+  gap: 16px 28px;
+  padding: 20px 22px 24px;
+}
+.name {
+  grid-area: name;
+}
+.choices fieldset {
+  grid-area: kinds;
+}
+.done {
+  display: flex;
+  grid-area: done;
+  align-self: end;
+  gap: 14px;
+}
+.name label,
 .change legend {
   font-size: 15px;
   font-weight: 600;
 }
-.change div input {
+.name input {
   width: 100%;
   margin-top: 8px;
   border: 1.5px solid var(--color-walnut);
@@ -142,7 +193,7 @@
   background: #fff;
   font-size: 17px;
 }
-.change div p {
+.name p {
   margin-top: 10px;
   color: var(--color-muted);
   font-size: 14px;
@@ -241,9 +292,12 @@
   .change {
     inset-inline: 12px;
     width: auto;
+    max-width: none;
   }
-  .change:popover-open {
-    grid-template-columns: 1fr;
+}
+@media (max-width: 620px) {
+  .choices {
+    grid-template: "name" "kinds" "done" / 1fr;
   }
 }
 @media (max-width: 350px) {
