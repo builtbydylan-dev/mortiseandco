@@ -55,3 +55,25 @@ export const rounds: Record<KindId, () => ReactElement> = {
   startup: StartButton,
   other: RotaryPhone,
 };
+
+/** These have no up or down, so they go on turning while someone scrolls. */
+export const turning: KindId[] = [
+  "church",
+  "nonprofit",
+  "school",
+  "restaurant",
+  "pizza",
+  "coffee",
+  "bakery",
+  "farm",
+  "builder",
+  "heating",
+  "lawn",
+  "auto",
+  "nails",
+  "gym",
+  "shop",
+  "flowers",
+  "pets",
+  "photo",
+];

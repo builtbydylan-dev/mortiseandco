@@ -245,7 +245,7 @@ export function createStage({
       (facing && faced < 1) ||
       screen.to < 0 ||
       screen.roll < 1 ||
-      screen.since < 3 ||
+      screen.since < 5 ||
       Math.abs(toward.x - lean.x) + Math.abs(toward.y - lean.y) > 0.001;
     if (busy || (playing && !still)) wake();
   }

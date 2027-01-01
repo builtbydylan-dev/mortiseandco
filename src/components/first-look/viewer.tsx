@@ -11,7 +11,7 @@ import { faceVariables } from "./faces";
 import { lookFonts } from "./fonts";
 import { Keep } from "./keep";
 import { guessKind } from "./guess";
-import { kinds } from "./kinds";
+import { kinds, type KindId } from "./kinds";
 import { Look } from "./look";
 import { labelOf, lookIds, type LookId } from "./looks";
 import { NAME_LIMIT, tidyName } from "./name";
@@ -20,6 +20,12 @@ import { isMadeUp, sampleKinds, samples } from "./samples";
 import styles from "./viewer.module.css";
 
 const NOBODY = "Your name here";
+
+let been = false;
+/** Whether the visit started right here. The homepage's computer has already shown what its visitors come here for. */
+const startsHere = () =>
+  typeof window === "undefined" ||
+  (!been && !!performance.getEntriesByType("navigation")[0]?.name.includes("/first-look"));
 
 /** Someone's name on a whole website, filling the window, with our bar under it. */
 export function Viewer({ rates }: { rates: Rates }) {
@@ -42,6 +48,8 @@ function Preview({
   const [view, setView] = useState(start);
   /** While one look makes way for another: which one, how far down it was, and whether that was with → (1) or ← (-1). */
   const [turn, setTurn] = useState<{ from: LookId; top: number; step: 1 | -1 }>();
+  /** The looks that are new to them, and make an entrance. */
+  const [fresh, setFresh] = useState(() => (startsHere() ? [start.look] : []));
   /** What's in the name box, before it's tidied up. */
   const [typed, setTyped] = useState(start.name);
   const [said, setSaid] = useState("");
@@ -68,6 +76,10 @@ function Preview({
   useEffect(() => {
     document.title = firstLookTitle(view.name);
   }, [view.name]);
+
+  useEffect(() => {
+    been = true;
+  }, []);
 
   useEffect(() => {
     const timers = [setTimeout(() => setTelling(true), 1600), setTimeout(() => setTelling(false), 7000)];
@@ -103,7 +115,9 @@ function Preview({
   const flip = (step: 1 | -1) => {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setTurn(still ? undefined : { from: view.look, top: window.scrollY, step });
-    setView((v) => ({ ...v, look: lookIds[(at + step + lookIds.length) % lookIds.length] }));
+    const look = lookIds[(at + step + lookIds.length) % lookIds.length];
+    setFresh((looks) => [...new Set([...looks, look])]);
+    setView((v) => ({ ...v, look }));
     window.scrollTo({ top: 0, behavior: "instant" });
   };
 
@@ -147,11 +161,21 @@ function Preview({
     }
   };
 
+  /** Another kind of place means another picture. */
+  const renew = () => setFresh((looks) => [...new Set([...looks, view.look])]);
+
+  const pick = (kind: KindId) => {
+    renew();
+    setView((v) => ({ ...v, kind, picked: true }));
+  };
+
   const rename = (text: string) => {
     setTyped(text);
     const tidied = tidyName(text);
     const guess = guessKind(tidied);
-    setView((v) => ({ ...v, name: tidied, kind: v.picked || guess === "other" ? v.kind : guess }));
+    const kind = view.picked || guess === "other" ? view.kind : guess;
+    if (kind !== view.kind) renew();
+    setView((v) => ({ ...v, name: tidied, kind }));
   };
 
   const change = () => {
@@ -184,6 +208,7 @@ function Preview({
                   name={name}
                   kind={view.kind}
                   look={look}
+                  entering={fresh.includes(look)}
                   onPress={(label) => setSaid(`On your real site, “${label}” will work.`)}
                 />
               </div>
@@ -280,7 +305,7 @@ function Preview({
                     name="first-look-kind"
                     value={kind}
                     checked={kind === view.kind}
-                    onChange={() => setView((v) => ({ ...v, kind, picked: true }))}
+                    onChange={() => pick(kind)}
                   />
                   <Round kind={kind} />
                   {samples[kind].short}

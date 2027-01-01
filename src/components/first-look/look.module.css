@@ -317,6 +317,139 @@ br.narrow {
   color: #17120f;
 }
 
+/*
+ * These three are still pictures, but they make an entrance: the sun comes up, the round thing rolls in, and the sign
+ * flickers on before someone puts up its letters. Scrolling sends the sun down again, and keeps the round thing rolling.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-entering] .sun {
+    animation: sun-up 1.7s cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
+  }
+  [data-entering] .cloud {
+    animation: drift-in 2.2s cubic-bezier(0.15, 0.7, 0.3, 1) backwards;
+  }
+  [data-entering] .cloud + .cloud {
+    --far: -260px;
+  }
+  [data-entering] .birds {
+    animation: fly-in 2.6s cubic-bezier(0.2, 0.6, 0.3, 1) backwards;
+  }
+  [data-entering] .round {
+    animation: roll-up 1.35s cubic-bezier(0.18, 0.78, 0.28, 1) backwards;
+  }
+  [data-entering] .cabinet {
+    animation: flicker 0.9s 0.3s steps(1) backwards;
+  }
+  [data-entering] .dusk .place {
+    animation: lights-on 1.5s steps(1) backwards;
+  }
+  [data-entering] .letters span {
+    animation: put-up 0.5s steps(12) backwards;
+    animation-delay: 1.1s;
+  }
+  [data-entering] .letters p:nth-child(2) span {
+    animation-delay: 1.5s;
+  }
+  [data-entering] .letters p:nth-child(3) span {
+    animation-delay: 1.9s;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .sun,
+    .turning {
+      animation: sink linear both;
+      animation-timeline: scroll();
+      animation-range: 0 100svh;
+    }
+    .turning {
+      animation-name: turn-on;
+    }
+    [data-entering] .sun {
+      animation:
+        sun-up 1.7s cubic-bezier(0.2, 0.75, 0.25, 1) backwards,
+        sink linear both;
+      animation-timeline: auto, scroll();
+      animation-range:
+        normal,
+        0 100svh;
+    }
+    [data-entering] .turning {
+      animation:
+        roll-up 1.35s cubic-bezier(0.18, 0.78, 0.28, 1) backwards,
+        turn-on linear both;
+      animation-timeline: auto, scroll();
+      animation-range:
+        normal,
+        0 100svh;
+    }
+  }
+}
+.letters span {
+  display: inline-block;
+}
+@keyframes sun-up {
+  from {
+    transform: translateY(400px);
+  }
+}
+@keyframes sink {
+  to {
+    translate: 0 330px;
+  }
+}
+@keyframes drift-in {
+  from {
+    transform: translateX(var(--far, 260px));
+    opacity: 0;
+  }
+}
+@keyframes fly-in {
+  from {
+    transform: translate(-330px, 150px);
+    opacity: 0;
+  }
+}
+/* A wheel turns as far as it rolls. */
+@keyframes roll-up {
+  from {
+    transform: translateX(calc(var(--size) * 0.8)) rotate(92deg);
+  }
+}
+@keyframes turn-on {
+  to {
+    rotate: -75deg;
+  }
+}
+@keyframes flicker {
+  0%,
+  24%,
+  52% {
+    filter: brightness(0.35);
+  }
+  16%,
+  44% {
+    filter: brightness(0.8);
+  }
+  66% {
+    filter: none;
+  }
+}
+@keyframes lights-on {
+  0% {
+    --glass: #2b4469;
+    --lit: #2b4469;
+  }
+  80% {
+    --glass: #ffd27a;
+    --lit: #ffe6ad;
+  }
+}
+@keyframes put-up {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
 /* A design of its own: the picture is a canvas, and the words sit along the bottom of it */
 .look.own {
   background: var(--paper);
@@ -390,6 +523,9 @@ br.narrow {
 .own [data-place="middle"] .lead {
   flex-direction: column;
   align-items: flex-start;
+}
+.own [data-place="left"] .lead {
+  width: fit-content;
 }
 .own [data-place="middle"] .lead {
   align-items: center;

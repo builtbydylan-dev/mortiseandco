@@ -254,16 +254,19 @@ const inn: MakeScene = ({ name, font }) => {
         w * (tall ? 0.86 : 0.49),
       ),
     );
-    if (tall) pen.translate(-w * 0.53, h * 0.56);
-    if (tall) pen.transform(1.02, 0, 0, 0.42, 0, 0);
+    // Who it's for: on the right, or under the note
+    const to = tall
+      ? { x: pad, y: h * 0.73, w: w * 0.42, step: h * 0.06, stamp: Math.min(h * 0.17, w * 0.22), top: h * 0.645 }
+      : { x: w * 0.61, y: h * 0.56, w: w * 0.33, step: h * 0.1, stamp: Math.min(h * 0.32, w * 0.17), top: h * 0.08 };
     pen.fillStyle = "#c9b591";
-    for (let i = 0; i < 4; i++) pen.fillRect(w * 0.61, h * (0.56 + i * 0.1), w * 0.33, 2);
+    for (let i = 0; i < 4; i++) pen.fillRect(to.x, to.y + i * to.step, to.w, 2);
     pen.fillStyle = "#2a3b7c";
-    pen.font = font(text * 1.02, "kalam");
-    pen.fillText("You, at home", w * 0.625, h * 0.55, w * 0.32);
+    pen.font = font(text * (tall ? 0.9 : 1.02), "kalam");
+    pen.fillText("You, at home", to.x + to.w * 0.04, to.y - h * 0.01, to.w * 0.96);
     // A stamp with a pine on it, and the mark across it
-    const s = Math.min(h * 0.32, w * 0.17);
-    put(pen, w * 0.945 - s * 0.84, h * 0.08, () => {
+    const s = to.stamp;
+    const left = w - (tall ? pad : w * 0.055) - s * 0.84;
+    put(pen, left, to.top, () => {
       pen.fillStyle = "#ffffff";
       pen.fillRect(0, 0, s * 0.84, s);
       for (let i = 0; i <= 8; i++) {
@@ -288,16 +291,18 @@ const inn: MakeScene = ({ name, font }) => {
     });
     pen.strokeStyle = "rgba(40,30,60,.55)";
     pen.lineWidth = Math.max(1.6, h * 0.005);
-    for (const r of [0.14, 0.1]) {
-      disc(pen, w * 0.72, h * 0.24, h * r);
+    for (const r of [0.44, 0.31]) {
+      disc(pen, left - s * 0.56, to.top + s * 0.5, s * r);
       pen.stroke();
     }
     pen.beginPath();
     for (let i = 0; i < 4; i++) {
-      const y = h * (0.17 + i * 0.045);
-      pen.moveTo(w * 0.79, y);
-      for (let j = 0; j < 4; j++)
-        pen.quadraticCurveTo(w * (0.79 + j * 0.036 + 0.018), y + (j % 2 ? 9 : -9) * u, w * (0.79 + (j + 1) * 0.036), y);
+      const [x, y] = [left - s * 0.13, to.top + s * (0.28 + i * 0.14)];
+      pen.moveTo(x, y);
+      for (let j = 0; j < 4; j++) {
+        const over = x + j * s * 0.225;
+        pen.quadraticCurveTo(over + s * 0.11, y + (j % 2 ? 1 : -1) * s * 0.06, over + s * 0.225, y);
+      }
     }
     pen.stroke();
     back = canvas;

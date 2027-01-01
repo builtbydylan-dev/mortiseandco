@@ -12,6 +12,9 @@ const GAP = 0.09;
 const HEAVY = 7;
 /** The name tag's height, padding and text size, in its own pixels. */
 const TAG = { height: 76, padding: 24, text: 44 };
+/** Seconds before it starts typing itself out, and the seconds after which it goes away again, if it does. */
+const TYPES = 0.45;
+const LEAVES = 3.8;
 
 const VERTEX = /* glsl */ `
 varying vec2 at;
@@ -267,7 +270,9 @@ export function createScreen(renderer: WebGLRenderer, fonts: Fonts) {
         Math.min(HEIGHT - 40, (HEIGHT + viewHeight) / 2 - 26 * cssPixel) - TAG.height * scale,
         scale,
       );
-      const typed = screen.to < 0 ? 0 : Math.min(letters, Math.floor((screen.since - 0.45) / 0.035));
+      let typed = screen.to < 0 ? 0 : Math.min(letters, Math.floor((screen.since - TYPES) / 0.035));
+      // A website that moves has more going on, so it makes room there.
+      if (reel.sites[screen.to]?.moves) typed = Math.min(typed, letters - Math.floor((screen.since - LEAVES) / 0.018));
       u.tagWidth.value = typed > 0 ? TAG.padding * 2 + typed * letterWidth : 0;
     },
   };

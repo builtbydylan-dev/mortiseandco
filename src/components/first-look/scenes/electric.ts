@@ -49,7 +49,9 @@ const electric: MakeScene = ({ name, font }) => {
     fit(next) {
       room = next;
       const { free, narrow, w, h } = room;
-      const plate = narrow ? 0 : Math.min(w * 0.1, 130);
+      // The switch has a place beside the bulbs, or below them on a phone.
+      const beside = !narrow || w > 600;
+      const plate = beside ? clamp(w * 0.1, 92, 130) : 0;
       const wide = free.w - plate * 1.15;
       const lines = arrange(
         name,
@@ -81,9 +83,9 @@ const electric: MakeScene = ({ name, font }) => {
           });
         });
       });
-      switchAt = narrow
-        ? { x: w - free.x - 32, y: room.words.y - h * 0.03 - 62, size: 0.66 }
-        : { x: w - free.x - plate * 0.5, y: free.y + free.h * 0.55, size: plate / 120 };
+      switchAt = beside
+        ? { x: w - free.x - plate * 0.5, y: free.y + free.h * 0.55, size: plate / 120 }
+        : { x: w - free.x - 32, y: room.words.y - h * 0.03 - 62, size: 0.66 };
       const [sheet_, pen] = sheet(256, 256);
       glow = sheet_;
       pen.fillStyle = blend(pen.createRadialGradient(128, 128, 0, 128, 128, 128), [

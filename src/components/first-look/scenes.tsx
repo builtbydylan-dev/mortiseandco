@@ -1,22 +1,34 @@
 import { buildings } from "./buildings";
 import type { KindId } from "./kinds";
+import styles from "./look.module.css";
 
 /** The sunrise look's picture. Its hills go on past the left edge, for windows wider than the drawing. */
 export function Valley({ kind, className }: { kind: KindId; className?: string }) {
   const Building = buildings[kind];
   return (
     <svg className={className} viewBox="0 0 1280 886" aria-hidden="true">
-      <circle cx="930" cy="430" r="860" fill="var(--sky2)" />
-      <circle cx="930" cy="430" r="580" fill="var(--sky3)" />
-      <circle cx="930" cy="430" r="360" fill="var(--sky4)" />
-      <circle cx="930" cy="430" r="196" fill="var(--sun)" />
-      <g fill="var(--sky)">
+      <g className={styles.sun}>
+        <circle cx="930" cy="430" r="860" fill="var(--sky2)" />
+        <circle cx="930" cy="430" r="580" fill="var(--sky3)" />
+        <circle cx="930" cy="430" r="360" fill="var(--sky4)" />
+        <circle cx="930" cy="430" r="196" fill="var(--sun)" />
+      </g>
+      <g className={styles.cloud} fill="var(--sky)">
         <rect x="1080" y="300" width="230" height="22" rx="11" />
         <rect x="1140" y="330" width="260" height="16" rx="8" />
+      </g>
+      <g className={styles.cloud} fill="var(--sky)">
         <rect x="610" y="392" width="190" height="18" rx="9" />
         <rect x="560" y="418" width="150" height="14" rx="7" />
       </g>
-      <g fill="none" stroke="var(--h4)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+      <g
+        className={styles.birds}
+        fill="none"
+        stroke="var(--h4)"
+        strokeWidth="5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
         <path d="M1104 226q14-14 24 2 10-16 26-2M1168 190q11-11 19 2 8-13 21-2M1186 254q9-9 16 1 7-10 17-1" />
       </g>
       <path

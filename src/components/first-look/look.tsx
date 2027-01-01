@@ -5,7 +5,7 @@ import { kinds, type KindId, type Words } from "./kinds";
 import styles from "./look.module.css";
 import { designs } from "./designs";
 import { looks, type LookId, type SharedLookId } from "./looks";
-import { rounds } from "./rounds";
+import { rounds, turning } from "./rounds";
 import { Dusk, Valley } from "./scenes";
 import { useScene } from "./signature";
 
@@ -13,18 +13,30 @@ type Props = {
   name: string;
   kind: KindId;
   look: LookId;
+  /** Nobody has seen it yet, so it makes an entrance. */
+  entering?: boolean;
   /** Someone pressed one of the website's stand-in buttons. */
   onPress?: (label: string) => void;
 };
 
 /** A website with someone's name on it. */
-export function Look({ name, kind, look, onPress }: Props) {
+export function Look({ name, kind, look, entering, onPress }: Props) {
   const words: Words = kinds[kind];
   const Site = sites[look];
   const colors = look === "own" ? designs[kind].colors : looks[look].colors[kind];
   return (
-    <div className={`${styles.look} ${styles[look]}`} style={colors as CSSProperties}>
-      <Site name={name} kind={kind} words={words} press={(label) => onPress?.(label)} />
+    <div
+      className={`${styles.look} ${styles[look]}`}
+      style={colors as CSSProperties}
+      data-entering={entering ? "" : undefined}
+    >
+      <Site
+        key={look === "own" ? look : kind} // each picture makes its own entrance
+        name={name}
+        kind={kind}
+        words={words}
+        press={(label) => onPress?.(label)}
+      />
     </div>
   );
 }
@@ -87,7 +99,11 @@ function Bright({ name, kind, words, press }: SiteProps) {
   return (
     <>
       <section className={styles.top}>
-        <svg className={styles.round} viewBox="-450 -450 900 900" aria-hidden="true">
+        <svg
+          className={`${styles.round} ${turning.includes(kind) ? styles.turning : ""}`}
+          viewBox="-450 -450 900 900"
+          aria-hidden="true"
+        >
           <Round />
         </svg>
         <Menu words={words} press={press} />
@@ -117,7 +133,9 @@ function Roadside({ name, kind, words, press }: SiteProps) {
             </div>
             <div className={styles.letters}>
               {words.sign.map((line) => (
-                <p key={line}>{line}</p>
+                <p key={line}>
+                  <span>{line}</span>
+                </p>
               ))}
             </div>
           </div>

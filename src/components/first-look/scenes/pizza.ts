@@ -19,6 +19,8 @@ import {
 
 const SLICES = 8;
 const WEDGE = TAU / SLICES;
+/** How far the plate reaches, for a pizza with a radius of 1. */
+const PLATE = 1.09;
 
 const pizza: MakeScene = ({ name, font }) => {
   const roll = dice(name);
@@ -156,7 +158,10 @@ const pizza: MakeScene = ({ name, font }) => {
         const r = Math.min(w * 0.44, free.h * 0.33);
         pie = { r, x: w - r * 0.86, y: words.y - h * 0.02 - r };
       } else {
-        const r = Math.min(h * 0.56, w * 0.36);
+        // As large as it gets without the plate going under the last button
+        const [x, y] = [words.x + words.w + 16, words.y + words.h - h * 0.11];
+        let r = Math.min(h * 0.56, w * 0.36);
+        while (r > h * 0.34 && Math.hypot(w - r * 0.8 - x, h * 0.5 - y) < r * PLATE) r *= 0.98;
         pie = { r, x: w - r * 0.8, y: h * 0.5 };
       }
       const box = narrow
@@ -203,7 +208,7 @@ const pizza: MakeScene = ({ name, font }) => {
 
       const { x, y, r } = pie;
       disc(pen, x + r * 0.02, y + r * 0.05, r * 1.1, "rgba(4,34,18,.42)");
-      disc(pen, x, y, r * 1.09, "#cfd6d9");
+      disc(pen, x, y, r * PLATE, "#cfd6d9");
       disc(pen, x, y, r * 1.06, "#eef2f3");
       disc(pen, x, y, r * 1.02, "#dbe1e4");
       const drop = 1 - (1 - fresh) ** 3;

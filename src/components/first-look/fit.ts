@@ -59,15 +59,18 @@ const LEANING = /^(&|\+|and|of|the|at|in|on|for|by|a|an|st\.?|mt\.?|dr\.?)$/i;
  */
 export function fit(name: string, room: Room, shape: number, letters: Face | ((text: string) => number)) {
   const widthOf = typeof letters === "string" ? measure(letters) : letters;
-  const words = name.split(" ");
   const pairs: string[] = [];
+  const loose: string[] = [];
   let leaning = false;
-  for (const word of words) {
+  for (const word of name.split(" ")) {
     if (leaning) pairs[pairs.length - 1] += ` ${word}`;
     else pairs.push(word);
     leaning = LEANING.test(word);
+    // An “&” can end a line, but it never gets one to itself.
+    if (loose.length && /^[&+]$/.test(word)) loose[loose.length - 1] += ` ${word}`;
+    else loose.push(word);
   }
-  const free = fill(words, room, shape, widthOf);
+  const free = fill(loose, room, shape, widthOf);
   const kept = fill(pairs, room, shape, widthOf);
   return kept.size > free.size * 0.8 ? kept : free;
 }

@@ -337,6 +337,14 @@
     max-height: 32dvh;
   }
 }
+@media (max-width: 380px) {
+  .bar {
+    gap: 6px;
+  }
+  .keep {
+    padding-inline: 16px;
+  }
+}
 @media (max-width: 350px) {
   .from {
     display: none;
