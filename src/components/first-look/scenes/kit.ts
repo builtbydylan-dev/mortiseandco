@@ -7,6 +7,8 @@ import { roundedRect as roundRect, type Pen } from "@/lib/canvas";
 import { clamp, smooth } from "@/lib/ease";
 import type { FaceId } from "../faces";
 import { fit } from "../fit";
+import type { Dye } from "../paint";
+import type { LettersId } from "../tune";
 
 export { roundRect, type Pen };
 export type Box = { x: number; y: number; w: number; h: number };
@@ -51,14 +53,16 @@ export type Scene = {
   key?(pressed: string): void;
   /** For a picture that keeps still: whether there's more to come before it can be taken, like a name that's half mowed. */
   busy?(): boolean;
-  /** And where the hand goes for it, if what it's holding would be in front of the name otherwise. */
-  rest?(): Point;
+  /** It's about to be taken. Returns where the hand goes, if what it's holding would be in front of the name otherwise. */
+  rest?(): Point | undefined;
 };
 
 export type MakeScene = (props: {
   name: string;
   /** What `pen.font` should be for the design's own letters, or for another face it asked for. */
   font: (size: number, face?: FaceId) => string;
+  /** The letters somebody picked instead of the design's own, for a name that isn't made with a font. */
+  letters: () => LettersId | undefined;
 }) => Scene;
 
 /* ---------- numbers ---------- */
@@ -97,6 +101,44 @@ export class Spring {
     this.speed += ((this.to - this.at) * this.stiffness - this.speed * this.drag) * dt;
     return (this.at += this.speed * dt);
   }
+}
+
+/* ---------- color ---------- */
+
+/** What the colors of the design that's being drawn right now change into, if somebody painted it over (see paint.ts). */
+let worn: Dye | undefined;
+
+/** Runs a piece of a design in the colors it's wearing. */
+export function wearing<T>(dye: Dye | undefined, work: () => T): T {
+  const before = worn;
+  worn = dye;
+  try {
+    return work();
+  } finally {
+    worn = before;
+  }
+}
+
+/** Draws something that keeps its own colors whatever the rest is painted: a face, a dog, a pizza. */
+export const natural = <T>(work: () => T): T => (worn ? wearing(worn.natural, work) : work());
+
+/**
+ * A color the way it's worn now, for what doesn't go through a pen's fillStyle or strokeStyle. Something that was drawn
+ * without much color can have some more of it under a coat of paint.
+ */
+export const dyed = (color: string, painted = color) => worn?.(worn.paints ? painted : color) ?? color;
+
+/** Has a pen change every color it's given into the one that's worn. */
+export function dip(pen: Pen) {
+  if (Object.hasOwn(pen, "fillStyle")) return pen;
+  for (const style of ["fillStyle", "strokeStyle"] as const) {
+    const own = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, style)!;
+    Object.defineProperty(pen, style, {
+      get: () => own.get!.call(pen),
+      set: (color) => own.set!.call(pen, typeof color === "string" ? dyed(color) : color),
+    });
+  }
+  return pen;
 }
 
 /* ---------- drawing ---------- */
@@ -147,11 +189,10 @@ export function put(
 
 /** A gradient from evenly spaced colors, or from [place, color] pairs. */
 export function blend(gradient: CanvasGradient, stops: (string | [number, string])[]) {
-  stops.forEach((stop, i) =>
-    typeof stop === "string"
-      ? gradient.addColorStop(i / (stops.length - 1), stop)
-      : gradient.addColorStop(stop[0], stop[1]),
-  );
+  stops.forEach((stop, i) => {
+    const [at, color] = typeof stop === "string" ? [i / (stops.length - 1), stop] : stop;
+    gradient.addColorStop(at, dyed(color));
+  });
   return gradient;
 }
 
@@ -161,6 +202,7 @@ export function sheet(w: number, h: number, scale = 1): [HTMLCanvasElement, Pen]
   canvas.width = Math.max(1, Math.ceil(w * scale));
   canvas.height = Math.max(1, Math.ceil(h * scale));
   const pen = canvas.getContext("2d")!;
+  if (worn) dip(pen);
   pen.scale(scale, scale);
   return [canvas, pen];
 }

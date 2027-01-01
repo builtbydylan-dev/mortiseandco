@@ -5,6 +5,7 @@ import {
   disc,
   fill,
   ink,
+  natural,
   put,
   roundRect,
   set,
@@ -73,6 +74,8 @@ const barber: MakeScene = ({ name, font }) => {
 
   return {
     busy: () => clock < cutAt + CUT * letters.lines.length,
+    // For a picture, it gets a fresh cut.
+    rest: () => void (cutAt = clock),
     fit(next) {
       room = next;
       const { free, narrow, w, h } = room;
@@ -150,7 +153,7 @@ const barber: MakeScene = ({ name, font }) => {
       const { w, h } = room;
       pen.fillStyle = "#ffc52e";
       pen.fillRect(0, 0, w, h);
-      drawPole(pen);
+      natural(() => drawPole(pen));
 
       const { size } = letters;
       pen.fillStyle = HAIR[0];

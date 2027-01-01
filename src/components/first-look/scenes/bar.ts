@@ -71,6 +71,12 @@ const bar: MakeScene = ({ name, font }) => {
     glass = canvas;
     pen.fillStyle = blend(pen.createLinearGradient(0, 0, 0, h), beer);
     pen.fillRect(0, 0, w, h);
+    const foot = room.words.y;
+    pen.fillStyle = blend(pen.createLinearGradient(0, foot - h * 0.14, 0, foot), [
+      "rgba(30,8,0,0)",
+      "rgba(30,8,0,.31)",
+    ]);
+    pen.fillRect(0, foot - h * 0.14, w, h);
     // The glass is round: darker at the sides, with a strip of light down the left.
     pen.fillStyle = blend(pen.createLinearGradient(0, 0, w, 0), [
       [0, "rgba(30,8,0,.5)"],

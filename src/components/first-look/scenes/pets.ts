@@ -5,6 +5,7 @@ import {
   fill,
   letters as apart,
   MIDDLE,
+  natural,
   put,
   set,
   sheet,
@@ -165,14 +166,16 @@ const pets: MakeScene = ({ name, font }) => {
       disc(pen, dog.x, dog.y + 20 * dog.size, 262 * dog.size, "#45c9bd");
 
       for (const { cx, cy, up, turn, draw } of hops) put(pen, cx, cy + up.at, () => draw(pen), { turn: turn.at });
-      put(pen, cat.x, cat.y, () => drawCat(pen), { size: cat.size });
-      put(pen, dog.x, dog.y - bounce.at * 0.12 * dog.size, () => drawDog(pen), { size: dog.size });
+      natural(() => {
+        put(pen, cat.x, cat.y, () => drawCat(pen), { size: cat.size });
+        put(pen, dog.x, dog.y - bounce.at * 0.12 * dog.size, () => drawDog(pen), { size: dog.size });
+      });
 
       pen.fillStyle = "#0b5f5b";
       pen.fillRect(0, counter, w, h - counter);
       pen.fillStyle = "#137d77";
       pen.fillRect(0, counter, w, Math.max(6, 13 * dog.size));
-      put(pen, dog.x, counter, () => drawPaws(pen), { size: dog.size });
+      natural(() => put(pen, dog.x, counter, () => drawPaws(pen), { size: dog.size }));
       if (ball !== undefined && ball < GOT) {
         const { x, y } = ballAt(ball);
         const near = clamp(1 - (counter - y) / (room.free.h * 0.7));
@@ -180,7 +183,7 @@ const pets: MakeScene = ({ name, font }) => {
         pen.beginPath();
         pen.ellipse(x, counter + 5, 30 * dog.size * (0.6 + 0.4 * near), 6 * dog.size, 0, 0, TAU);
         pen.fill();
-        put(pen, x, y, () => drawBall(pen), { size: dog.size, turn: ball * 9 });
+        put(pen, x, y, () => natural(() => drawBall(pen)), { size: dog.size, turn: ball * 9 });
       }
     },
     tap(x, y) {

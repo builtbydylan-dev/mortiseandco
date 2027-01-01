@@ -4,6 +4,7 @@ import {
   dice,
   disc,
   fill,
+  natural,
   put,
   roundRect,
   sheet,
@@ -215,7 +216,8 @@ const restaurant: MakeScene = ({ name, font }) => {
       plates = [];
       const add = (x: number, y: number, what: { letter?: string; dish?: number }, r = step * 0.475) => {
         const picture = plate(r, (pen) => {
-          if (what.dish !== undefined) return DISHES[what.dish](pen, dice(`${name}${x}`));
+          const { dish } = what;
+          if (dish !== undefined) return natural(() => DISHES[dish](pen, dice(`${name}${x}`)));
           pen.fillStyle = "#c9271a";
           pen.font = font(100);
           pen.textAlign = "center";

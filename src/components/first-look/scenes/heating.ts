@@ -89,14 +89,25 @@ const heating: MakeScene = ({ name, font }) => {
       } else {
         letters = place(arc.y - ry * 0.64, rx * 1.34);
       }
-      cold = page(["#0a2fae", "#1c5ee0", "#5da4f5"], "#eaf5ff", "#0a2a94");
       // Hottest in the middle, and dark enough at both ends for white words
+      const foot = words.y / h;
+      cold = page(
+        [
+          [0, "#0a2fae"],
+          [foot * 0.78, "#3a80ea"],
+          [foot, "#2c70d8"],
+          [1, "#2668cf"],
+        ],
+        "#eaf5ff",
+        "#0a2a94",
+      );
       warm = page(
         [
-          [0, "#d23207"],
-          [0.52, "#ff7a1a"],
-          [0.72, "#f9650f"],
-          [1, "#c23504"],
+          [0, "#c62c05"],
+          [foot * 0.64, "#ff7a1a"],
+          [foot * 0.84, "#f2600e"],
+          [foot, "#c73d05"],
+          [1, "#b53003"],
         ],
         "#fff3dc",
         "#a82404",

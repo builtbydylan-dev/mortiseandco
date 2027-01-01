@@ -4,6 +4,7 @@ import {
   ink,
   letters as apart,
   MIDDLE,
+  natural,
   put,
   set,
   sheet,
@@ -77,11 +78,13 @@ const bakery: MakeScene = ({ name, font }) => {
             to.lineWidth = size * width;
             write("stroke", 0, size * dy);
           };
-          around("rgba(122,62,20,.2)", 0.17, 0.06);
-          around(CRUST, 0.17, 0.022);
-          around(DOUGH, 0.17);
-          around("#efbb78", 0.115, -0.008);
-          around("rgba(122,62,20,.3)", 0.055, 0.02);
+          natural(() => {
+            around("rgba(122,62,20,.2)", 0.17, 0.06);
+            around(CRUST, 0.17, 0.022);
+            around(DOUGH, 0.17);
+            around("#efbb78", 0.115, -0.008);
+            around("rgba(122,62,20,.3)", 0.055, 0.02);
+          });
           around(icing, 0.055);
           to.fillStyle = icing;
           write();

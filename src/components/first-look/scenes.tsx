@@ -46,7 +46,9 @@ export function Valley({ kind, className }: { kind: KindId; className?: string }
         ]}
       />
       <g transform="translate(838 372)">
-        <Building />
+        <g className={styles.house}>
+          <Building />
+        </g>
       </g>
       <path
         d="M-1700 900c500-40 1100-10 1500-14s600-60 860-170 400-150 620-116 80 10 130 14v300H-1700z"
@@ -88,15 +90,15 @@ export function Dusk({ kind, className, place }: { kind: KindId; className?: str
   const Building = buildings[kind];
   return (
     <svg className={className} viewBox="0 0 1280 886" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <path d="M-1700 0h4700v886H-1700z" fill="#16294a" />
-      <path d="M-1700 330h4700v556H-1700z" fill="#23406a" />
-      <path d="M-1700 430h4700v456H-1700z" fill="#41608a" />
-      <path d="M-1700 500h4700v386H-1700z" fill="#c9705a" />
-      <path d="M-1700 548h4700v338H-1700z" fill="#ef9a5f" />
-      <path d="M-1700 588h4700v298H-1700z" fill="#f9c27c" />
+      <path d="M-1700 0h4700v886H-1700z" fill="var(--dusk1, #16294a)" />
+      <path d="M-1700 330h4700v556H-1700z" fill="var(--dusk2, #23406a)" />
+      <path d="M-1700 430h4700v456H-1700z" fill="var(--dusk3, #41608a)" />
+      <path d="M-1700 500h4700v386H-1700z" fill="var(--dusk4, #c9705a)" />
+      <path d="M-1700 548h4700v338H-1700z" fill="var(--dusk5, #ef9a5f)" />
+      <path d="M-1700 588h4700v298H-1700z" fill="var(--dusk6, #f9c27c)" />
       <path
         d="M-1700 640c300-60 560-50 800-20s600 10 900-14 420 22 640 4 420-40 640-10 600 40 900 10 500-20 820-30v306H-1700z"
-        fill="#1b3150"
+        fill="var(--dusk7, #1b3150)"
       />
       <g stroke="#0b1526" fill="none">
         <path d="M136 700V506M1236 690V516" strokeWidth="7" />
@@ -106,7 +108,10 @@ export function Dusk({ kind, className, place }: { kind: KindId; className?: str
           strokeWidth="2"
         />
       </g>
-      <path d="M-1700 672c400-30 900-20 1300-10s800-14 1100-10 500 14 800 0 700-10 1500 4v230H-1700z" fill="#0f1c31" />
+      <path
+        d="M-1700 672c400-30 900-20 1300-10s800-14 1100-10 500 14 800 0 700-10 1500 4v230H-1700z"
+        fill="var(--night)"
+      />
       <g className={place}>
         <Building />
       </g>

@@ -1,15 +1,30 @@
+import { smooth } from "@/lib/ease";
 import { createPace } from "@/lib/pace";
 import type { Design } from "../designs";
+import type { Tune } from "../tune";
 import { cast, createHand, roomFor } from "./actor";
 import type { Box, Room } from "./kit";
+import { airier, createFrame, createNight, moods } from "./mood";
 
 /** The most pixels to draw. More than this and a design stops being smooth before it gets any sharper. */
 const ENOUGH = 3.2e6;
 
 export type Performance = {
-  /** Presses the design's own button. Returns what it says next, if that changes. */
-  play(): string | void;
+  /** Presses the design's own button. */
+  play(): void;
+  /** Goes on the way somebody set it. */
+  tune(tune: Tune): void;
   stop(): void;
+};
+
+type Props = {
+  design: Design;
+  name: string;
+  tune: Tune;
+  /** Calls it off. */
+  signal: AbortSignal;
+  /** The design's own button says something else from now on. */
+  say: (label: string) => void;
 };
 
 /**
@@ -19,11 +34,9 @@ export type Performance = {
 export async function perform(
   canvas: HTMLCanvasElement,
   top: HTMLElement,
-  design: Design,
-  name: string,
-  signal: AbortSignal,
+  { design, name, tune, signal, say }: Props,
 ): Promise<Performance | undefined> {
-  const scene = await cast(design, name);
+  const scene = await cast(design, name, tune);
   if (signal.aborted) return;
 
   const pen = canvas.getContext("2d")!;
@@ -33,8 +46,19 @@ export async function perform(
   let sharpness = 2;
   /** Phones have plenty of dots and less to work them out with. */
   let effort = window.matchMedia("(pointer: coarse)").matches ? 0.75 : 1;
+  let mood = moods[tune.energy];
+  const night = createNight();
+  let dark = tune.dark ? 1 : 0;
+  /** Where the website's menu ends. */
+  let under = 0;
   let room = measure();
   const hand = createHand(room);
+  const frame = createFrame(canvas);
+  /** The picture as it was before somebody changed it, while it makes way for the new one. */
+  let before: HTMLCanvasElement | undefined;
+  let gone = 1;
+  /** How long nothing has happened. */
+  let quiet = 0;
   let request = 0;
   let last = 0;
 
@@ -48,8 +72,10 @@ export async function perform(
       return { x: box.left - around.left, y: box.top - around.top, w: box.width, h: box.height };
     };
     const menu = part("menu");
+    under = menu.y + menu.h;
     const scale = Math.min(window.devicePixelRatio || 1, sharpness, Math.sqrt(ENOUGH / (w * h)));
-    return roomFor(w, h, menu.y + menu.h, part("words"), scale, effort);
+    const all = roomFor(w, h, under, part("words"), scale, effort);
+    return airier(all, mood, design.words === "left" && !all.narrow ? "left" : "middle");
   }
 
   function fit(next: Room) {
@@ -57,6 +83,7 @@ export async function perform(
     room = next;
     canvas.width = Math.round(room.w * room.scale);
     canvas.height = Math.round(room.h * room.scale);
+    night.fit(room, under);
     scene.fit(room);
     if (still) settle();
     else paint();
@@ -69,11 +96,21 @@ export async function perform(
 
   /* ---------- time ---------- */
 
-  const move = (dt: number) => scene.step(hand.move(dt, room));
+  const move = (dt: number) => {
+    // Every design arrives at its own speed, and then goes as fast as somebody set it.
+    const settled = still ? 0 : smooth((hand.beat.now - 2) / 2);
+    scene.step(hand.move(dt, room, 1 + (mood.pace - 1) * settled));
+  };
 
   function paint() {
     pen.setTransform(room.scale, 0, 0, room.scale, 0, 0);
     scene.draw(pen);
+    night.draw(pen, room, dark, still ? undefined : hand.beat.hand);
+    if (!before) return;
+    pen.setTransform(1, 0, 0, 1, 0, 0);
+    pen.globalAlpha = 1 - gone;
+    pen.drawImage(before, 0, 0, canvas.width, canvas.height);
+    pen.globalAlpha = 1;
   }
 
   /** Lets everything come to rest and draws that. */
@@ -83,11 +120,20 @@ export async function perform(
       move(1 / 60);
       calm = scene.busy?.() ? 0 : calm + 1;
     }
+    frame.settle(mood, room);
     paint();
   }
 
-  function frame(now: number) {
-    request = requestAnimationFrame(frame);
+  function play() {
+    const next = scene.play?.();
+    if (next) say(next);
+    quiet = 0;
+    if (still) settle();
+    else if (mood.lean) frame.push();
+  }
+
+  function tick(now: number) {
+    request = requestAnimationFrame(tick);
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     if (dt <= 0) return;
@@ -97,6 +143,11 @@ export async function perform(
       refit();
     }
     move(dt);
+    frame.move(dt, mood, hand.beat.hand, room);
+    dark += ((wanted.dark ? 1 : 0) - dark) * Math.min(1, dt * 7);
+    if (before && (gone += dt * 3.4) >= 1) before = undefined;
+    quiet = hand.beat.hand.here || scene.busy?.() ? 0 : quiet + dt;
+    if (quiet > mood.patience) play();
     paint();
   }
 
@@ -104,7 +155,7 @@ export async function perform(
 
   const at = (e: PointerEvent) => {
     const { left, top: up } = top.getBoundingClientRect();
-    return [e.clientX - left, e.clientY - up] as const;
+    return frame.inside(e.clientX - left, e.clientY - up, room);
   };
   const onButton = (e: PointerEvent) => e.target instanceof Element && e.target.closest("button, a");
   let pressed: readonly [x: number, y: number] | undefined;
@@ -130,6 +181,7 @@ export async function perform(
       if (!tapped) return;
       scene.tap?.(x, y);
       if (still) settle();
+      else if (mood.lean) frame.push();
     },
     pointerleave: leave,
     pointercancel: leave,
@@ -143,8 +195,28 @@ export async function perform(
   };
   if (scene.key) window.addEventListener("keydown", onKey);
 
+  /* ---------- on the desk ---------- */
+
+  let wanted = tune;
+  async function dress(next: Tune) {
+    wanted = next;
+    await scene.dress(next); // its letters may have to be fetched
+    if (wanted !== next || signal.aborted) return;
+    if (!still) {
+      before = document.createElement("canvas");
+      [before.width, before.height] = [canvas.width, canvas.height];
+      before.getContext("2d")!.drawImage(canvas, 0, 0);
+      gone = 0;
+    }
+    mood = moods[next.energy];
+    if (still) dark = next.dark ? 1 : 0;
+    quiet = 0;
+    fit(measure());
+  }
+
   /* ---------- on and off ---------- */
 
+  frame.settle(mood, room);
   fit(room);
   const size = new ResizeObserver(refit);
   size.observe(top);
@@ -152,16 +224,13 @@ export async function perform(
     cancelAnimationFrame(request);
     if (!entry.isIntersecting || still) return;
     last = performance.now();
-    request = requestAnimationFrame(frame);
+    request = requestAnimationFrame(tick);
   });
   inView.observe(top);
 
   return {
-    play() {
-      const next = scene.play?.();
-      if (still) settle();
-      return next;
-    },
+    play,
+    tune: dress,
     stop() {
       cancelAnimationFrame(request);
       size.disconnect();

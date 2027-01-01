@@ -1,10 +1,12 @@
 import { clamp } from "@/lib/ease";
 import { fit as arrange } from "../fit";
+import type { LettersId } from "../tune";
 import {
   blend,
   dice,
   disc,
   fill,
+  natural,
   put,
   roundRect,
   sheet,
@@ -19,8 +21,27 @@ import { foot, strokes } from "./strokes";
 /* The name in glass pipe, on copper mains, over a bath. The valve fills the letters with water. */
 
 const COPPER = ["#5e2a12", "#b9622e", "#e08d55", "#ffd9b8"];
-/** How thick the letters' pipe is, on a letter that's 10 high. */
-const THICK = 2.5;
+
+type Bend = {
+  /** How thick the uprights are, on a letter that's 10 high, and everything else compared to them. */
+  thick: number;
+  rest?: number;
+  /** How wide the letters are. */
+  wide: number;
+  /** How far over the top hangs. */
+  lean?: number;
+};
+const DRAWN: Bend = { thick: 2.5, wide: 1 };
+/** You can't set pipe in a typeface. But you can bend it the way one looks. */
+const BENDS: Record<LettersId, Bend> = {
+  classic: { thick: 2.4, rest: 0.5, wide: 1.05 },
+  friendly: { thick: 3.3, wide: 1.2 },
+  tall: { thick: 2.1, wide: 0.58 },
+  sturdy: { thick: 3.9, rest: 0.72, wide: 1.45 },
+  fancy: { thick: 2.5, rest: 0.66, wide: 1, lean: 2.8 },
+  modern: { thick: 1.4, wide: 1.12 },
+  showy: { thick: 3.9, rest: 0.3, wide: 1.2 },
+};
 
 type Tube = {
   x: number;
@@ -35,9 +56,10 @@ type Tube = {
   bubbles: { x: number; at: number; speed: number; r: number }[];
 };
 
-const plumbing: MakeScene = ({ name, font }) => {
+const plumbing: MakeScene = ({ name, font, letters: picked }) => {
   const roll = dice(name);
   let room: Room;
+  let bend = DRAWN;
   let u = 10;
   let pad = 20;
   let tubes: Tube[] = [];
@@ -106,6 +128,9 @@ const plumbing: MakeScene = ({ name, font }) => {
     fit(next) {
       room = next;
       const { free, narrow, w, h, scale, words } = room;
+      const wanted = picked();
+      bend = wanted ? BENDS[wanted] : DRAWN;
+      const { thick, rest = 1, wide: stretch, lean = 0 } = bend;
       bath = words.y - h * 0.045;
       const r = narrow ? 30 : Math.min(62, h * 0.075);
       const right = free.x + free.w - r;
@@ -113,16 +138,17 @@ const plumbing: MakeScene = ({ name, font }) => {
       const high = bath - free.y - (narrow ? r * 3.4 : r * 1.5);
       // A line is 10 high, and there's room for a main under it.
       const line = 15.6;
+      const lay = (text: string) => strokes(text, (thick + 1.2) / stretch);
+      const long = (text: string) => lay(text).width * stretch + lean + thick;
       const { lines } = arrange(
         name,
         { leading: 1, lines: narrow ? 5 : 3, tallest: 0.62 },
         wide / high,
-        (text) => (strokes(text).width + THICK) / line,
+        (text) => long(text) / line,
       );
-      const laid = lines.map(strokes);
-      const longest = Math.max(...laid.map(({ width }) => width)) + THICK;
-      u = Math.min(wide / longest, high / (lines.length * line), (h * 0.62) / line);
-      const t = THICK * u;
+      const laid = lines.map(lay);
+      u = Math.min(wide / Math.max(...lines.map(long)), high / (lines.length * line), (h * 0.62) / line);
+      const t = thick * u;
       pad = t * 0.75;
       const top = free.y + (high - lines.length * line * u) * 0.5 + t * 0.7;
 
@@ -138,11 +164,12 @@ const plumbing: MakeScene = ({ name, font }) => {
       const feet: [number, number][] = [];
       laid.forEach(({ letters, width }, i) => {
         if (i) run.addPath(new Path2D(`M-40 ${mains[i]}H${right}`));
-        const left = free.x + (wide - width * u) / 2;
+        const left = free.x + (wide - (width * stretch + lean) * u) / 2;
         const y = top + i * line * u;
-        for (const { text, d, x, w: across } of letters) {
-          const stand = d ? foot(d) : { x: across / 2, y: 10 };
-          const [fx, fy] = [left + (x + stand.x) * u, y + stand.y * u];
+        for (const { text, d, x, w: own } of letters) {
+          const across = own * stretch + lean;
+          const stand = d ? foot(d) : { x: own / 2, y: 10 };
+          const [fx, fy] = [left + ((x + stand.x) * stretch + lean * (1 - stand.y / 10)) * u, y + stand.y * u];
           risers.addPath(new Path2D(`M${fx} ${fy}V${mains[i]}`));
           feet.push([fx, mains[i]]);
           const [cw, ch] = [across * u + pad * 2, 10 * u + pad * 2];
@@ -151,8 +178,9 @@ const plumbing: MakeScene = ({ name, font }) => {
             on_.translate(pad, pad);
             if (d) {
               const path = new Path2D();
-              path.addPath(new Path2D(d), new DOMMatrix([u, 0, 0, u, 0, 0]));
-              glass(on_, path, t, full);
+              const high = u / rest;
+              path.addPath(new Path2D(d), new DOMMatrix([stretch * u, 0, -lean * 0.1 * u, high, lean * u, 0]));
+              glass(on_, path, t, rest, full);
             } else {
               on_.font = font(12 * u);
               on_.fillStyle = full ? "#1787dc" : "rgba(255,255,255,.75)";
@@ -164,14 +192,14 @@ const plumbing: MakeScene = ({ name, font }) => {
             return canvas;
           };
           tubes.push({
-            x: left + x * u,
+            x: left + x * stretch * u,
             y,
             foot: y + 10 * u + t / 2,
             w: across * u,
             empty: draw(false),
-            full: draw(true),
+            full: natural(() => draw(true)),
             level: new Spring(0, 26, 4.2),
-            wait: (left + x * u) / w / 1.1 + i * 0.35,
+            wait: (left + x * stretch * u) / w / 1.1 + i * 0.35,
             bubbles: Array.from({ length: 3 }, () => ({
               x: roll(),
               at: roll(),
@@ -181,11 +209,13 @@ const plumbing: MakeScene = ({ name, font }) => {
           });
         }
       });
-      pipe(pen, risers, main * 0.86, COPPER);
-      pipe(pen, run, main, COPPER);
-      for (const [x, y] of feet) collar(pen, x, y, main, false);
-      for (const y of mains) collar(pen, right - main * 1.5, y, main, true);
-      collar(pen, right, spout.y, main * 1.12, false);
+      natural(() => {
+        pipe(pen, risers, main * 0.86, COPPER);
+        pipe(pen, run, main, COPPER);
+        for (const [x, y] of feet) collar(pen, x, y, main, false);
+        for (const y of mains) collar(pen, right - main * 1.5, y, main, true);
+        collar(pen, right, spout.y, main * 1.12, false);
+      });
       valve = { ...valve, x: right, y: narrow ? spout.y - r * 1.5 : (last + spout.y) / 2, r };
       if (!narrow && spout.y - last < r * 1.6) valve.y = mains[0];
       tile();
@@ -227,16 +257,14 @@ const plumbing: MakeScene = ({ name, font }) => {
       const { w, h, scale, narrow } = room;
       pen.drawImage(wall, 0, 0, w, h);
       if (flow > 0.02) {
-        const wide = u * THICK * 0.34 * flow;
-        pen.fillStyle = blend(pen.createLinearGradient(spout.x - wide, 0, spout.x + wide, 0), [
-          "#4fb4ee",
-          "#d8f3ff",
-          "#2a92dd",
-        ]);
+        const wide = u * bend.thick * 0.34 * flow;
+        const across = pen.createLinearGradient(spout.x - wide, 0, spout.x + wide, 0);
+        pen.fillStyle = natural(() => blend(across, ["#4fb4ee", "#d8f3ff", "#2a92dd"]));
         roundRect(pen, spout.x - wide / 2, spout.y, wide, surface(spout.x) - spout.y + 8, wide / 2);
         pen.fill();
       }
       pen.drawImage(copper, 0, 0, w, h);
+      const over = (bend.lean ?? 0) * u;
       for (const { x, y, w: across, empty, full, level, bubbles } of tubes) {
         const [cw, ch] = [across + pad * 2, 10 * u + pad * 2];
         pen.drawImage(empty, x - pad, y - pad, cw, ch);
@@ -248,8 +276,9 @@ const plumbing: MakeScene = ({ name, font }) => {
             const by = y + 10 * u * (1 - bubble.at);
             if (by < y - pad + cut + 6) continue;
             // They keep to the uprights at either end of the letter.
-            const bx = x + (bubble.x < 0.5 ? 0 : across) + Math.sin(bubble.at * 20 + bubble.x * 9) * u * 0.35;
-            disc(pen, bx, by, bubble.r * u * 2, "rgba(255,255,255,.62)");
+            const upright = x + (bubble.x < 0.5 ? 0 : across - over) + over * bubble.at;
+            const bx = upright + Math.sin(bubble.at * 20 + bubble.x * 9) * u * bend.thick * 0.14;
+            disc(pen, bx, by, bubble.r * u * bend.thick * 0.8, "rgba(255,255,255,.62)");
           }
         }
       }
@@ -259,12 +288,13 @@ const plumbing: MakeScene = ({ name, font }) => {
       top.moveTo(0, h);
       for (let x = 0; x <= w + 16; x += 16) top.lineTo(x, surface(x));
       top.lineTo(w, h);
-      put(pen, duck.x, surface(duck.x) + 6, () => drawDuck(pen), {
+      put(pen, duck.x, surface(duck.x) + 6, () => natural(() => drawDuck(pen)), {
         size: narrow ? 0.62 : clamp(h / 900, 0.7, 1.15),
         wide: (duck.vx < 0 ? -1 : 1) * (narrow ? 0.62 : clamp(h / 900, 0.7, 1.15)),
         turn: Math.sin(clock * 2.2) * 0.07 + clamp(duck.vx / 2600, -0.12, 0.12),
       });
-      pen.fillStyle = blend(pen.createLinearGradient(0, bath, 0, h), ["#2288d3", "#0c5596"]);
+      const down = pen.createLinearGradient(0, bath, 0, h);
+      pen.fillStyle = natural(() => blend(down, ["#1b79c0", "#0c5596"]));
       pen.fill(top);
       pen.strokeStyle = "rgba(226,247,255,.85)";
       pen.lineWidth = 3;
@@ -290,7 +320,8 @@ const plumbing: MakeScene = ({ name, font }) => {
     return on ? "Turn it off" : "Turn it on";
   }
 
-  function glass(pen: Pen, path: Path2D, t: number, full: boolean) {
+  /** `rest` is how thick anything that isn't upright is, compared to `t`. */
+  function glass(pen: Pen, path: Path2D, t: number, rest: number, full: boolean) {
     pen.lineJoin = pen.lineCap = "round";
     const passes: [string, number, number][] = full
       ? [
@@ -308,7 +339,8 @@ const plumbing: MakeScene = ({ name, font }) => {
         ];
     for (const [color, share, up] of passes) {
       pen.save();
-      pen.translate(-t * up, -t * up);
+      pen.translate(-t * up, -t * up * rest);
+      pen.scale(1, rest);
       pen.strokeStyle = color;
       pen.lineWidth = t * share;
       pen.stroke(path);

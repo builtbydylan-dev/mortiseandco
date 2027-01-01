@@ -4,6 +4,7 @@ import {
   dice,
   disc,
   fill,
+  natural,
   put,
   roundRect,
   set,
@@ -204,16 +205,17 @@ const builder: MakeScene = ({ name, font }) => {
         pen,
         w * (0.5 + x),
         ground,
-        () => {
-          pen.fillStyle = "#6b4426";
-          pen.fillRect(-8, -90, 16, 90);
-          for (const [cx, cy, r] of [
-            [0, -170, 74],
-            [-42, -118, 52],
-            [44, -120, 54],
-          ])
-            disc(pen, cx, cy, r, color);
-        },
+        () =>
+          natural(() => {
+            pen.fillStyle = "#6b4426";
+            pen.fillRect(-8, -90, 16, 90);
+            for (const [cx, cy, r] of [
+              [0, -170, 74],
+              [-42, -118, 52],
+              [44, -120, 54],
+            ])
+              disc(pen, cx, cy, r, color);
+          }),
         { size: u * s },
       );
     }
@@ -271,11 +273,11 @@ const builder: MakeScene = ({ name, font }) => {
           [20, 30],
           [66, 34],
         ])
-          disc(pen, x, -r * 0.55, r, "#3f8f4a");
+          natural(() => disc(pen, x, -r * 0.55, r, "#3f8f4a"));
       },
       { size: u },
     );
-    pen.fillStyle = "#57a63c";
+    natural(() => (pen.fillStyle = "#57a63c"));
     pen.fillRect(0, ground, w, h);
 
     // The name, built out of blocks that stand out from the wall

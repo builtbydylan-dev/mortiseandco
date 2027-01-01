@@ -6,6 +6,7 @@ import {
   disc,
   fill,
   lerp,
+  natural,
   put,
   roundRect,
   shape,
@@ -68,12 +69,15 @@ const electric: MakeScene = ({ name, font }) => {
       }
       const [sheet_, pen] = sheet(256, 256);
       glow = sheet_;
-      pen.fillStyle = blend(pen.createRadialGradient(128, 128, 0, 128, 128, 128), [
-        [0, "rgba(255,196,92,.62)"],
-        [0.3, "rgba(255,170,64,.3)"],
-        [0.65, "rgba(255,150,50,.09)"],
-        [1, "rgba(255,150,50,0)"],
-      ]);
+      const around = pen.createRadialGradient(128, 128, 0, 128, 128, 128);
+      pen.fillStyle = natural(() =>
+        blend(around, [
+          [0, "rgba(255,196,92,.62)"],
+          [0.3, "rgba(255,170,64,.3)"],
+          [0.65, "rgba(255,150,50,.09)"],
+          [1, "rgba(255,150,50,0)"],
+        ]),
+      );
       pen.fillRect(0, 0, 256, 256);
     },
     step({ now, dt, hand }) {
@@ -111,7 +115,7 @@ const electric: MakeScene = ({ name, font }) => {
       // Rows at the back first, so their cords stay behind the bulbs in front
       const rows = Math.max(...bulbs.map(({ row }) => row));
       for (let row = rows; row >= 0; row--) {
-        for (const bulb of bulbs) if (bulb.row === row) drawBulb(pen, bulb);
+        for (const bulb of bulbs) if (bulb.row === row) natural(() => drawBulb(pen, bulb));
       }
       drawSwitch(pen);
     },

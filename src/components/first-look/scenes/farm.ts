@@ -5,6 +5,7 @@ import {
   disc,
   fill,
   lerp,
+  natural,
   put,
   roundRect,
   set,
@@ -40,9 +41,8 @@ const farm: MakeScene = ({ name, font }) => {
   /** The same for the wheat, which is 260 high. */
   let grain = 1;
 
-  function drawScenery() {
-    const { w, h, scale } = room;
-    const [canvas, pen] = sheet(w, h, scale);
+  function drawFields(pen: Pen) {
+    const { w, h } = room;
     pen.fillStyle = blend(pen.createLinearGradient(0, 0, 0, ground), ["#35a9e0", "#8fd8ef", "#fff0c2"]);
     pen.fillRect(0, 0, w, h);
     // Clouds
@@ -80,6 +80,12 @@ const farm: MakeScene = ({ name, font }) => {
     }
     pen.fillStyle = "#e7b32f";
     pen.fillRect(0, ground - h * 0.03, w, h);
+  }
+
+  function drawScenery() {
+    const { w, h, scale } = room;
+    const [canvas, pen] = sheet(w, h, scale);
+    natural(() => drawFields(pen));
 
     // The barn: a roof, a wall of boards, and trim
     const { x, y, w: bw, h: bh } = wall;
@@ -200,7 +206,7 @@ const farm: MakeScene = ({ name, font }) => {
       const y = narrow ? Math.max(top, letters.box.y - h * 0.06) : top;
       wall = { x: side, y, w: w - side * 2, h: ground - y };
       drawScenery();
-      drawEar();
+      natural(drawEar);
       stalks = [];
       for (let row = 0; row < 3; row++) {
         const gap = (15 - row * 1.5) * grain;
@@ -263,10 +269,12 @@ const farm: MakeScene = ({ name, font }) => {
       for (const { x, y, r, age } of puffs) disc(pen, x, y, r, `rgba(70,74,84,${0.5 * (1 - age / 1.7)})`);
       wheat(pen, rows[1]);
       wheat(pen, rows[2]);
-      pen.fillStyle = "#2a5c2f";
-      pen.fillRect(0, ground + h * 0.012, w, h);
-      pen.fillStyle = "#3c7a3f";
-      pen.fillRect(0, ground + h * 0.012, w, Math.max(4, h * 0.008));
+      natural(() => {
+        pen.fillStyle = "#2a5c2f";
+        pen.fillRect(0, ground + h * 0.012, w, h);
+        pen.fillStyle = "#3c7a3f";
+        pen.fillRect(0, ground + h * 0.012, w, Math.max(4, h * 0.008));
+      });
     },
     tap(x) {
       for (const stalk of stalks)
@@ -363,14 +371,14 @@ const farm: MakeScene = ({ name, font }) => {
     pen.fillStyle = "#2b4a9b";
     roundRect(pen, -66, -158, 38, 60, 14);
     pen.fill();
-    disc(pen, -44, -174, 16, "#e8b48a");
+    natural(() => disc(pen, -44, -174, 16, "#e8b48a"));
     pen.fillStyle = "#e0b44a";
     pen.beginPath();
     pen.ellipse(-44, -181, 28, 5, 0, 0, TAU);
     pen.fill();
     roundRect(pen, -58, -198, 28, 18, 8);
     pen.fill();
-    pen.strokeStyle = "#e8b48a";
+    natural(() => (pen.strokeStyle = "#e8b48a"));
     pen.lineWidth = 9;
     pen.lineCap = "round";
     pen.beginPath();

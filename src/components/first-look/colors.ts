@@ -153,7 +153,7 @@ export const bright: Record<KindId, Colors> = {
   coffee: deep("#6b2f1a", "#35140a", "#ffc56b"),
   bakery: loud("#8be3d8", "#5a1238"),
   bar: loud("#ffb627", "#3a1608"),
-  farm: deep("#1b74c9", "#0c2f5c", "#ffd23f"),
+  farm: deep("#196fc1", "#0c2f5c", "#ffd23f"),
   builder: loud("#ffc21f", "#1b1b1f"),
   plumbing: deep("#14507e", "#0b2b47", "#ffcf3f"),
   electric: deep("#4a32c9", "#1d1459", "#ffdc2e"),
@@ -172,7 +172,7 @@ export const bright: Record<KindId, Colors> = {
   flowers: loud("#bdebc9", "#7a0f44"),
   pets: loud("#ffb54a", "#3b1d0c"),
   photo: loud("#ff8257", "#1d0f26"),
-  events: deep("#d92a78", "#3f0a3a", "#ffe45c"),
+  events: deep("#cf2470", "#3f0a3a", "#ffe45c"),
   inn: deep("#1f5f50", "#0e2e28", "#ffbe5c"),
   realty: loud("#ffc861", "#17382c"),
   office: deep("#123f66", "#0a2238", "#f2c14e"),
@@ -180,9 +180,16 @@ export const bright: Record<KindId, Colors> = {
   other: deep("#0f6b52", "#16302a", "#ffc94a"),
 };
 
-/* ---------- Roadside: the sign's box ---------- */
+/* ---------- Roadside: the sign's box, the night around it, its bulbs, and the green of a road sign ---------- */
 
-const sign = (cabinet: string): Colors => ({ "--name": "#fff6dc", "--cabinet": cabinet });
+const sign = (cabinet: string): Colors => ({
+  "--name": "#fff6dc",
+  "--cabinet": cabinet,
+  "--night": "#0f1c31",
+  "--late": "#16294a",
+  "--glow": "#ffcf5c",
+  "--road": "#0b6248",
+});
 
 export const roadside: Record<KindId, Colors> = {
   church: sign("#1f6b52"),

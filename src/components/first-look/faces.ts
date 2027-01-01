@@ -1,4 +1,6 @@
 import localFont from "next/font/local";
+import type { CSSProperties } from "react";
+import { makeCanvas } from "@/lib/canvas";
 import { caprasimo } from "./fonts";
 
 /*
@@ -174,8 +176,22 @@ export type FaceId = keyof typeof all;
 export const fontOf = (face: FaceId, size: number) =>
   `${all[face].weight} ${size}px ${all[face].font.style.fontFamily}`;
 
-/** How much room a letter takes in an ordinary long word, in ems. */
-export const letterWidth = (face: FaceId) => all[face].em;
+/** Measures text in one of them, in ems. It has to be here already (see loadFonts). */
+export function widthIn(face: FaceId) {
+  const pen = makeCanvas(1, 1)[1];
+  pen.font = fontOf(face, 100);
+  return (text: string) => pen.measureText(text).width / 100;
+}
+
+/** How wide the longest word of a text is, in ems, so that large letters can make room for it. */
+export function longest(text: string, face: FaceId, capitals = false) {
+  const most = Math.max(...text.split(/[\s-]+/).map((word) => word.length));
+  return { "--long": +(most * all[face].em * (capitals ? 1.2 : 1)).toFixed(2) } as CSSProperties;
+}
+
+/** Has the page's styles use a face wherever they say --face. */
+export const inFace = (face: FaceId) =>
+  ({ "--face": `var(--${face.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)})` }) as CSSProperties;
 
 /** Puts all of their names in reach of the page's styles, as --gloock and so on. */
 export const faceVariables = Object.values(all)

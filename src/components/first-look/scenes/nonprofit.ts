@@ -1,6 +1,19 @@
 import { clamp } from "@/lib/ease";
 import { fit as arrange } from "../fit";
-import { dice, disc, fill, put, roundRect, Spring, TAU, tiles, type MakeScene, type Pen, type Room } from "./kit";
+import {
+  dice,
+  disc,
+  fill,
+  natural,
+  put,
+  roundRect,
+  Spring,
+  TAU,
+  tiles,
+  type MakeScene,
+  type Pen,
+  type Room,
+} from "./kit";
 
 /* A crowd holding up the name, one letter each. They do the wave when the hand goes by. */
 
@@ -134,12 +147,13 @@ const nonprofit: MakeScene = ({ name, font }) => {
   };
 
   function drawPerson(pen: Pen, person: Person) {
-    const { skin, hair, style, shirt, stripes, glasses, up, letter, tilt, card } = person;
-    const joy = clamp(up.at / 20);
+    const { skin, hair, style, shirt, stripes, letter, tilt, card } = person;
     // Hair that falls behind the shoulders
-    if (style === 1) fill(pen, hair, "M-32-34C-34-66 34-66 32-34C36 0 36 26 30 44H-30C-36 26-36 0-32-34Z");
-    if (style === 2) disc(pen, 0, -36, 42, hair);
-    if (style === 3) disc(pen, 0, -66, 15, hair);
+    natural(() => {
+      if (style === 1) fill(pen, hair, "M-32-34C-34-66 34-66 32-34C36 0 36 26 30 44H-30C-36 26-36 0-32-34Z");
+      if (style === 2) disc(pen, 0, -36, 42, hair);
+      if (style === 3) disc(pen, 0, -66, 15, hair);
+    });
     if (style === 6)
       fill(
         pen,
@@ -152,7 +166,7 @@ const nonprofit: MakeScene = ({ name, font }) => {
       // Arms: the sleeve first, then the rest
       const [ex, ey] = [side * 47, -18];
       const hand = card ? [side * 38, -74] : [side * (43 + Math.sin(clock * 5 + person.phase) * 7), -82];
-      pen.strokeStyle = skin;
+      natural(() => (pen.strokeStyle = skin));
       pen.lineWidth = 15;
       pen.lineJoin = "round";
       pen.beginPath();
@@ -172,25 +186,7 @@ const nonprofit: MakeScene = ({ name, font }) => {
       pen.fillStyle = "rgba(0,0,0,.2)";
       for (const y of [44, 62, 80, 98]) pen.fillRect(-46, y, 92, 7);
     }
-    pen.fillStyle = skin;
-    roundRect(pen, -10, -12, 20, 40, 9);
-    pen.fill();
-    pen.fillStyle = "rgba(60,20,0,.16)";
-    pen.beginPath();
-    pen.ellipse(0, 7, 13, 6, 0, 0, TAU);
-    pen.fill();
-    pen.fillStyle = skin;
-    pen.beginPath();
-    pen.ellipse(0, -24, 25, 28, 0, 0, TAU);
-    pen.fill();
-    for (const side of [-1, 1]) disc(pen, side * 25, -22, 5.4, skin);
-
-    // The rest of the hair
-    if (style === 0) fill(pen, hair, "M-27-24C-32-62 32-62 27-24C24-40 12-42 0-42S-24-40-27-24Z");
-    if (style === 1) fill(pen, hair, "M-28-18C-32-60 32-60 28-18C24-36 10-42-6-44C-14-36-24-30-28-18Z");
-    if (style === 2) fill(pen, hair, "M-28-26C-30-56 30-56 28-26C18-40-18-40-28-26Z");
-    if (style === 3) fill(pen, hair, "M-27-22C-32-60 32-60 27-22C22-42-22-42-27-22Z");
-    if (style === 4) fill(pen, hair, "M-26-14C-24 14 24 14 26-14C20-6 10-10 0-10S-20-6-26-14Z");
+    natural(() => drawHead(pen, person));
     if (style === 5) fill(pen, "#ee5a3c", "M-27-32C-28-60 28-60 27-32H44C46-26 40-26 34-27H-27Z");
     if (style === 6)
       fill(
@@ -198,49 +194,12 @@ const nonprofit: MakeScene = ({ name, font }) => {
         shirt === "#fffaf0" ? "#36b8b0" : "#2b4a9b",
         "M-30-20C-34-64 34-64 30-20C26-48-26-48-30-20ZM-30-20C-26 10 26 10 30-20C34 16 14 20 0 20S-34 16-30-20Z",
       );
-    if (style === 7)
-      for (const [x, y] of [
-        [-24, -38],
-        [-13, -50],
-        [1, -54],
-        [15, -50],
-        [25, -38],
-      ])
-        disc(pen, x, y, 11, hair);
-    if (style === 8)
-      fill(pen, hair, "M-28-20C-34-58 10-66 28-46C34-38 28-28 28-20C22-34 4-34-8-42C-16-34-24-34-28-20Z");
-
-    // The face
-    const ink = "#2a1712";
-    pen.strokeStyle = pen.fillStyle = ink;
-    pen.lineWidth = 3.2;
-    const blink = Math.sin(clock * 0.9 + person.phase * 3) > 0.985;
-    for (const side of [-1, 1]) {
-      pen.beginPath();
-      if (joy > 0.5 || blink) pen.arc(side * 9.5, -21, 4.4, Math.PI * 1.1, Math.PI * 1.9);
-      else pen.arc(side * 9.5, -24, 0.6, 0, TAU);
-      pen.stroke();
-    }
-    if (glasses) {
-      pen.lineWidth = 2.2;
-      for (const side of [-1, 1]) {
-        disc(pen, side * 10, -24, 8);
-        pen.stroke();
-      }
-    }
-    if (joy > 0.5) {
-      fill(pen, "#8f1d22", "M-9-12H9C9-1-9-1-9-12Z");
-      pen.fillStyle = "#fff";
-      pen.fillRect(-7, -12, 14, 3);
-    } else {
-      pen.lineWidth = 3;
-      pen.beginPath();
-      pen.arc(0, -15, 8, 0.35, Math.PI - 0.35);
-      pen.stroke();
-    }
+    natural(() => drawFace(pen, person));
 
     if (!card) {
-      for (const side of [-1, 1]) disc(pen, side * (43 + Math.sin(clock * 5 + person.phase) * 7), -85, 10, skin);
+      for (const side of [-1, 1]) {
+        natural(() => disc(pen, side * (43 + Math.sin(clock * 5 + person.phase) * 7), -85, 10, skin));
+      }
       return;
     }
     // The card, and the fingers that hold it
@@ -271,9 +230,76 @@ const nonprofit: MakeScene = ({ name, font }) => {
       { turn: tilt },
     );
     for (const side of [-1, 1]) {
-      pen.fillStyle = skin;
+      natural(() => (pen.fillStyle = skin));
       roundRect(pen, side * 38 - 8, -86, 16, 20, 7);
       pen.fill();
+    }
+  }
+
+  function drawHead(pen: Pen, { skin, hair, style }: Person) {
+    pen.fillStyle = skin;
+    roundRect(pen, -10, -12, 20, 40, 9);
+    pen.fill();
+    pen.fillStyle = "rgba(60,20,0,.16)";
+    pen.beginPath();
+    pen.ellipse(0, 7, 13, 6, 0, 0, TAU);
+    pen.fill();
+    pen.fillStyle = skin;
+    pen.beginPath();
+    pen.ellipse(0, -24, 25, 28, 0, 0, TAU);
+    pen.fill();
+    for (const side of [-1, 1]) disc(pen, side * 25, -22, 5.4, skin);
+
+    // The rest of the hair
+    if (style === 0) fill(pen, hair, "M-27-24C-32-62 32-62 27-24C24-40 12-42 0-42S-24-40-27-24Z");
+    if (style === 1) fill(pen, hair, "M-28-18C-32-60 32-60 28-18C24-36 10-42-6-44C-14-36-24-30-28-18Z");
+    if (style === 2) fill(pen, hair, "M-28-26C-30-56 30-56 28-26C18-40-18-40-28-26Z");
+    if (style === 3) fill(pen, hair, "M-27-22C-32-60 32-60 27-22C22-42-22-42-27-22Z");
+    if (style === 4) fill(pen, hair, "M-26-14C-24 14 24 14 26-14C20-6 10-10 0-10S-20-6-26-14Z");
+  }
+
+  /** The eyes and the mouth, and hair that hangs over them. */
+  function drawFace(pen: Pen, { hair, style, glasses, phase, up }: Person) {
+    const joy = clamp(up.at / 20);
+    if (style === 7)
+      for (const [x, y] of [
+        [-24, -38],
+        [-13, -50],
+        [1, -54],
+        [15, -50],
+        [25, -38],
+      ])
+        disc(pen, x, y, 11, hair);
+    if (style === 8)
+      fill(pen, hair, "M-28-20C-34-58 10-66 28-46C34-38 28-28 28-20C22-34 4-34-8-42C-16-34-24-34-28-20Z");
+
+    // The face
+    const ink = "#2a1712";
+    pen.strokeStyle = pen.fillStyle = ink;
+    pen.lineWidth = 3.2;
+    const blink = Math.sin(clock * 0.9 + phase * 3) > 0.985;
+    for (const side of [-1, 1]) {
+      pen.beginPath();
+      if (joy > 0.5 || blink) pen.arc(side * 9.5, -21, 4.4, Math.PI * 1.1, Math.PI * 1.9);
+      else pen.arc(side * 9.5, -24, 0.6, 0, TAU);
+      pen.stroke();
+    }
+    if (glasses) {
+      pen.lineWidth = 2.2;
+      for (const side of [-1, 1]) {
+        disc(pen, side * 10, -24, 8);
+        pen.stroke();
+      }
+    }
+    if (joy > 0.5) {
+      fill(pen, "#8f1d22", "M-9-12H9C9-1-9-1-9-12Z");
+      pen.fillStyle = "#fff";
+      pen.fillRect(-7, -12, 14, 3);
+    } else {
+      pen.lineWidth = 3;
+      pen.beginPath();
+      pen.arc(0, -15, 8, 0.35, Math.PI - 0.35);
+      pen.stroke();
     }
   }
 };

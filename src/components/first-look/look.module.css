@@ -8,6 +8,44 @@
   overflow: clip;
   font-family: var(--figtree), sans-serif;
   line-height: 1.4;
+  font-synthesis: none;
+
+  /* How much goes on (see tune.ts): how large the letters are, how crooked things hang, and how fast they move */
+  --loud: 1;
+  --tilt: 1;
+  --pace: 1;
+  --lean: 0deg;
+}
+.look[data-energy="0"] {
+  --loud: 0.72;
+  --tilt: 0;
+  --pace: 0.3;
+}
+.look[data-energy="1"] {
+  --loud: 0.86;
+  --tilt: 0.4;
+  --pace: 0.6;
+}
+.look[data-energy="3"] {
+  --loud: 1.14;
+  --tilt: 1.9;
+  --pace: 1.8;
+  --lean: -1.6deg;
+}
+.look[data-energy="4"] {
+  --loud: 1.28;
+  --tilt: 3.2;
+  --pace: 3.2;
+  --lean: -4deg;
+}
+/* Somebody is trying colors on. */
+.look,
+.look * {
+  transition:
+    background-color 0.35s,
+    color 0.35s,
+    border-color 0.35s,
+    fill 0.35s;
 }
 .look button {
   font: inherit;
@@ -24,7 +62,7 @@
   isolation: isolate;
   display: flex;
   flex-direction: column;
-  min-height: max(var(--window), 540px);
+  min-height: max(var(--window), var(--least, 540px));
   overflow: hidden;
 }
 
@@ -38,7 +76,9 @@
 .name span {
   display: block;
   white-space: nowrap;
-  font-size: calc(var(--wide) * 100cqh);
+  font-size: calc(var(--wide) * 100cqh * min(var(--loud), 1));
+  rotate: var(--lean);
+  transform-origin: 30% 60%;
 }
 br.narrow {
   display: none;
@@ -120,7 +160,7 @@ br.narrow {
 .sunrise .name {
   aspect-ratio: 2.5;
   width: min(55cqw, var(--window) * 1.2);
-  font-family: var(--young), serif;
+  font-family: var(--face, var(--young)), serif;
   line-height: 1;
 }
 .sunrise .lead p {
@@ -138,8 +178,8 @@ br.narrow {
   background: color-mix(in srgb, var(--ground, var(--sky)) 70%, transparent);
 }
 .sunrise .buttons button:first-child {
-  border-color: var(--door);
-  background: var(--door);
+  border-color: var(--button);
+  background: var(--button);
   color: #fffaf0;
 }
 
@@ -158,6 +198,13 @@ br.narrow {
   height: var(--size);
   margin-top: calc(var(--size) * -0.47);
 }
+/* It has colors of its own. They calm down with the page. */
+[data-energy="0"] .round {
+  filter: saturate(0.6);
+}
+[data-energy="1"] .round {
+  filter: saturate(0.8);
+}
 .bright .first {
   display: none;
   background: var(--button);
@@ -170,7 +217,7 @@ br.narrow {
 .bright .name {
   aspect-ratio: 1.75;
   width: min(47cqw, var(--window) * 0.98);
-  font-family: var(--caprasimo), serif;
+  font-family: var(--face, var(--caprasimo)), serif;
   line-height: 0.94;
 }
 .bright .lead p {
@@ -194,9 +241,9 @@ br.narrow {
 /* Roadside: the name on a letter sign, last light behind it */
 .look.roadside {
   --ink: #fff6dc;
-  --paper: #0f1c31;
+  --paper: var(--night);
   --letters: var(--shoulders), "Arial Narrow", sans-serif;
-  background: #0f1c31;
+  background: var(--night);
   color: #fff6dc;
 }
 .evening {
@@ -225,7 +272,7 @@ br.narrow {
 }
 .roadside .first {
   background: #fff6dc;
-  color: #0f1c31;
+  color: var(--night);
 }
 .sign {
   container-type: inline-size;
@@ -264,13 +311,29 @@ br.narrow {
   background: var(--cabinet);
   background-clip: border-box;
 }
+.roadside .sign {
+  rotate: calc(var(--lean) / 2);
+}
+.roadside .name span {
+  rotate: none;
+}
+/* With the lights off, the sun is long gone. */
+[data-dark] .dusk {
+  --dusk1: #060a17;
+  --dusk2: #0a1226;
+  --dusk3: #101b37;
+  --dusk4: #1a2547;
+  --dusk5: #263156;
+  --dusk6: #33406a;
+  --dusk7: #08101f;
+}
 .roadside .name {
   position: relative;
   aspect-ratio: 4.1;
   align-content: center;
   margin: 3.3cqw 4.4cqw;
   text-align: center;
-  font: 800 1em/0.92 var(--letters);
+  font: 800 1em/0.92 var(--face, var(--letters));
 }
 .letters {
   margin: 1.4cqw 1.6cqw 0;
@@ -298,7 +361,7 @@ br.narrow {
   justify-content: space-between;
   gap: 1em 2.4em;
   padding: clamp(18px, 2.4cqw, 34px) 4.4cqw clamp(24px, 3cqw, 42px);
-  background: #0f1c31;
+  background: var(--night);
 }
 .roadside .lead p {
   max-width: 24em;
@@ -312,8 +375,8 @@ br.narrow {
   border: 2.5px solid #fff6dc;
 }
 .roadside .buttons button:first-child {
-  border-color: #ffcf5c;
-  background: #ffcf5c;
+  border-color: var(--glow);
+  background: var(--glow);
   color: #17120f;
 }
 
@@ -382,6 +445,56 @@ br.narrow {
         normal,
         0 100svh;
     }
+  }
+}
+/* Turned up, they don't stay still. */
+@media (prefers-reduced-motion: no-preference) {
+  :is([data-energy="3"], [data-energy="4"]) .sun circle {
+    animation: beat calc(5s / var(--pace)) ease-in-out infinite alternate;
+    transform-origin: 930px 430px;
+  }
+  .sun circle:nth-child(2) {
+    animation-delay: -0.3s !important;
+  }
+  .sun circle:nth-child(3) {
+    animation-delay: -0.6s !important;
+  }
+  :is([data-energy="3"], [data-energy="4"]) .rock {
+    animation: rock calc(6s / var(--pace)) ease-in-out infinite alternate;
+  }
+  :is([data-energy="3"], [data-energy="4"]) .cabinet::before {
+    animation: bulbs calc(3s / var(--pace)) steps(1) infinite;
+  }
+  [data-energy="4"] .house {
+    animation: hop 0.62s cubic-bezier(0.3, 0, 0.5, 1) infinite alternate;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+}
+@keyframes beat {
+  to {
+    transform: scale(calc(1 + 0.035 * var(--tilt)));
+  }
+}
+@keyframes rock {
+  from {
+    transform: rotate(calc(-3.5deg * var(--tilt)));
+  }
+  to {
+    transform: rotate(calc(3.5deg * var(--tilt)));
+  }
+}
+@keyframes bulbs {
+  50% {
+    border-color: color-mix(in srgb, #ffdf8e 45%, #101b2e);
+  }
+}
+@keyframes hop {
+  from {
+    transform: scale(1.05, 0.94);
+  }
+  to {
+    transform: translateY(-16px) scale(0.98, 1.03) rotate(1.6deg);
   }
 }
 .letters span {
@@ -494,6 +607,16 @@ br.narrow {
   font-weight: 600;
   line-height: 1.32;
 }
+/* In a picture that hangs crooked, there's no telling what the sentence ends up on. So it brings its own paper. */
+.own[data-energy="4"] .top .lead p {
+  rotate: -1.2deg;
+}
+.own[data-energy="4"] .top .lead p span {
+  padding: 0.16em 0.5em 0.2em;
+  background: var(--slip);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
 .does {
   display: flex;
   flex-wrap: wrap;
@@ -536,6 +659,10 @@ br.narrow {
 }
 
 /* Under the fold. The signature designs have their own: below.module.css. */
+.list,
+.close {
+  --column: 34cqw;
+}
 .facts {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -579,7 +706,7 @@ br.narrow {
 .sunrise dd,
 .sunrise .list strong {
   font:
-    400 clamp(21px, 2.1cqw, 32px)/1.25 var(--young),
+    400 clamp(21px, 2.1cqw, 32px)/1.25 var(--face, var(--young)),
     serif;
 }
 .sunrise .list {
@@ -588,7 +715,7 @@ br.narrow {
 .sunrise .list h2,
 .sunrise .close h2 {
   font:
-    400 clamp(38px, 5cqw, 78px)/1.02 var(--young),
+    400 min(clamp(38px, 5cqw, 78px), var(--column) / var(--long, 1))/1.02 var(--face, var(--young)),
     serif;
 }
 .sunrise .list li {
@@ -599,9 +726,9 @@ br.narrow {
 }
 .sunrise .close {
   --ground: var(--h4);
-  --ink: var(--paper);
+  --ink: var(--on-h4, var(--paper));
   background: var(--h4);
-  color: var(--paper);
+  color: var(--ink);
 }
 .sunrise .close p,
 .bright .close p,
@@ -624,13 +751,13 @@ br.narrow {
 .bright dd,
 .bright .list strong {
   font:
-    400 clamp(23px, 2.4cqw, 36px)/1.15 var(--caprasimo),
+    400 clamp(23px, 2.4cqw, 36px)/1.15 var(--face, var(--caprasimo)),
     serif;
 }
 .bright .list h2,
 .bright .close h2 {
   font:
-    400 clamp(42px, 6cqw, 92px)/0.96 var(--caprasimo),
+    400 min(clamp(42px, 6cqw, 92px), var(--column) / var(--long, 1))/0.96 var(--face, var(--caprasimo)),
     serif;
 }
 .bright .list li {
@@ -650,14 +777,14 @@ br.narrow {
 .roadside .facts {
   gap: 1.6cqw;
   padding: clamp(26px, 3cqw, 48px) 4.4cqw;
-  border-top: 8px dashed #ffcf5c;
-  border-image: repeating-linear-gradient(90deg, #ffcf5c 0 70px, transparent 70px 120px) 8;
+  border-top: 8px dashed var(--glow);
+  border-image: repeating-linear-gradient(90deg, var(--glow) 0 70px, transparent 70px 120px) 8;
 }
 .roadside .facts div {
-  border: 8px solid #0b6248;
+  border: 8px solid var(--road);
   border-radius: 16px;
   padding: 0.9em 1.2em 1em;
-  background: #0b6248;
+  background: var(--road);
   outline: 3px solid #fff6dc;
   outline-offset: -8px;
 }
@@ -673,7 +800,7 @@ br.narrow {
 }
 .roadside .list h2,
 .roadside .close h2 {
-  font: 800 clamp(48px, 6.4cqw, 100px)/0.95 var(--letters);
+  font: 800 min(clamp(48px, 6.4cqw, 100px), var(--column) / var(--long, 1))/0.95 var(--face, var(--letters));
   text-transform: uppercase;
 }
 .roadside .list ul {
@@ -690,11 +817,11 @@ br.narrow {
   text-transform: uppercase;
 }
 .roadside .list strong {
-  color: #ffcf5c;
+  color: var(--glow);
   font-weight: 700;
 }
 .roadside .close {
-  background: #16294a;
+  background: var(--late);
 }
 
 /* Narrow windows: the name above, the picture under it */
@@ -710,7 +837,7 @@ br.narrow {
     display: none;
   }
   .name span {
-    font-size: calc(var(--narrow) * 100cqh);
+    font-size: calc(var(--narrow) * 100cqh * min(var(--loud), 1));
   }
   br.wide {
     display: none;
@@ -794,6 +921,7 @@ br.narrow {
   }
   .list,
   .close {
+    --column: 86cqw;
     padding-inline: 20px;
   }
   .look .facts {

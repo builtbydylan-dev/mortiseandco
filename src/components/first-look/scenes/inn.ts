@@ -342,10 +342,10 @@ const inn: MakeScene = ({ name, font }) => {
     },
     draw(pen) {
       const { w, h } = room;
-      pen.fillStyle = "#17857f";
+      pen.fillStyle = "#13766f";
       pen.fillRect(0, 0, w, h);
       // Stripes, like an old suitcase
-      pen.fillStyle = "#1b9089";
+      pen.fillStyle = "#167f78";
       const gap = Math.min(w, h) * 0.075;
       for (let x = 0; x < w; x += gap) pen.fillRect(x, 0, gap * 0.5, h);
 

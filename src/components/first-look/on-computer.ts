@@ -10,6 +10,7 @@ import { drawLooks } from "./pictures";
 import { samples } from "./samples";
 import { cast, createHand, roomFor } from "./scenes/actor";
 import { sheet } from "./scenes/kit";
+import { asDrawn } from "./tune";
 
 /*
  * A visitor's own website, for the computer on the homepage. Loaded when somebody uses the name box there, so
@@ -29,7 +30,7 @@ export function websiteFor(name: string, likely?: KindId) {
 export const sampleFor = (kind: KindId) => make(samples[kind].name, kind, lookIds.slice(0, 1), samples[kind].short);
 
 function make(name: string, kind: KindId, looks: LookId[], sample?: string) {
-  const view: FirstLook = { name, kind, picked: false, look: looks[0], ours: !!sample };
+  const view: FirstLook = { name, kind, picked: false, look: looks[0], ours: !!sample, tune: asDrawn };
   const reel: Reel = {
     brisk: !!sample,
     startup: [

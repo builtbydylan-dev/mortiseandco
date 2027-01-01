@@ -1,9 +1,8 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import styles from "./below.module.css";
 import { buildings } from "./buildings";
-import { readable } from "./contrast";
 import { designs } from "./designs";
-import { letterWidth } from "./faces";
+import { longest, type FaceId } from "./faces";
 import type { KindId, Words } from "./kinds";
 import { rounds } from "./rounds";
 
@@ -67,26 +66,18 @@ export function Facts({ words }: { words: Words }) {
   );
 }
 
-/** How wide the longest word is, in ems, so large letters can make room for it. */
-function longest(text: string, kind: KindId) {
-  const most = Math.max(...text.split(/[\s-]+/).map((word) => word.length));
-  return { "--long": +(most * letterWidth(designs[kind].face)).toFixed(2) } as CSSProperties;
-}
-
 /** One list, put up in one of four ways. */
-export function Board({ kind, words }: { kind: KindId; words: Words }) {
-  const { board, colors } = designs[kind];
-  // The posters use every pair of colors there is, and one that isn't a pair yet.
-  const pair = { "--on-back": readable(colors["--back"], colors["--paper"], colors["--paper-ink"]) } as CSSProperties;
+export function Board({ kind, words, face }: { kind: KindId; words: Words; face: FaceId }) {
+  const { board } = designs[kind];
   return (
-    <section className={`${styles.board} ${styles[board]}`} style={pair}>
+    <section className={`${styles.board} ${styles[board]}`}>
       <Thing kind={kind} className={styles.thing} />
       <div className={styles.sheet}>
-        <h2>{words.list.title}</h2>
+        <h2 style={longest(words.list.title, face)}>{words.list.title}</h2>
         <ul>
           {words.list.rows.map(([title, detail]) => (
             <li key={title}>
-              <strong style={longest(title, kind)}>{title}</strong>
+              <strong style={longest(title, face)}>{title}</strong>
               <span data-price={/\$|^Free$/.test(detail) || undefined}>{detail}</span>
               {board === "tiles" && <Thing kind={kind} />}
             </li>
@@ -97,14 +88,14 @@ export function Board({ kind, words }: { kind: KindId; words: Words }) {
   );
 }
 
-export function Street({ name, kind, children }: { name: string; kind: KindId; children: ReactNode }) {
+type StreetProps = { name: string; kind: KindId; face: FaceId; children: ReactNode };
+
+export function Street({ name, kind, face, children }: StreetProps) {
   const Building = buildings[kind];
-  const { colors } = designs[kind];
-  const ink = readable(colors["--street"], colors["--paper"], colors["--paper-ink"]);
   return (
-    <section className={styles.street} style={{ "--ink": ink } as CSSProperties}>
+    <section className={styles.street}>
       <div>
-        <h2 dir="auto" style={longest(name, kind)}>
+        <h2 dir="auto" style={longest(name, face)}>
           {name}
         </h2>
         <p>
@@ -116,7 +107,7 @@ export function Street({ name, kind, children }: { name: string; kind: KindId; c
       </div>
       <svg viewBox="-66 0 726 460" aria-hidden="true">
         <circle className={styles.sun} cx="372" cy="246" r="236" />
-        <path d="M-4000 420h9000v900h-9000z" fill="var(--paper-ink)" />
+        <path d="M-4000 420h9000v900h-9000z" fill="var(--ground)" />
         <g transform="translate(118 100) scale(1.455)">
           <Building />
         </g>

@@ -18,7 +18,7 @@ Open http://localhost:3000. Without a Resend key, contact form submissions are p
 | Page | What's on it |
 | --- | --- |
 | `/` | The homepage: a 3D computer that flips through our work, and puts up a website with the visitor's name on it when they type one. Then a quick tour of everything below |
-| `/first-look` | That website in full size: a moving design drawn for that kind of place and three more looks to flip through, and a form for anyone who wants to keep it (see "First looks" below). Kept out of search results and the sitemap |
+| `/first-look` | That website in full size: a moving design drawn for that kind of place and three more looks to flip through, a desk to make it their own on, and a form for anyone who wants to keep it (see "First looks" below). Kept out of search results and the sitemap |
 | `/services` | An adding machine that works out what a project starts at, then services and prices, who we build for, the extras, how it works and pricing questions |
 | `/work` | The projects as books on a turning shelf, then side by side, with a page for each one at `/work/<slug>` (the goal, what we built, the phone view) |
 | `/process` | A whole project on one board, showing who does what, and what we'll need from the client as a list to tick off |
@@ -75,6 +75,8 @@ The blank book at the end of the shelf is `yours`, in the same file.
 
 There are 34 kinds of place, and each has four looks. The first is a design of its own, a picture that moves and that people can play with: stained glass that lights up the floor, a pizza to spin, a barber's clippers. The other three (`sunrise`, `bright` and `roadside`) are the same for everyone, with their own colors, building and giant round thing for each kind.
 
+**Make it yours** brings up a desk from the bar. On it they set how much goes on (from calm to wild), pick another color or one of their own, other letters, and switch the lights off. "Surprise me" does all of it at once. It works on every design, and what they made of it is in the address and in the message that **Keep it** sends you.
+
 People who don't want to type can pick one of the round things that roll by under the name box. That puts up a place we made up (`samples.ts`), which asks for their name instead of offering to keep it (its address ends in `&sample=1`).
 
 You can also make one for somebody and send them the link. Only the name is needed:
@@ -85,6 +87,7 @@ https://www.mortiseandco.com/first-look?name=Cedar+Hollow+Church&kind=church&loo
 
 - `kind` is one of: `church`, `youth`, `nonprofit`, `school`, `restaurant`, `pizza`, `coffee`, `bakery`, `bar`, `farm`, `builder`, `plumbing`, `electric`, `heating`, `lawn`, `cleaning`, `handy`, `auto`, `salon`, `barber`, `nails`, `gym`, `dentist`, `health`, `shop`, `flowers`, `pets`, `photo`, `events`, `inn`, `realty`, `office`, `startup` or `other`. Without it, we go by the name.
 - `look` is `sunrise`, `bright` or `roadside`. Without it, they see the design of its own.
+- `energy` is `calm`, `easy`, `loud` or `wild`. `color` is `pine`, `lake`, `brick`, `marigold`, `plum`, `ink` or any other color by its number without the #, such as `7a8b2f`. `letters` is `classic`, `friendly`, `tall`, `sturdy`, `fancy`, `modern` or `showy`. And `lights=off` turns the lights off. Without them, everything is as it was drawn. The easiest way is to set it on the desk and copy the address.
 - `&keep` at the end opens the form right away.
 
 Everything is in `src/components/first-look/`:
@@ -92,10 +95,11 @@ Everything is in `src/components/first-look/`:
 - **`kinds.ts`** has the stand-in words for each kind of place, and **`guess.ts`** the words in a name that give the kind away ("chapel", "plumbing"). Add to those when the wrong picture comes up.
 - **`designs.ts`** has the design for each kind: its lettering, its colors, and its file in `scenes/`, which draws the picture. What those are drawn with is in `scenes/kit.ts`. The rest of that page is `below.tsx`.
 - **`looks.ts`** has the three shared looks, and `colors.ts` their colors. How they're laid out is in `look.tsx` and `look.module.css`, and their drawings in `scenes.tsx`, `buildings.tsx` and `rounds.tsx`.
+- **`tune.ts`** has what can be set on the desk (`desk.tsx`), and the words for it in the address. `paint.ts` mixes the colors: it moves every color of a design over to the chosen one, and keeps how light or dark each one was. `dressed.ts` does that for a whole page and makes sure its words stay easy to read. `scenes/mood.ts` has the rest: how fast a picture moves, how crooked it hangs, and its lights.
 - **`fit.ts`** makes a name fit, from "Joy" to "First Presbyterian Church of Northeast Ohio" (`name.ts` tidies it up first).
 - **`viewer.tsx`** is the page around it, with the bar, and **`keep.tsx`** is the form. Its prices come from `services.ts`.
 
-To add a kind of place, start in `kinds.ts`. The type checker (`npx tsc --noEmit`) then points out everything else it needs, and after that it needs its pictures, as described next. Visitors who prefer less motion see one still picture of its design. If that takes a while to finish, or if the hand holds something that could be in front of the name, give it `busy` and `rest` (see `Scene` in `scenes/kit.ts`).
+To add a kind of place, start in `kinds.ts`. The type checker (`npx tsc --noEmit`) then points out everything else it needs, and after that it needs its pictures, as described next. Visitors who prefer less motion see one still picture of its design. If that takes a while to finish, or if the hand holds something that could be in front of the name, give it `busy` and `rest` (see `Scene` in `scenes/kit.ts`). In `designs.ts`, `hues` says which of its colors are the ones that change when somebody paints it. What should keep its own color, like a face or a pizza, goes inside `natural` when it's drawn.
 
 The computer draws the moving designs live. For the other three it has pictures, in `public/looks/`, and puts the name on top. The round things people pick from are in one picture there too. After changing how a shared look or a round thing is drawn, its words or its colors, take them again (the top of the script says how to take only some):
 

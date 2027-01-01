@@ -91,7 +91,7 @@ const coffee: MakeScene = ({ name, font }) => {
       fluid = createFluid(Math.ceil(w / cell) + 1, Math.ceil(h / cell) + 1);
 
       const [written, on] = sheet(w, h);
-      const box = { ...free, y: free.y + free.h * 0.02, h: free.h * 0.96 };
+      const box = { ...free, y: free.y + free.h * 0.02, h: free.h * 0.93 };
       const lettering = set(on, name, { font, box, lines: narrow ? 5 : 3, leading: 0.94, largest: h * 0.42 });
       // A thin line around the letters, so the soft edge doesn't eat into them
       on.lineJoin = "round";
@@ -100,7 +100,7 @@ const coffee: MakeScene = ({ name, font }) => {
       write(on, lettering, "stroke");
       foam = levels(soften(written, size, Math.max(1, lettering.size * size * 0.009)), FOAM);
       brew = levels(pourCoffee(w, h), BREW);
-      shades ??= mixShades();
+      shades = mixShades();
       bubbles = Array.from({ length: 40 }, () => ({
         x: roll() * w,
         y: roll() < 0.5 ? roll() * h * 0.14 : h - roll() * h * 0.16,
@@ -114,7 +114,7 @@ const coffee: MakeScene = ({ name, font }) => {
         [0, "rgba(38,17,7,.7)"],
         [free.y / h, "rgba(38,17,7,.5)"],
         [Math.min(0.4, (free.y * 1.7) / h), clear],
-        [Math.max(0.5, room.words.y / h - 0.13), clear],
+        [Math.max(0.5, room.words.y / h - 0.08), clear],
         [Math.min(1, room.words.y / h - 0.01), dark],
         [1, "rgba(38,17,7,.95)"],
       ]);

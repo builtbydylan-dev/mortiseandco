@@ -22,6 +22,17 @@
   display: flex;
   width: max-content;
 }
+[data-energy="0"] .track,
+[data-energy="0"] .track svg {
+  animation-play-state: paused;
+}
+[data-energy="4"] .banner {
+  position: relative;
+  z-index: 2;
+  margin: -0.9cqw 0 1cqw;
+  rotate: -1.3deg;
+  scale: 1.04;
+}
 .track span {
   display: flex;
   align-items: center;
@@ -38,10 +49,10 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .track {
-    animation: run 44s linear infinite;
+    animation: run calc(44s / var(--pace)) linear infinite;
   }
   .track svg {
-    animation: turn 12s linear infinite;
+    animation: turn calc(12s / var(--pace)) linear infinite;
   }
 }
 @keyframes run {
@@ -86,7 +97,7 @@
 }
 .board h2 {
   font:
-    400 clamp(42px, 6.4cqw, 104px)/1 var(--face),
+    400 calc(clamp(42px, 6.4cqw, 104px) * var(--loud))/1 var(--face),
     sans-serif;
   text-wrap: balance;
 }
@@ -107,6 +118,13 @@
   right: 5cqw;
   width: 22cqw;
   pointer-events: none;
+}
+/* It has colors of its own. They calm down with the page. */
+[data-energy="0"] .thing {
+  filter: saturate(0.6);
+}
+[data-energy="1"] .thing {
+  filter: saturate(0.8);
 }
 .tiles .sheet > h2,
 .steps .sheet > h2 {
@@ -149,7 +167,7 @@
   background: var(--paper);
   outline: 2px solid var(--paper-ink);
   outline-offset: -14px;
-  rotate: 1.2deg;
+  rotate: calc(1.2deg * var(--tilt));
 }
 .menu h2 {
   text-align: center;
@@ -216,7 +234,7 @@
   padding: 1.7cqw 1.6cqw 11cqw;
   background: var(--tile);
   color: var(--on-tile);
-  rotate: -1.6deg;
+  rotate: calc(-1.6deg * var(--tilt));
   transition:
     rotate 0.3s,
     translate 0.3s;
@@ -224,20 +242,20 @@
 .tiles li:nth-child(2) {
   --tile: var(--paper-ink);
   --on-tile: var(--paper);
-  rotate: 1.3deg;
-  translate: 0 1.1cqw;
+  rotate: calc(1.3deg * var(--tilt));
+  translate: 0 calc(1.1cqw * var(--tilt));
 }
 .tiles li:nth-child(3) {
   --tile: var(--back);
   --on-tile: var(--on-back);
-  rotate: -0.7deg;
-  translate: 0 -0.5cqw;
+  rotate: calc(-0.7deg * var(--tilt));
+  translate: 0 calc(-0.5cqw * var(--tilt));
 }
 .tiles li:nth-child(4) {
   --tile: var(--button);
   --on-tile: var(--on-button);
-  rotate: 1.9deg;
-  translate: 0 0.8cqw;
+  rotate: calc(1.9deg * var(--tilt));
+  translate: 0 calc(0.8cqw * var(--tilt));
 }
 .tiles li:hover {
   rotate: 0deg;
@@ -391,6 +409,8 @@
   align-items: end;
   overflow: clip;
   padding: clamp(56px, 7cqw, 116px) 4.4cqw 0;
+  /* one of this design's own colors that reads well on this one */
+  --ink: var(--on-street);
   background: var(--street);
   color: var(--ink);
 }
@@ -423,12 +443,26 @@
   --h2: #6fae62;
   --h3: #3f8250;
   --sky4: var(--band);
+  --ground: var(--paper-ink);
   z-index: -1;
   width: 100%;
   overflow: visible;
 }
 .sun {
   fill: color-mix(in srgb, var(--street) 62%, #fffaf0);
+}
+/* With the lights off, they're on in here. */
+[data-dark] .street > svg {
+  --wall: #2b4469;
+  --shade: #223858;
+  --roof: #0b1526;
+  --glass: #ffd27a;
+  --h2: #2c5a4a;
+  --h3: #1c4038;
+  --ground: #0b1324;
+}
+[data-dark] .sun {
+  fill: #f3e9cf;
 }
 .plates {
   font:
@@ -452,7 +486,7 @@
     width: 38cqw;
   }
   .board h2 {
-    font-size: clamp(42px, 13cqw, 84px);
+    font-size: calc(min(clamp(42px, 13cqw, 84px), 86cqw / var(--long)) * min(var(--loud), 1.04));
   }
   .tiles .sheet > h2,
   .steps .sheet > h2 {
@@ -549,7 +583,7 @@
     padding: 14px 0 18px;
   }
   .rows strong {
-    font-size: clamp(34px, 10.4cqw, 70px);
+    font-size: min(clamp(34px, 10.4cqw, 70px), 88cqw / var(--long));
   }
 
   .tiles strong {

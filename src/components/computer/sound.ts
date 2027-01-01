@@ -43,7 +43,8 @@ export function onSoundChange(listener: () => void) {
 
 const PITCH = { left: 494, right: 740, enter: 330 };
 
-export function playSound(sound: Sound) {
+/** Plays a key: one of the computer's, or any other at its own pitch (in hertz). */
+export function playSound(sound: Sound | number) {
   if (!soundIsOn()) return;
   try {
     audio ??= new AudioContext();
@@ -62,7 +63,10 @@ export function playSound(sound: Sound) {
     clack.start(t);
 
     // The blip: higher for →, lower for ←, and falling away for Enter.
-    const blip = new OscillatorNode(audio, { type: "square", frequency: PITCH[sound] });
+    const blip = new OscillatorNode(audio, {
+      type: "square",
+      frequency: typeof sound === "number" ? sound : PITCH[sound],
+    });
     const volume = new GainNode(audio, { gain: 0 });
     if (sound === "enter") {
       blip.frequency.setValueAtTime(PITCH.enter, t + 0.02);

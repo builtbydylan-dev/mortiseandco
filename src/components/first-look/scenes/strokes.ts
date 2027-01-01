@@ -53,9 +53,6 @@ const GLYPHS: Record<string, [width: number, d: string]> = {
   "+": [4.4, "M0 5H4.4M2.2 2.8V7.2"],
   "!": [0, "M0 0V6.6M0 9.9V10"],
 };
-/** Between two letters, and between two words. */
-const [GAP, SPACE] = [3.7, 4.2];
-
 export type Stroked = {
   /** Its line, or nothing for a letter that has to be written in an ordinary face. */
   d?: string;
@@ -67,19 +64,19 @@ export type Stroked = {
 const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toUpperCase();
 
 /** Lays out a line of letters. Its width runs from the middle of the first upright to the middle of the last. */
-export function strokes(text: string) {
+export function strokes(text: string, gap: number) {
   const all: Stroked[] = [];
   let x = 0;
   for (const letter of plain(text)) {
     if (letter === " ") {
-      x += SPACE;
+      x += gap + 0.5;
       continue;
     }
     const [w, d] = GLYPHS[letter] ?? [6];
     all.push({ text: letter, d, x, w });
-    x += w + GAP;
+    x += w + gap;
   }
-  return { letters: all, width: Math.max(1, x - GAP) };
+  return { letters: all, width: Math.max(1, x - gap) };
 }
 
 /** The lowest point of a letter's line, which a pipe from below can join. */

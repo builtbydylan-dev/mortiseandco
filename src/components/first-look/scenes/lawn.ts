@@ -4,6 +4,7 @@ import {
   blend,
   dice,
   disc,
+  natural,
   put,
   roundRect,
   set,
@@ -40,7 +41,9 @@ const lawn: MakeScene = ({ name, font }) => {
   let clippings: { x: number; y: number; vx: number; vy: number; age: number; turn: number }[] = [];
 
   /** A square of grass that repeats: blades in a few greens, longer or shorter. */
-  function turf(base: string, tones: string[], tall: number) {
+  const turf = (base: string, tones: string[], tall: number) => natural(() => grass(base, tones, tall));
+
+  function grass(base: string, tones: string[], tall: number) {
     const side = 420;
     const [canvas, pen] = sheet(side, side, room.scale);
     pen.fillStyle = base;
@@ -82,7 +85,7 @@ const lawn: MakeScene = ({ name, font }) => {
     short = cut;
     cover(pen, turf("#4fa53b", ["#5cb347", "#479a36", "#66bb4e"], 6));
     // Stripes, from going up and down
-    pen.fillStyle = "rgba(190,240,120,.17)";
+    natural(() => (pen.fillStyle = "rgba(190,240,120,.17)"));
     for (let x = 0; x < w; x += deck * 1.8) pen.fillRect(x, 0, deck * 0.9, h);
     // The name is cut shorter still, so it's lighter, and the grass around it throws a shadow in.
     const [light, on] = sheet(w, h, scale);
@@ -93,7 +96,7 @@ const lawn: MakeScene = ({ name, font }) => {
     on.drawImage(mask, 0, 0, w, h);
     on.globalCompositeOperation = "source-atop";
     const [shade, dark] = sheet(w, h, scale);
-    dark.fillStyle = "#2f7a2b";
+    natural(() => (dark.fillStyle = "#2f7a2b"));
     dark.fillRect(box.x - size, box.y - size, box.w + size * 2, box.h + size * 2);
     dark.globalCompositeOperation = "destination-out";
     write(dark, letters, "fill", size * 0.018, size * 0.03);
@@ -194,7 +197,7 @@ const lawn: MakeScene = ({ name, font }) => {
       pen.drawImage(left, 0, 0, w, h);
       pen.lineCap = "round";
       pen.lineWidth = 2.4;
-      pen.strokeStyle = "#a6d957";
+      natural(() => (pen.strokeStyle = "#a6d957"));
       pen.beginPath();
       for (const { x, y, turn, age } of clippings) {
         const far = 5 * (1 - age);
@@ -207,7 +210,8 @@ const lawn: MakeScene = ({ name, font }) => {
         [free.y + h * 0.02, 0],
         [words.y - h * 0.1, words.y + h * 0.03],
       ]) {
-        pen.fillStyle = blend(pen.createLinearGradient(0, from, 0, to), ["rgba(10,46,22,0)", "rgba(10,46,22,.8)"]);
+        const down = pen.createLinearGradient(0, from, 0, to);
+        pen.fillStyle = natural(() => blend(down, ["rgba(10,46,22,0)", "rgba(10,46,22,.8)"]));
         pen.fillRect(0, Math.min(from, to), w, from > to ? from : h);
       }
       put(pen, mower.x, mower.y, () => drawMower(pen), {
@@ -286,8 +290,10 @@ const lawn: MakeScene = ({ name, font }) => {
     pen.beginPath();
     pen.ellipse(-31, 0, 14, 28, 0, 0, TAU);
     pen.fill();
-    disc(pen, 0, -12, 5, "#b9774a");
-    disc(pen, 0, 12, 5, "#b9774a");
+    natural(() => {
+      disc(pen, 0, -12, 5, "#b9774a");
+      disc(pen, 0, 12, 5, "#b9774a");
+    });
     pen.fillStyle = "#e9dfc9";
     pen.beginPath();
     pen.ellipse(-14, 0, 11, 13, 0, 0, TAU);

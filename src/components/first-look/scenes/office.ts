@@ -1,5 +1,5 @@
 import { clamp } from "@/lib/ease";
-import { dice, put, set, sheet, Spring, write, type Lettering, type MakeScene, type Pen, type Room } from "./kit";
+import { dice, dyed, put, set, sheet, Spring, write, type Lettering, type MakeScene, type Pen, type Room } from "./kit";
 
 /*
  * A name cut into stone. The light is where the hand is, so the letters turn as you go around them. Every dot of
@@ -17,6 +17,8 @@ const office: MakeScene = ({ name, font }) => {
   let on: Pen;
   let image: ImageData;
   let pixels: Uint32Array;
+  /** What color the stone is where the light falls straight on it. */
+  let color = [0, 0, 0];
   /** Which way each dot faces, how light the stone is there, and whether gold leaf goes in it. */
   let across: Float32Array;
   let down: Float32Array;
@@ -96,6 +98,7 @@ const office: MakeScene = ({ name, font }) => {
     const [lx, ly] = [lamp.x.at * small, lamp.y.at * small];
     const lz = Math.min(width, height) * 0.42;
     const front = gold * (width * 1.3);
+    const [red, green, blue] = color;
     for (let y = 0; y < height; y++) {
       const dy = ly - y;
       for (let x = 0; x < width; x++) {
@@ -110,9 +113,9 @@ const office: MakeScene = ({ name, font }) => {
         const fall = 0.62 + 0.52 * lz * near;
         const cut = deep[at];
         const shade = (0.44 + 0.72 * bright * fall) * tone[at] * (1 - cut * 0.34);
-        let r = 240 * shade;
-        let g = 232 * shade;
-        let b = 217 * shade;
+        let r = red * shade;
+        let g = green * shade;
+        let b = blue * shade;
         if (cut > 0.04 && x < front) {
           const much = Math.min(1, cut * 6) * Math.min(1, (front - x) / 60);
           const shine = bright ** 14 * 150;
@@ -134,6 +137,8 @@ const office: MakeScene = ({ name, font }) => {
       [stone, on] = sheet(w, h, small);
       image = on.createImageData(stone.width, stone.height);
       pixels = new Uint32Array(image.data.buffer);
+      const hex = parseInt(dyed("#f0e8d9", "#507c69").slice(1), 16);
+      color = [hex >> 16, (hex >> 8) & 255, hex & 255];
       const count = stone.width * stone.height;
       [across, down, tone, deep] = [0, 0, 0, 0].map(() => new Float32Array(count));
       const box = { ...free, y: free.y + free.h * 0.06, h: free.h * 0.84 };

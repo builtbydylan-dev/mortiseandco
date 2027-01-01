@@ -19,12 +19,12 @@ const health: MakeScene = ({ name, font }) => {
   return {
     fit(next) {
       room = next;
-      const { free, narrow, w, h } = room;
+      const { free, narrow, h } = room;
       const [, pen] = sheet(1, 1);
       const box = {
-        x: w * (narrow ? 0.07 : 0.14),
+        x: free.x + free.w * (narrow ? 0.02 : 0.105),
         y: free.y + free.h * 0.1,
-        w: w * (narrow ? 0.86 : 0.72),
+        w: free.w * (narrow ? 0.96 : 0.79),
         h: free.h * 0.78,
       };
       letters = set(pen, name, { font, box, lines: narrow ? 4 : 3, leading: 0.92, largest: h * 0.27 });

@@ -2,11 +2,13 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { flushSync } from "react-dom";
 import { usd } from "@/lib/money";
 import type { Rates } from "@/lib/rates";
 import { NavLink } from "../nav-link";
-import { ArrowRight, buttonClass, LogoMark, Pencil } from "../ui";
+import { ArrowRight, buttonClass, LogoMark } from "../ui";
 import { firstLookPath, firstLookTitle, readFirstLook, type FirstLook } from "./address";
+import { Desk } from "./desk";
 import { faceVariables } from "./faces";
 import { lookFonts } from "./fonts";
 import { Keep } from "./keep";
@@ -56,6 +58,10 @@ function Preview({
   /** On a phone, what this is comes up above the bar for a moment, and then makes room. */
   const [telling, setTelling] = useState(false);
   const [keeping, setKeeping] = useState(wanted);
+  /** The desk is up, where they make it their own. */
+  const [tuning, setTuning] = useState(false);
+  const site = useRef<HTMLDivElement>(null);
+  const tuneKey = useRef<HTMLButtonElement>(null);
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const nameWindow = useRef<HTMLDialogElement>(null);
   const nameBox = useRef<HTMLInputElement>(null);
@@ -121,7 +127,20 @@ function Preview({
     window.scrollTo({ top: 0, behavior: "instant" });
   };
 
+  const turnUp = (up: boolean) => {
+    // The top of the website gets shorter to make room for the desk. Whoever is further down shouldn't notice.
+    const end = () => site.current!.getBoundingClientRect().bottom;
+    const was = end();
+    flushSync(() => setTuning(up));
+    if (window.scrollY > window.innerHeight / 2) window.scrollBy({ top: end() - was, behavior: "instant" });
+  };
+
   const onKeyDown = useEffectEvent((e: KeyboardEvent) => {
+    if (e.key === "Escape" && tuning && !(e.target instanceof Element && e.target.closest("dialog"))) {
+      turnUp(false);
+      tuneKey.current?.focus();
+      return;
+    }
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
     if (e.target instanceof Element && e.target.closest("input, textarea, select, dialog")) return;
     e.preventDefault();
@@ -185,8 +204,9 @@ function Preview({
   };
 
   return (
-    <div className={`${lookFonts} ${faceVariables} ${styles.page}`}>
+    <div className={`${lookFonts} ${faceVariables} ${styles.page}`} data-tuning={tuning ? "" : undefined}>
       <div
+        ref={site}
         className={styles.site}
         data-look-page="" // for scripts/looks.mjs
         onPointerDown={(e) => (swipe.current = e.isPrimary ? { x: e.clientX, y: e.clientY } : null)}
@@ -208,6 +228,7 @@ function Preview({
                   name={name}
                   kind={view.kind}
                   look={look}
+                  tune={view.tune}
                   entering={fresh.includes(look)}
                   onPress={(label) => setSaid(`On your real site, “${label}” will work.`)}
                 />
@@ -233,7 +254,7 @@ function Preview({
         <NavLink href="/" className={styles.home} aria-label="Mortise & Co. homepage">
           <LogoMark tone="dark" className="size-8" />
         </NavLink>
-        <p role="status" className={styles.note} data-quiet={said || telling ? undefined : ""}>
+        <p role="status" className={styles.note} data-quiet={said || (telling && !tuning) ? undefined : ""}>
           {said || "A first look by Mortise & Co., with stand-in words and pictures."}
         </p>
         <div className={styles.flip}>
@@ -248,12 +269,34 @@ function Preview({
             <ArrowRight className="size-5" />
           </button>
         </div>
+        <button
+          ref={tuneKey}
+          type="button"
+          className={styles.yours}
+          aria-expanded={tuning}
+          aria-controls="desk"
+          onClick={() => turnUp(!tuning)}
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M4 2v16M10 2v16M16 2v16" />
+            <path d="M1.5 0h5M7.5 0h5M13.5 0h5" />
+          </svg>
+          Make it yours
+        </button>
+        <Desk
+          open={tuning}
+          name={name}
+          kind={view.kind}
+          look={view.look}
+          tune={view.tune}
+          onTune={(tune) => setView((v) => ({ ...v, tune }))}
+          onName={change}
+        />
         <div className={styles.more}>
           <button type="button" className={styles.small} onClick={change}>
-            <Pencil className="size-5" />
-            <span>Change the name or design</span>
+            Change the name or design
           </button>
-          <button type="button" onClick={share} className={`${styles.small} ${styles.wide}`}>
+          <button type="button" onClick={share} className={styles.small}>
             Send it to someone
           </button>
         </div>
@@ -266,7 +309,7 @@ function Preview({
         ) : (
           <button type="button" className={buttonClass("light", styles.keep)} onClick={() => setKeeping(true)}>
             <span>
-              Keep it<span className={styles.from}>, from {usd(rates.onePage)}</span>
+              Keep it, <span className={styles.from}>from {usd(rates.onePage)}</span>
             </span>
           </button>
         )}

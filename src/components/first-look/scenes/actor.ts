@@ -1,15 +1,56 @@
 import { loadFonts } from "@/lib/canvas";
 import type { Design } from "../designs";
-import { fontOf } from "../faces";
-import type { Beat, Box, Point, Room, Scene } from "./kit";
+import { fontOf, type FaceId } from "../faces";
+import { dyeFor, type Dye } from "../paint";
+import { asDrawn, lettersOf, type Tune } from "../tune";
+import { dip, wearing, type Beat, type Box, type Point, type Room, type Scene } from "./kit";
 
 /* What a design needs wherever it runs: its code and letters, the room it has, and a hand to follow. */
 
+export type Actor = Scene & {
+  /** Dresses it the way somebody set it. It needs to be fitted again after that. */
+  dress(tune: Tune): Promise<void>;
+};
+
 /** Fetches a design and its letters, and gives it the name. */
-export async function cast({ face, more = [], load }: Design, name: string): Promise<Scene> {
-  const letters = [face, ...more].map((id) => fontOf(id, 100));
-  const [{ default: make }] = await Promise.all([load(), loadFonts(letters)]);
-  return make({ name, font: (size, id = face) => fontOf(id, size) });
+export async function cast(design: Design, name: string, tune = asDrawn): Promise<Actor> {
+  const { face, more = [], load } = design;
+  let picked: Tune["letters"];
+  let letters: FaceId | undefined;
+  let dye: Dye | undefined;
+
+  async function dress(next: Tune) {
+    const wanted = lettersOf(next, face);
+    if (wanted) await loadFonts([fontOf(wanted, 100)]);
+    picked = next.letters;
+    letters = wanted;
+    dye = dyeFor(next, design.hues);
+  }
+
+  const [{ default: make }] = await Promise.all([
+    load(),
+    loadFonts([face, ...more].map((id) => fontOf(id, 100))),
+    dress(tune),
+  ]);
+  const scene = make({
+    name,
+    font: (size, id = face) => fontOf(letters && (id === face || design.mixed) ? letters : id, size),
+    letters: () => picked,
+  });
+  /** A design doesn't know what it's wearing. */
+  const worn = <A extends unknown[], R>(work: (...args: A) => R) =>
+    ((...args: A) => wearing(dye, () => work(...args))) as (...args: A) => R;
+  return {
+    dress,
+    fit: worn(scene.fit),
+    step: worn(scene.step),
+    draw: worn((pen) => scene.draw(dye ? dip(pen) : pen)),
+    tap: scene.tap && worn(scene.tap),
+    play: scene.play && worn(scene.play),
+    key: scene.key && worn(scene.key),
+    busy: scene.busy,
+    rest: scene.rest,
+  };
 }
 
 /** The room in a picture of this size, with a menu that ends at `menu` and the sentence and buttons at `words`. */
@@ -45,11 +86,11 @@ export function createHand({ free }: Room) {
     rest(at?: Point) {
       spot = at;
     },
-    /** Moves it all on by `dt` seconds. */
-    move(dt: number, { free }: Room) {
-      beat.dt = dt;
-      beat.now += dt;
-      hand.here = pointer.here || beat.now - pointer.left < PATIENCE;
+    /** Moves it all on by `dt` seconds. `pace` is how fast a design's own clock runs. Somebody's hand is as fast as it is. */
+    move(dt: number, { free }: Room, pace = 1) {
+      beat.dt = Math.min(0.05, dt * pace);
+      beat.now += beat.dt;
+      hand.here = pointer.here || beat.now - pointer.left < PATIENCE * pace;
       const t = beat.now * 0.62;
       const to = hand.here
         ? pointer

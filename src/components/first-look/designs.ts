@@ -1,5 +1,6 @@
 import type { FaceId } from "./faces";
 import type { KindId } from "./kinds";
+import type { Hues } from "./paint";
 import type { MakeScene } from "./scenes/kit";
 
 /*
@@ -12,6 +13,8 @@ export type Design = {
   /** What the name is set in, and what else the picture uses. */
   face: FaceId;
   more?: FaceId[];
+  /** The name is in all of those at once. */
+  mixed?: boolean;
   /** Where the sentence and the buttons go in a wide window: along the bottom, or in a column on one side or in the middle. */
   words: "row" | "left" | "middle";
   /** What the design's own button says to begin with. */
@@ -35,6 +38,10 @@ export type Design = {
     /** The building's door and trim, where the band's color won't do. */
     "--front"?: string;
   };
+  /** What its colors do, for somebody who'd like others (see paint.ts). */
+  hues: Hues;
+  /** What the menu is in front of, where its words may have to change along with a coat of paint. */
+  over?: string;
   load: () => Promise<{ default: MakeScene }>;
 };
 
@@ -56,6 +63,7 @@ export const designs: Record<KindId, Design> = {
       "--band-ink": "#ffffff",
       "--street": "#ffcf1f",
     },
+    hues: { main: ["#1f49d6"], pop: ["#ffcf1f"], spark: ["#ff7a45"] },
     load: () => import("./scenes/church"),
   },
   bakery: {
@@ -75,6 +83,8 @@ export const designs: Record<KindId, Design> = {
       "--band-ink": "#4a1a10",
       "--street": "#9fdcd6",
     },
+    hues: { main: ["#ff86ab"], pop: ["#ffd15c"], spark: ["#8ed8c3"] },
+    over: "#ff86ab",
     load: () => import("./scenes/bakery"),
   },
   coffee: {
@@ -94,6 +104,7 @@ export const designs: Record<KindId, Design> = {
       "--band-ink": "#fff1d8",
       "--street": "#e8a15c",
     },
+    hues: { main: ["#8a5128"] },
     load: () => import("./scenes/coffee"),
   },
   pets: {
@@ -105,6 +116,7 @@ export const designs: Record<KindId, Design> = {
     colors: {
       "--back": "#1fb3a8",
       "--ink": "#fff4e0",
+      "--menu": "#062b29",
       "--button": "#ffd23f",
       "--on-button": "#2b1914",
       "--paper": "#fff8ec",
@@ -113,6 +125,8 @@ export const designs: Record<KindId, Design> = {
       "--band-ink": "#fff4e0",
       "--street": "#ffd23f",
     },
+    hues: { main: ["#1fb3a8"], pop: ["#ffd23f"], spark: ["#e5383b"] },
+    over: "#1fb3a8",
     load: () => import("./scenes/pets"),
   },
   health: {
@@ -132,6 +146,7 @@ export const designs: Record<KindId, Design> = {
       "--band-ink": "#f8efe2",
       "--street": "#e2997c",
     },
+    hues: { main: ["#24443a"], pop: ["#e2997c"] },
     load: () => import("./scenes/health"),
   },
   barber: {
@@ -151,6 +166,7 @@ export const designs: Record<KindId, Design> = {
       "--band-ink": "#fff8e8",
       "--street": "#d8262e",
     },
+    hues: { main: ["#ffc52e"], pop: ["#d8262e"], spark: ["#1f4fb0"] },
     load: () => import("./scenes/barber"),
   },
   bar: {
@@ -172,6 +188,7 @@ export const designs: Record<KindId, Design> = {
       "--street": "#f0a01f",
       "--front": "#a45f2a",
     },
+    hues: { main: ["#d98a1f"] },
     load: () => import("./scenes/bar"),
   },
   startup: {
@@ -191,6 +208,7 @@ export const designs: Record<KindId, Design> = {
       "--band-ink": "#ffffff",
       "--street": "#ff5a1f",
     },
+    hues: { main: ["#ff5a1f"] },
     load: () => import("./scenes/startup"),
   },
   flowers: {
@@ -210,6 +228,7 @@ export const designs: Record<KindId, Design> = {
       "--band-ink": "#ffffff",
       "--street": "#ffb0c5",
     },
+    hues: { main: ["#103b2e"], pop: ["#ffb0c5"], spark: ["#dc2a4a"] },
     load: () => import("./scenes/flowers"),
   },
   photo: {
@@ -230,6 +249,7 @@ export const designs: Record<KindId, Design> = {
       "--band-ink": "#fff0dc",
       "--street": "#f27f6c",
     },
+    hues: { main: ["#a8578f"], pop: ["#ffc27a"], spark: ["#f27f6c"] },
     load: () => import("./scenes/photo"),
   },
   gym: {
@@ -249,6 +269,7 @@ export const designs: Record<KindId, Design> = {
       "--band-ink": "#121316",
       "--street": "#e4312b",
     },
+    hues: { main: ["#d6ff3f"], pop: ["#e4312b"], spark: ["#2f57c9"] },
     load: () => import("./scenes/gym"),
   },
   electric: {
@@ -268,6 +289,7 @@ export const designs: Record<KindId, Design> = {
       "--band-ink": "#0d1a3a",
       "--street": "#2f57c9",
     },
+    hues: { main: ["#2f57c9"], pop: ["#ffb13d"] },
     load: () => import("./scenes/electric"),
   },
   plumbing: {
@@ -288,6 +310,7 @@ export const designs: Record<KindId, Design> = {
       "--band-ink": "#ffffff",
       "--street": "#ffcf1f",
     },
+    hues: { main: ["#2a92dd"], pop: ["#ffcf1f"], spark: ["#e2262e"] },
     load: () => import("./scenes/plumbing"),
   },
   lawn: {
@@ -307,6 +330,7 @@ export const designs: Record<KindId, Design> = {
       "--band-ink": "#12351c",
       "--street": "#9fdcf5",
     },
+    hues: { main: ["#226b32"], pop: ["#ffc21a"], spark: ["#e5322d"] },
     load: () => import("./scenes/lawn"),
   },
   cleaning: {
@@ -326,6 +350,7 @@ export const designs: Record<KindId, Design> = {
       "--band-ink": "#0b1f6b",
       "--street": "#ff5a36",
     },
+    hues: { main: ["#1238d6"], spark: ["#ff5a36"] },
     load: () => import("./scenes/cleaning"),
   },
   handy: {
@@ -345,6 +370,7 @@ export const designs: Record<KindId, Design> = {
       "--band-ink": "#ffc224",
       "--street": "#d2432b",
     },
+    hues: { main: ["#ffc224"], pop: ["#d2432b"], spark: ["#2f6fe0"] },
     load: () => import("./scenes/handy"),
   },
   restaurant: {
@@ -364,6 +390,7 @@ export const designs: Record<KindId, Design> = {
       "--band-ink": "#ffffff",
       "--street": "#ffc94d",
     },
+    hues: { main: ["#d92f22"], pop: ["#ffc94d"], spark: ["#173d2b"] },
     load: () => import("./scenes/restaurant"),
   },
   pizza: {
@@ -383,6 +410,7 @@ export const designs: Record<KindId, Design> = {
       "--band-ink": "#fff8ea",
       "--street": "#ffcb55",
     },
+    hues: { main: ["#0f5a36"], pop: ["#ffcb55"], spark: ["#cf3325"] },
     load: () => import("./scenes/pizza"),
   },
   school: {
@@ -402,12 +430,14 @@ export const designs: Record<KindId, Design> = {
       "--band-ink": "#ffffff",
       "--street": "#ffc21c",
     },
+    hues: { main: ["#1f69dc"], pop: ["#ffc21c"], spark: ["#e0302a"] },
     load: () => import("./scenes/school"),
   },
   youth: {
     label: "Cut and paste",
     face: "bowlby",
     more: ["anton", "shrikhand", "rozha", "archivo", "chango", "caveatBrush", "alfa", "bungee", "luckiest"],
+    mixed: true,
     words: "row",
     toy: "Shuffle it",
     board: "tiles",
@@ -422,6 +452,7 @@ export const designs: Record<KindId, Design> = {
       "--band-ink": "#16161c",
       "--street": "#2438ff",
     },
+    hues: { main: ["#2438ff"], pop: ["#ffe22e"], spark: ["#ff4fa3"] },
     load: () => import("./scenes/youth"),
   },
   nonprofit: {
@@ -442,6 +473,7 @@ export const designs: Record<KindId, Design> = {
       "--band-ink": "#0d3f47",
       "--street": "#9ad7cd",
     },
+    hues: { main: ["#ffcf33"], pop: ["#ee5a3c"], spark: ["#1f8a8a"] },
     load: () => import("./scenes/nonprofit"),
   },
   salon: {
@@ -462,6 +494,7 @@ export const designs: Record<KindId, Design> = {
       "--band-ink": "#fff3ea",
       "--street": "#f6b8a2",
     },
+    hues: { main: ["#b64f1a"], spark: ["#17343a"] },
     load: () => import("./scenes/salon"),
   },
   nails: {
@@ -481,6 +514,7 @@ export const designs: Record<KindId, Design> = {
       "--band-ink": "#ffffff",
       "--street": "#5b2ad0",
     },
+    hues: { main: ["#ff5fa8", "#e3062e"], spark: ["#5b2ad0"] },
     load: () => import("./scenes/nails"),
   },
   dentist: {
@@ -500,6 +534,7 @@ export const designs: Record<KindId, Design> = {
       "--band-ink": "#ffffff",
       "--street": "#2b5cf0",
     },
+    hues: { main: ["#8fe8cf"], pop: ["#e11d36"], spark: ["#2b5cf0"] },
     load: () => import("./scenes/dentist"),
   },
   shop: {
@@ -519,6 +554,7 @@ export const designs: Record<KindId, Design> = {
       "--band-ink": "#25124f",
       "--street": "#cdbdf5",
     },
+    hues: { main: ["#5b3fb0"], pop: ["#ffc52e"], spark: ["#e0447c"] },
     load: () => import("./scenes/shop"),
   },
   farm: {
@@ -539,6 +575,7 @@ export const designs: Record<KindId, Design> = {
       "--band-ink": "#fff6e0",
       "--street": "#f0b429",
     },
+    hues: { main: ["#c4281c"], pop: ["#f0b429"], spark: ["#2a5c2f"] },
     load: () => import("./scenes/farm"),
   },
   builder: {
@@ -558,6 +595,7 @@ export const designs: Record<KindId, Design> = {
       "--band-ink": "#ffffff",
       "--street": "#ffd21f",
     },
+    hues: { main: ["#1749c9"], pop: ["#ffd21f"], spark: ["#e8432e"] },
     load: () => import("./scenes/builder"),
   },
   auto: {
@@ -578,6 +616,7 @@ export const designs: Record<KindId, Design> = {
       "--band-ink": "#ffffff",
       "--street": "#ffcf33",
     },
+    hues: { main: ["#a9d8f0"], pop: ["#dc2d17"], spark: ["#ffcf33"] },
     load: () => import("./scenes/auto"),
   },
   heating: {
@@ -597,6 +636,7 @@ export const designs: Record<KindId, Design> = {
       "--band-ink": "#2a0d00",
       "--street": "#bfe3ff",
     },
+    hues: { main: ["#1c5ee0", "#ff6a14"] },
     load: () => import("./scenes/heating"),
   },
   realty: {
@@ -616,6 +656,7 @@ export const designs: Record<KindId, Design> = {
       "--band-ink": "#1c0f33",
       "--street": "#ffd257",
     },
+    hues: { main: ["#3a2466"], pop: ["#ffd257"], spark: ["#e8674a"] },
     load: () => import("./scenes/realty"),
   },
   office: {
@@ -636,6 +677,8 @@ export const designs: Record<KindId, Design> = {
       "--band-ink": "#f6efe0",
       "--street": "#c9a24a",
     },
+    hues: { main: ["#1c2a24"], pop: ["#c9a24a"] },
+    over: "#4a6b5c",
     load: () => import("./scenes/office"),
   },
   events: {
@@ -655,6 +698,8 @@ export const designs: Record<KindId, Design> = {
       "--band-ink": "#fff3d6",
       "--street": "#ffd35c",
     },
+    hues: { main: ["#b80d24"], pop: ["#ffd35c"], spark: ["#3a1670"] },
+    over: "#b80d24",
     load: () => import("./scenes/events"),
   },
   inn: {
@@ -665,7 +710,7 @@ export const designs: Record<KindId, Design> = {
     toy: "Turn it over",
     board: "tiles",
     colors: {
-      "--back": "#17857f",
+      "--back": "#13766f",
       "--ink": "#ffffff",
       "--button": "#ffc63b",
       "--on-button": "#3d0a12",
@@ -675,6 +720,7 @@ export const designs: Record<KindId, Design> = {
       "--band-ink": "#ffffff",
       "--street": "#ffc63b",
     },
+    hues: { main: ["#13766f"], pop: ["#ffc63b"], spark: ["#d3232f"] },
     load: () => import("./scenes/inn"),
   },
   other: {
@@ -694,6 +740,7 @@ export const designs: Record<KindId, Design> = {
       "--band-ink": "#fff3da",
       "--street": "#e6c06a",
     },
+    hues: { main: ["#0d4435"], pop: ["#e6c06a"], spark: ["#c93224"] },
     load: () => import("./scenes/other"),
   },
 };

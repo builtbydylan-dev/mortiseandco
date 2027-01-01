@@ -4,6 +4,8 @@ import {
   dice,
   disc,
   letters as apart,
+  MIDDLE,
+  natural,
   put,
   roundRect,
   set,
@@ -11,7 +13,6 @@ import {
   Spring,
   stamp,
   TAU,
-  MIDDLE,
   type Letter,
   type Lettering,
   type MakeScene,
@@ -73,10 +74,8 @@ const dentist: MakeScene = ({ name, font }) => {
         largest: letters.size,
       });
       const { size } = letters;
-      teeth = apart(pen, letters).map((letter) => ({
-        ...letter,
-        jiggle: new Spring(0, 420, 13),
-        put: stamp(letter, letters, scale, ({ pen: on, write, layer, lay }) => {
+      const tooth = (letter: Letter) =>
+        stamp(letter, letters, scale, ({ pen: on, write, layer, lay }) => {
           on.fillStyle = "rgba(48,0,14,.5)";
           write("fill", size * 0.018, size * 0.034);
           on.fillStyle = "#fffefb";
@@ -89,7 +88,11 @@ const dentist: MakeScene = ({ name, font }) => {
               press.write("fill", -size * 0.026, -size * 0.034);
             }),
           );
-        }),
+        });
+      teeth = apart(pen, letters).map((letter) => ({
+        ...letter,
+        jiggle: new Spring(0, 420, 13),
+        put: natural(() => tooth(letter)),
       }));
       open.at = 0.04;
       open.to = 1;
@@ -141,7 +144,6 @@ const dentist: MakeScene = ({ name, font }) => {
     draw(pen) {
       const { w, h, narrow } = room;
       const { x, y, a, b, lip } = mouth;
-      const { size, lines } = letters;
       const high = b * open.at;
       pen.fillStyle = "#8fe8cf";
       pen.fillRect(0, 0, w, h);
@@ -155,51 +157,7 @@ const dentist: MakeScene = ({ name, font }) => {
       pen.translate(0, lip * 0.34);
       pen.fill();
       pen.restore();
-      pen.fillStyle = "#e11d36";
-      edge(pen, a + lip * 1.05, high + lip * 1.2, lip * 0.75);
-      pen.fill();
-      // Shine on the lower lip, a crease on the upper one
-      pen.lineCap = "round";
-      pen.strokeStyle = "#ff7280";
-      pen.lineWidth = lip * 0.2;
-      pen.beginPath();
-      pen.moveTo(x - a * 0.4, y + high + lip * 0.5);
-      pen.quadraticCurveTo(x - a * 0.14, y + high + lip * 0.68, x + a * 0.06, y + high + lip * 0.68);
-      pen.moveTo(x + a * 0.14, y + high + lip * 0.67);
-      pen.lineTo(x + a * 0.18, y + high + lip * 0.66);
-      pen.moveTo(x - a * 0.52, y - high - lip * 0.56);
-      pen.quadraticCurveTo(x - a * 0.36, y - high - lip * 0.72, x - a * 0.2, y - high - lip * 0.68);
-      pen.stroke();
-
-      pen.save();
-      edge(pen, a, high, lip * 0.28);
-      pen.clip();
-      pen.fillStyle = "#6a0a20";
-      pen.fillRect(x - a, y - b, a * 2, b * 2);
-      // The tongue
-      pen.fillStyle = "#c62a47";
-      pen.beginPath();
-      pen.ellipse(x, y + b * 1.02, a * 0.56, b * 0.62, 0, 0, TAU);
-      pen.fill();
-      pen.fillStyle = "#d63d59";
-      pen.beginPath();
-      pen.ellipse(x - a * 0.02, y + b * 1.1, a * 0.48, b * 0.6, 0, 0, TAU);
-      pen.fill();
-      for (const tooth of teeth) {
-        put(pen, tooth.x + tooth.w / 2, tooth.y - size * MIDDLE, () => tooth.put(pen), {
-          turn: tooth.jiggle.at * 0.12,
-        });
-      }
-      gum(pen, lines[0], -1);
-      if (lines.length > 1) gum(pen, lines[lines.length - 1], 1);
-      for (const { x: fx, y: fy, r, age, life } of foam) {
-        const grown = Math.min(1, age * 7) * Math.min(1, (life - age) * 5);
-        disc(pen, fx, fy, r * grown, "#ffffff");
-        pen.strokeStyle = "#bfe9f2";
-        pen.lineWidth = 1.6;
-        pen.stroke();
-      }
-      pen.restore();
+      natural(() => smile(pen, high));
       put(pen, brush.x, brush.y + brush.rub, () => drawBrush(pen), { turn: 0.5, size: Math.min(w, h) / 700 });
     },
     tap() {
@@ -211,6 +169,57 @@ const dentist: MakeScene = ({ name, font }) => {
       foam = [];
     },
   };
+
+  /** The lips, and everything between them. */
+  function smile(pen: Pen, high: number) {
+    const { x, y, a, b, lip } = mouth;
+    const { size, lines } = letters;
+    pen.fillStyle = "#e11d36";
+    edge(pen, a + lip * 1.05, high + lip * 1.2, lip * 0.75);
+    pen.fill();
+    // Shine on the lower lip, a crease on the upper one
+    pen.lineCap = "round";
+    pen.strokeStyle = "#ff7280";
+    pen.lineWidth = lip * 0.2;
+    pen.beginPath();
+    pen.moveTo(x - a * 0.4, y + high + lip * 0.5);
+    pen.quadraticCurveTo(x - a * 0.14, y + high + lip * 0.68, x + a * 0.06, y + high + lip * 0.68);
+    pen.moveTo(x + a * 0.14, y + high + lip * 0.67);
+    pen.lineTo(x + a * 0.18, y + high + lip * 0.66);
+    pen.moveTo(x - a * 0.52, y - high - lip * 0.56);
+    pen.quadraticCurveTo(x - a * 0.36, y - high - lip * 0.72, x - a * 0.2, y - high - lip * 0.68);
+    pen.stroke();
+
+    pen.save();
+    edge(pen, a, high, lip * 0.28);
+    pen.clip();
+    pen.fillStyle = "#6a0a20";
+    pen.fillRect(x - a, y - b, a * 2, b * 2);
+    // The tongue
+    pen.fillStyle = "#c62a47";
+    pen.beginPath();
+    pen.ellipse(x, y + b * 1.02, a * 0.56, b * 0.62, 0, 0, TAU);
+    pen.fill();
+    pen.fillStyle = "#d63d59";
+    pen.beginPath();
+    pen.ellipse(x - a * 0.02, y + b * 1.1, a * 0.48, b * 0.6, 0, 0, TAU);
+    pen.fill();
+    for (const tooth of teeth) {
+      put(pen, tooth.x + tooth.w / 2, tooth.y - size * MIDDLE, () => tooth.put(pen), {
+        turn: tooth.jiggle.at * 0.12,
+      });
+    }
+    gum(pen, lines[0], -1);
+    if (lines.length > 1) gum(pen, lines[lines.length - 1], 1);
+    for (const { x: fx, y: fy, r, age, life } of foam) {
+      const grown = Math.min(1, age * 7) * Math.min(1, (life - age) * 5);
+      disc(pen, fx, fy, r * grown, "#ffffff");
+      pen.strokeStyle = "#bfe9f2";
+      pen.lineWidth = 1.6;
+      pen.stroke();
+    }
+    pen.restore();
+  }
 
   /** Holds a row of teeth: from above (-1) or from below (1). */
   function gum(pen: Pen, line: { y: number }, side: number) {

@@ -4,6 +4,7 @@ import {
   disc,
   fill,
   lerp,
+  natural,
   put,
   set,
   sheet,
@@ -168,7 +169,7 @@ const pizza: MakeScene = ({ name, font }) => {
         ? { ...free, y: free.y + 6, h: pie.y - pie.r - free.y - 16 }
         : { x: free.x, y: free.y + free.h * 0.03, w: pie.x - pie.r * 1.15 - free.x, h: free.h * 0.9 };
       letters = set(pen, name, { font, box, lines: narrow ? 3 : 4, leading: 0.98, largest: h * 0.34, align: "left" });
-      bake();
+      natural(bake);
     },
     step({ dt, hand }) {
       fresh = Math.min(1, fresh + dt / 0.55);
@@ -228,7 +229,7 @@ const pizza: MakeScene = ({ name, font }) => {
           lay(pen);
           pen.restore();
           // Where it's been cut
-          pen.strokeStyle = "rgba(120,40,0,.5)";
+          natural(() => (pen.strokeStyle = "rgba(120,40,0,.5)"));
           pen.lineWidth = Math.max(1.5, r * 0.008);
           pen.beginPath();
           for (let i = 0; i < SLICES; i++) {
@@ -241,7 +242,8 @@ const pizza: MakeScene = ({ name, font }) => {
         },
         { turn, size: lerp(1.5, 1, drop) },
       );
-      if (taking) drawSlice(pen, taking, narrow);
+      const slice = taking;
+      if (slice) natural(() => drawSlice(pen, slice, narrow));
     },
     tap(tx, ty) {
       if (Math.hypot(tx - pie.x, ty - pie.y) < pie.r) take(Math.atan2(ty - pie.y, tx - pie.x));

@@ -1,0 +1,588 @@
+/*
+ * The desk. It comes up out of our bar, and it's made like the homepage's computer: a light case, thick keys, a small
+ * dark screen. Its height is --desk-size (see viewer.module.css), because the website above it makes room for it.
+ */
+
+.drawer {
+  position: absolute;
+  inset: auto 0 calc(100% + 2px);
+  height: var(--desk-size);
+  /* Cut off where the bar starts. The shadow above it isn't. */
+  clip-path: inset(-60px 0 0);
+  pointer-events: none;
+}
+.drawer[data-open] {
+  pointer-events: auto;
+}
+.desk {
+  --gap: clamp(20px, 2.3vw, 40px);
+  --groove: #c9c3b5;
+  display: grid;
+  grid-template-columns: minmax(220px, 1.25fr) auto auto auto minmax(150px, 0.75fr);
+  gap: var(--gap);
+  height: 100%;
+  border-radius: 14px 14px 0 0;
+  padding: 16px max(26px, (100vw - 1400px) / 2) 0;
+  background: #e8e5de;
+  color: var(--color-ink);
+  box-shadow:
+    inset 0 2px 0 #fbfaf7,
+    0 -12px 34px -10px rgb(28 21 16 / 0.45);
+  line-height: 1.2;
+}
+.title {
+  display: block;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.title span {
+  margin-left: 0.35em;
+  color: #665d50;
+  font-weight: 400;
+}
+.desk fieldset {
+  min-width: 0;
+}
+/* A groove between every two parts */
+.desk > :is(.color, .letters, .lights, .everything) {
+  position: relative;
+}
+.desk > :is(.color, .letters, .lights, .everything)::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 20px calc(var(--gap) / -2 - 1px);
+  border-left: 1px solid var(--groove);
+  box-shadow: 1px 0 0 #fbfaf7;
+}
+.tabs {
+  display: none;
+}
+
+/* ---------- energy ---------- */
+
+.energy {
+  display: grid;
+  grid-template: "title screen" auto "fader fader" 1fr / auto minmax(0, 1fr);
+  gap: 0 16px;
+}
+.screen {
+  grid-area: screen;
+  position: relative;
+  overflow: hidden;
+  height: 46px;
+  border-radius: 7px;
+  background: #1a130d;
+  color: #ffbd59;
+  box-shadow:
+    inset 0 2px 3px rgb(0 0 0 / 0.6),
+    0 1px 0 #fff;
+}
+.screen span {
+  position: absolute;
+  inset: auto 9px 6px auto;
+  padding-left: 8px;
+  background: #1a130d;
+  font:
+    500 13px/1 var(--font-geist-mono),
+    monospace;
+  text-transform: uppercase;
+}
+.screen svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* One smooth line and one that isn't. How high they go says how much there is of it. */
+.screen path {
+  --high: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  transform: translate(0, 19px) scaleY(var(--high));
+  transition:
+    transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1),
+    opacity 0.3s;
+  vector-effect: non-scaling-stroke;
+}
+.screen path:last-child {
+  opacity: 0;
+}
+.screen[data-energy="0"] path {
+  --high: 0.07;
+}
+.screen[data-energy="1"] path {
+  --high: 0.3;
+}
+.screen[data-energy="2"] path {
+  --high: 0.62;
+}
+.screen[data-energy="3"] path {
+  --high: 1;
+}
+.screen[data-energy="4"] path {
+  --high: 1.05;
+}
+.screen[data-energy="4"] path:first-child {
+  opacity: 0;
+}
+.screen[data-energy="4"] path:last-child {
+  opacity: 1;
+}
+.fader {
+  grid-area: fader;
+  position: relative;
+  padding-top: 11px;
+}
+.fader input {
+  display: block;
+  width: 100%;
+  height: 46px;
+  margin: 0;
+  background:
+    /* the slot */
+    linear-gradient(#2a2019, #2a2019) center / 100% 9px no-repeat,
+    /* and a notch for every step */ linear-gradient(90deg, #8f8674 2px, transparent 2px) 16px 50% /
+      calc((100% - 34px) / 4) 27px repeat-x;
+  border-radius: 5px;
+  appearance: none;
+  cursor: grab;
+}
+.fader input:active {
+  cursor: grabbing;
+}
+.fader input::-webkit-slider-thumb {
+  width: 34px;
+  height: 42px;
+  border: 0;
+  border-radius: 7px;
+  background: linear-gradient(90deg, transparent 15px, #ffe9e2 15px 19px, transparent 19px) #c52f4b;
+  box-shadow:
+    inset 0 2px 0 #e06a7f,
+    0 4px 0 #7d1a2f,
+    0 7px 7px rgb(28 21 16 / 0.35);
+  appearance: none;
+}
+.fader input::-moz-range-thumb {
+  width: 34px;
+  height: 42px;
+  border: 0;
+  border-radius: 7px;
+  background: linear-gradient(90deg, transparent 15px, #ffe9e2 15px 19px, transparent 19px) #c52f4b;
+  box-shadow:
+    inset 0 2px 0 #e06a7f,
+    0 4px 0 #7d1a2f,
+    0 7px 7px rgb(28 21 16 / 0.35);
+}
+.fader p {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+  font-size: 15px;
+}
+
+/* ---------- keys ---------- */
+
+.keys {
+  display: grid;
+  grid-template-columns: repeat(4, 52px);
+  gap: 10px 8px;
+  margin-top: 12px;
+}
+.key {
+  --side: #a89e8b;
+  position: relative;
+  display: grid;
+  height: 46px;
+  padding-bottom: 5px;
+  cursor: pointer;
+}
+.key input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.key > span {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #fbf8f1;
+  box-shadow:
+    inset 0 1.5px 0 rgb(255 255 255 / 0.55),
+    0 5px 0 var(--side),
+    0 7px 5px rgb(28 21 16 / 0.28);
+  transition:
+    translate 0.09s,
+    box-shadow 0.09s;
+}
+.key:hover > span {
+  translate: 0 -1px;
+}
+/* The one that's in stays in. */
+.key[data-on] > span,
+.key:active > span {
+  translate: 0 4px;
+  box-shadow:
+    inset 0 2px 3px rgb(28 21 16 / 0.35),
+    0 1px 0 var(--side);
+}
+.key[data-on]::after {
+  content: "";
+  position: absolute;
+  inset: 0 -4px -4px;
+  border: 2.5px solid var(--color-ink);
+  border-radius: 12px;
+  pointer-events: none;
+}
+.key:has(:focus-visible) {
+  border-radius: 9px;
+  outline: 3px solid var(--color-rose);
+  outline-offset: 6px;
+}
+.key .paint {
+  --side: color-mix(in srgb, var(--main) 62%, #1c1510);
+  background: linear-gradient(118deg, var(--main) 64%, var(--accent) 64.5%);
+}
+.key .fan {
+  --side: #7d6f5c;
+  background: conic-gradient(
+    from 30deg,
+    #e0483a 0 60deg,
+    #f3a51c 0 120deg,
+    #3dae76 0 180deg,
+    #17959b 0 240deg,
+    #2f6fe0 0 300deg,
+    #b84fc0 0
+  );
+}
+.key .letter {
+  color: var(--color-ink);
+  font-family: var(--face), serif;
+  font-size: 27px;
+  line-height: 1;
+}
+.key[data-on] .letter {
+  background: var(--color-honey);
+}
+
+/* ---------- lights ---------- */
+
+.lights {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 74px;
+}
+/* A switch like the one by the door */
+.lights button {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  flex: 1;
+  margin-bottom: 20px;
+  border-radius: 7px;
+  background: #fbf8f1;
+  box-shadow:
+    inset 0 1.5px 0 #fff,
+    0 1px 3px rgb(28 21 16 / 0.4);
+  cursor: pointer;
+}
+.lights i {
+  position: relative;
+  width: 26px;
+  height: 56px;
+  border-radius: 4px;
+  background: linear-gradient(#cfc8ba 50%, #fffdf8 50%);
+  box-shadow:
+    0 0 0 2px #8d8474,
+    inset 0 -5px 0 #d8d1c3;
+}
+/* Whether it's lit */
+.lights i::after {
+  content: "";
+  position: absolute;
+  inset: 9px auto auto 50%;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border-radius: 50%;
+  background: #ffae2b;
+  box-shadow: 0 0 0 1.5px #8a5a10;
+}
+.lights [aria-checked="false"] i {
+  background: linear-gradient(#fffdf8 50%, #cfc8ba 50%);
+  box-shadow:
+    0 0 0 2px #8d8474,
+    inset 0 5px 0 #e9e3d6;
+}
+.lights [aria-checked="false"] i::after {
+  background: #5a5043;
+  box-shadow: 0 0 0 1.5px #3a322a;
+}
+
+/* ---------- all of it ---------- */
+
+.everything {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.surprise {
+  width: 100%;
+  height: 76px;
+  border-radius: 10px;
+  background: #dcb155;
+  color: #2a1a10;
+  font-size: 19px;
+  font-weight: 700;
+  box-shadow:
+    inset 0 2px 0 #f0d28e,
+    0 7px 0 #8a6528,
+    0 10px 8px rgb(28 21 16 / 0.3);
+  cursor: pointer;
+  transition:
+    translate 0.09s,
+    box-shadow 0.09s,
+    background-color 0.15s;
+}
+.surprise:hover {
+  background: #e6be64;
+}
+.surprise:active {
+  translate: 0 5px;
+  box-shadow:
+    inset 0 2px 0 #f0d28e,
+    0 2px 0 #8a6528;
+}
+.everything > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.again {
+  padding: 8px 0;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.again:disabled {
+  visibility: hidden;
+}
+.sound {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.sound:hover {
+  background: rgb(28 21 16 / 0.09);
+}
+.desk :is(button, .fader input):focus-visible {
+  outline: 3px solid var(--color-rose);
+  outline-offset: 3px;
+}
+
+/* ---------- up and down ---------- */
+
+.desk {
+  visibility: hidden;
+  translate: 0 calc(100% + 14px);
+  transition:
+    translate 0.3s cubic-bezier(0.5, 0, 0.8, 0.5),
+    visibility 0s 0.3s;
+}
+.drawer[data-open] .desk {
+  visibility: visible;
+  translate: none;
+  transition: translate 0.44s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@starting-style {
+  .drawer[data-open] .desk {
+    translate: 0 calc(100% + 14px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawer .desk {
+    transition: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .screen svg {
+    animation: wave calc(2.6s / var(--pace, 1)) linear infinite;
+  }
+  .screen[data-energy="0"] svg {
+    --pace: 0.3;
+  }
+  .screen[data-energy="1"] svg {
+    --pace: 0.6;
+  }
+  .screen[data-energy="3"] svg {
+    --pace: 2;
+  }
+  .screen[data-energy="4"] svg {
+    --pace: 4;
+  }
+}
+@keyframes wave {
+  from {
+    transform: translateX(-80px);
+  }
+}
+
+/* Less room: one part at a time, with the switch and the large key always there */
+@media (max-width: 1080px) {
+  .desk {
+    grid-template:
+      "tabs tabs again again" 38px "part part part part" 58px "lights surprise surprise sound" 1fr
+      / auto 1fr auto auto;
+    gap: 8px 12px;
+    padding: 8px max(14px, (100vw - 640px) / 2) 0;
+  }
+  .desk > :is(.color, .letters, .lights, .everything)::before {
+    display: none;
+  }
+  .tabs {
+    display: flex;
+    grid-area: tabs;
+    gap: 3px;
+  }
+  .tabs button {
+    border-radius: 7px;
+    padding: 0 clamp(4px, 1.7vw, 12px);
+    font-size: clamp(14px, 4vw, 15px);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tabs [aria-pressed="true"] {
+    background: #fbf8f1;
+    box-shadow: 0 1px 2px rgb(28 21 16 / 0.35);
+  }
+  .desk :is(.energy, .color, .letters) {
+    display: none;
+    grid-area: part;
+  }
+  .desk[data-group="energy"] .energy {
+    display: grid;
+    grid-template: "screen fader" 50px / 104px 1fr;
+    gap: 14px;
+    align-items: center;
+  }
+  .desk[data-group="color"] .color,
+  .desk[data-group="letters"] .letters {
+    display: block;
+  }
+  .energy .title,
+  .desk legend {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  .screen {
+    height: 46px;
+  }
+  .screen span {
+    inset: auto 7px 5px auto;
+    padding-left: 5px;
+    font-size: 12px;
+  }
+  .fader {
+    padding: 0;
+  }
+  .fader p {
+    display: none;
+  }
+  .keys {
+    grid-template-columns: repeat(8, 1fr);
+    gap: 7px;
+    margin: 4px 3px 0;
+  }
+  .lights {
+    grid-area: lights;
+    flex-direction: row;
+    align-items: center;
+    height: 50px;
+  }
+  .lights .title span {
+    display: none;
+  }
+  .lights button {
+    flex: none;
+    width: 66px;
+    height: 42px;
+    margin: 0;
+  }
+  .lights i {
+    width: 50px;
+    height: 24px;
+    background: linear-gradient(90deg, #cfc8ba 50%, #fffdf8 50%);
+    box-shadow:
+      0 0 0 2px #8d8474,
+      inset -4px 0 0 #d8d1c3;
+  }
+  .lights i::after {
+    inset: 50% auto auto 9px;
+    margin: -4px 0 0;
+  }
+  .lights [aria-checked="false"] i {
+    background: linear-gradient(90deg, #fffdf8 50%, #cfc8ba 50%);
+    box-shadow:
+      0 0 0 2px #8d8474,
+      inset 4px 0 0 #e9e3d6;
+  }
+  .everything,
+  .everything > div {
+    display: contents;
+  }
+  .again {
+    grid-area: again;
+    padding: 0;
+    font-size: clamp(14px, 4vw, 15px);
+  }
+  .sound {
+    grid-area: sound;
+    align-self: start;
+    height: 46px;
+  }
+  .surprise {
+    grid-area: surprise;
+    height: 42px;
+    margin-top: 2px;
+    font-size: 17px;
+    box-shadow:
+      inset 0 2px 0 #f0d28e,
+      0 5px 0 #8a6528,
+      0 7px 6px rgb(28 21 16 / 0.3);
+  }
+}
+/* A phone on its side is wide enough for two flat rows. */
+@media (width >= 640px) and (width <= 1080px) and (height <= 480px) {
+  .desk {
+    grid-template: "tabs again lights sound" 36px "part surprise surprise surprise" 1fr / 1fr auto auto auto;
+    gap: 4px 16px;
+    padding-inline: max(14px, (100vw - 860px) / 2);
+  }
+  .lights {
+    height: 36px;
+  }
+  .lights button {
+    height: 36px;
+  }
+  .sound {
+    height: 36px;
+  }
+}

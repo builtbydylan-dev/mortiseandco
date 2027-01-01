@@ -83,8 +83,9 @@ const photo: MakeScene = ({ name, font }) => {
       people = layer(drawPeople, blur * 0.7);
 
       const [, pen] = sheet(1, 1);
+      // It ends above the couple's heads.
       const high = couple.y - 100 * size - free.y;
-      const box = { ...free, y: free.y + free.h * 0.03, h: narrow ? Math.min(free.h * 0.62, high) : free.h * 0.78 };
+      const box = { ...free, y: free.y + free.h * 0.03, h: Math.min(free.h * (narrow ? 0.62 : 0.78), high) };
       letters = set(pen, name, {
         font,
         box,

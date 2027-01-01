@@ -11,6 +11,7 @@ import { ArrowRight, buttonClass, Plus } from "../ui";
 import type { FirstLook } from "./address";
 import { kinds } from "./kinds";
 import { labelOf } from "./looks";
+import { describe } from "./tune";
 
 const choices = (rates: Rates) => [
   {
@@ -68,12 +69,15 @@ export function Keep({
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     const note = String(data.get("note") ?? "").trim();
+    const settings = describe(view.tune);
     data.delete("note");
     data.set("business", view.name);
     data.set(
       "message",
       `${note || "I’d like a website like this one."}\n\n` +
-        `First look: ${labelOf(view.look, view.kind)} (${kinds[view.kind].label})\n${window.location.origin}${path}`,
+        `First look: ${labelOf(view.look, view.kind)} (${kinds[view.kind].label})\n` +
+        (settings && `Made their own: ${settings}\n`) +
+        `${window.location.origin}${path}`,
     );
     startTransition(() => send(data));
   };

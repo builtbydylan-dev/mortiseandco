@@ -1,9 +1,11 @@
 import { clamp, smooth } from "@/lib/ease";
 import {
   aside,
+  blend,
   dice,
-  letters as apart,
+  dyed,
   lerp,
+  letters as apart,
   put,
   roundRect,
   set,
@@ -107,8 +109,8 @@ const salon: MakeScene = ({ name, font }) => {
       for (const [at, wide, hair] of stops) {
         const place = clamp(at + (at && at < 1 ? shift : 0));
         const tone = TONES[place < run ? color : last];
-        gradient.addColorStop(place, wide === "light" ? mixed(tone.mid, tone.light, 0.42) : tone[wide]);
-        thin.addColorStop(place, tone[hair]);
+        gradient.addColorStop(place, dyed(wide === "light" ? mixed(tone.mid, tone.light, 0.42) : tone[wide]));
+        thin.addColorStop(place, dyed(tone[hair]));
       }
       return { gradient, thin };
     });
@@ -196,6 +198,9 @@ const salon: MakeScene = ({ name, font }) => {
       pen.fillStyle = tints[1].gradient;
       pen.fillRect(0, 0, w, long * 0.74);
       for (const it of back) drawLock(pen, it, tints[it.tint]);
+      // Darker at the roots
+      pen.fillStyle = blend(pen.createLinearGradient(0, 0, 0, h * 0.17), ["rgba(30,4,0,.5)", "rgba(30,4,0,0)"]);
+      pen.fillRect(0, 0, w, h * 0.17);
       pen.drawImage(title, 0, 0, w, h);
       for (const it of front) drawLock(pen, it, tints[it.tint]);
       put(pen, comb.x, comb.y, () => drawComb(pen), { turn: comb.turn - 0.12, size: Math.min(w, h) / 760 });
