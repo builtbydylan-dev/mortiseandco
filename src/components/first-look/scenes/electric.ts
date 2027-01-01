@@ -52,40 +52,16 @@ const electric: MakeScene = ({ name, font }) => {
       // The switch has a place beside the bulbs, or below them on a phone.
       const beside = !narrow || w > 600;
       const plate = beside ? clamp(w * 0.1, 92, 130) : 0;
-      const wide = free.w - plate * 1.15;
-      const lines = arrange(
-        name,
-        { leading: 1, lines: narrow ? 5 : 3, tallest: 0.55 },
-        wide / (free.h * 0.62),
-        (text) => split(text).length * 0.5,
-      ).lines.map(split);
-      const longest = Math.max(...lines.map((line) => line.length));
-      // A bulb is 170 high with its cap and 108 across, but they hang at two heights and can be closer together.
-      const size = Math.min(wide / (longest * 92 + 24), (free.h * 0.95) / (lines.length * 204), h * 0.0031);
-      const rowHeight = 204 * size;
-      const top = free.y + (free.h - rowHeight * lines.length) * (narrow ? 0.4 : 0.55);
-      wires.clear();
-      bulbs = [];
-      lines.forEach((line, row) => {
-        const step = Math.min(112 * size, (wide - 24 * size) / line.length);
-        const left = free.x + (wide - step * line.length) / 2 + step / 2;
-        line.forEach((letter, i) => {
-          if (!letter.trim()) return;
-          bulbs.push({
-            letter,
-            row,
-            x: left + i * step,
-            y: top + rowHeight * row + size * (92 + ((i + row) % 2) * 32 + Math.sin(i * 2.1) * 4),
-            size,
-            swing: new Spring(roll.between(-0.1, 0.1), 9, 0.55),
-            lit: new Spring(0, 150, 14),
-            wait: bulbs.length * 0.075 + roll() * 0.1,
-          });
-        });
-      });
       switchAt = beside
         ? { x: w - free.x - plate * 0.5, y: free.y + free.h * 0.55, size: plate / 120 }
         : { x: w - free.x - 32, y: room.words.y - h * 0.03 - 62, size: 0.66 };
+      const wide = free.w - plate * 1.15;
+      wires.clear();
+      hang(wide, free.h);
+      // A long name comes down so far on a phone that the switch would be in front of its last letters. Then it stays above.
+      const corner = { x: switchAt.x - 50 * switchAt.size, y: switchAt.y - 70 * switchAt.size };
+      const covered = bulbs.some(({ x, y, size }) => x + 54 * size > corner.x && y + 80 * size > corner.y);
+      if (!beside && covered) hang(wide, corner.y - free.y);
       const [sheet_, pen] = sheet(256, 256);
       glow = sheet_;
       pen.fillStyle = blend(pen.createRadialGradient(128, 128, 0, 128, 128, 128), [
@@ -250,6 +226,40 @@ const electric: MakeScene = ({ name, font }) => {
       },
       { turn: -swing.at },
     );
+  }
+
+  /** Hangs a bulb for every letter, in a space this wide and high. */
+  function hang(wide: number, high: number) {
+    const { free, narrow, h } = room;
+    const lines = arrange(
+      name,
+      { leading: 1, lines: narrow ? 5 : 3, tallest: 0.55 },
+      wide / (high * 0.62),
+      (text) => split(text).length * 0.5,
+    ).lines.map(split);
+    const longest = Math.max(...lines.map((line) => line.length));
+    // A bulb is 170 high with its cap and 108 across, but they hang at two heights and can be closer together.
+    const size = Math.min(wide / (longest * 92 + 24), (high * 0.95) / (lines.length * 204), h * 0.0031);
+    const rowHeight = 204 * size;
+    const top = free.y + (high - rowHeight * lines.length) * (narrow ? 0.4 : 0.55);
+    bulbs = [];
+    lines.forEach((line, row) => {
+      const step = Math.min(112 * size, (wide - 24 * size) / line.length);
+      const left = free.x + (wide - step * line.length) / 2 + step / 2;
+      line.forEach((letter, i) => {
+        if (!letter.trim()) return;
+        bulbs.push({
+          letter,
+          row,
+          x: left + i * step,
+          y: top + rowHeight * row + size * (92 + ((i + row) % 2) * 32 + Math.sin(i * 2.1) * 4),
+          size,
+          swing: new Spring(roll.between(-0.1, 0.1), 9, 0.55),
+          lit: new Spring(0, 150, 14),
+          wait: bulbs.length * 0.075 + roll() * 0.1,
+        });
+      });
+    });
   }
 
   function drawSwitch(pen: Pen) {
