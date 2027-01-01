@@ -78,7 +78,11 @@ export async function perform(
 
   /** Lets everything come to rest and draws that. */
   function settle() {
-    for (let i = 0; i < 300; i++) move(1 / 60);
+    hand.rest(scene.rest?.());
+    for (let i = 0, calm = 0; i < 300 || (calm < 90 && i < 1500); i++) {
+      move(1 / 60);
+      calm = scene.busy?.() ? 0 : calm + 1;
+    }
     paint();
   }
 

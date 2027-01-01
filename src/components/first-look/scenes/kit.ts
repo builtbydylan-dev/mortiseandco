@@ -49,6 +49,10 @@ export type Scene = {
   play?(): string | void;
   /** Somebody pressed a letter or a number on their keyboard. */
   key?(pressed: string): void;
+  /** For a picture that keeps still: whether there's more to come before it can be taken, like a name that's half mowed. */
+  busy?(): boolean;
+  /** And where the hand goes for it, if what it's holding would be in front of the name otherwise. */
+  rest?(): Point;
 };
 
 export type MakeScene = (props: {
@@ -457,6 +461,13 @@ export function gloss({ layer, lay }: Press, inset: number, wide: number, color:
 }
 
 /* ---------- things that go over a name ---------- */
+
+/**
+ * Where to put something down in a picture that keeps still: on a phone at the right above the words, and in a wide
+ * window between the sentence and the buttons. If it's too tight for that, it's put away.
+ */
+export const aside = ({ w, free, words, narrow }: Room): Point =>
+  narrow ? { x: w * 0.86, y: free.y + free.h } : { x: w * (w > 1100 ? 0.43 : 1.3), y: words.y + words.h * 0.4 };
 
 /**
  * The way back and forth over a box for something `wide` across, like a mower: where it is after so many seconds

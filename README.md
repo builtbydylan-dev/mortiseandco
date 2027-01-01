@@ -95,7 +95,7 @@ Everything is in `src/components/first-look/`:
 - **`fit.ts`** makes a name fit, from "Joy" to "First Presbyterian Church of Northeast Ohio" (`name.ts` tidies it up first).
 - **`viewer.tsx`** is the page around it, with the bar, and **`keep.tsx`** is the form. Its prices come from `services.ts`.
 
-To add a kind of place, start in `kinds.ts`. The type checker (`npx tsc --noEmit`) then points out everything else it needs, and after that it needs its pictures, as described next.
+To add a kind of place, start in `kinds.ts`. The type checker (`npx tsc --noEmit`) then points out everything else it needs, and after that it needs its pictures, as described next. Visitors who prefer less motion see one still picture of its design. If that takes a while to finish, or if the hand holds something that could be in front of the name, give it `busy` and `rest` (see `Scene` in `scenes/kit.ts`).
 
 The computer draws the moving designs live. For the other three it has pictures, in `public/looks/`, and puts the name on top. The round things people pick from are in one picture there too. After changing how a shared look or a round thing is drawn, its words or its colors, take them again (the top of the script says how to take only some):
 

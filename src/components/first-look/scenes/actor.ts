@@ -1,7 +1,7 @@
 import { loadFonts } from "@/lib/canvas";
 import type { Design } from "../designs";
 import { fontOf } from "../faces";
-import type { Beat, Box, Room, Scene } from "./kit";
+import type { Beat, Box, Point, Room, Scene } from "./kit";
 
 /* What a design needs wherever it runs: its code and letters, the room it has, and a hand to follow. */
 
@@ -29,6 +29,7 @@ export function createHand({ free }: Room) {
   const hand = { x: free.x + free.w / 2, y: free.y + free.h / 2, vx: 0, vy: 0, here: false, down: false };
   const beat: Beat = { now: 0, dt: 0, hand };
   const pointer = { x: 0, y: 0, here: false, left: -Infinity };
+  let spot: Point | undefined;
   return {
     beat,
     /** The pointer is here. A finger lands without having crossed the picture, so then the hand jumps. */
@@ -40,6 +41,10 @@ export function createHand({ free }: Room) {
       if (pointer.here) pointer.left = beat.now;
       pointer.here = hand.down = false;
     },
+    /** From now on it waits here instead of strolling. */
+    rest(at?: Point) {
+      spot = at;
+    },
     /** Moves it all on by `dt` seconds. */
     move(dt: number, { free }: Room) {
       beat.dt = dt;
@@ -48,10 +53,10 @@ export function createHand({ free }: Room) {
       const t = beat.now * 0.62;
       const to = hand.here
         ? pointer
-        : {
+        : (spot ?? {
             x: free.x + free.w * (0.5 + 0.43 * Math.sin(t)),
             y: free.y + free.h * (0.5 + 0.4 * Math.sin(t * 1.7 + 0.6)),
-          };
+          });
       const near = 1 - Math.exp(-dt * (hand.here ? 26 : 3));
       const [x, y] = [(to.x - hand.x) * near, (to.y - hand.y) * near];
       hand.x += x;

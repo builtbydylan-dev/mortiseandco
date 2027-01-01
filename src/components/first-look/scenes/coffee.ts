@@ -79,6 +79,7 @@ const coffee: MakeScene = ({ name, font }) => {
   }
 
   return {
+    rest: () => ({ x: room.w * 0.95, y: room.free.y + room.free.h * 0.97 }),
     fit(next) {
       room = next;
       const { free, narrow, w, h } = room;

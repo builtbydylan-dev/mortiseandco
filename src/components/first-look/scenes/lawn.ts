@@ -1,5 +1,6 @@
 import { clamp } from "@/lib/ease";
 import {
+  aside,
   blend,
   dice,
   disc,
@@ -123,6 +124,8 @@ const lawn: MakeScene = ({ name, font }) => {
   }
 
   return {
+    busy: () => clock < start || !!route(clock - start),
+    rest: () => aside(room),
     fit(next) {
       room = next;
       const { free, narrow, h, w } = room;

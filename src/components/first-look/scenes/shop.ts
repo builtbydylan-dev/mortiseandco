@@ -280,13 +280,13 @@ const shop: MakeScene = ({ name, font }) => {
           put: () => {},
         });
       }
-      // Real clothes from there to both ends
+      // Real clothes from there to both ends, a little way off so the name stays clear of them
       lines.forEach((line, row) => {
         const wide = size * 0.72;
         for (const side of [-1, 1]) {
           const from = side < 0 ? line.x : line.x + line.w;
           for (let i = 0; i < 9; i++) {
-            const x = from + side * (wide * 0.72 + i * wide);
+            const x = from + side * (wide * 1.15 + i * wide);
             if (x < -wide || x > w + wide) break;
             hung.push({
               x,

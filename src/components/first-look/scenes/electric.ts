@@ -58,10 +58,14 @@ const electric: MakeScene = ({ name, font }) => {
       const wide = free.w - plate * 1.15;
       wires.clear();
       hang(wide, free.h);
-      // A long name comes down so far on a phone that the switch would be in front of its last letters. Then it stays above.
+      // A long name comes down so far on a phone that the switch would be in front of its last letters. Then it stays
+      // above the switch, or beside it if the bulbs can be larger there.
       const corner = { x: switchAt.x - 50 * switchAt.size, y: switchAt.y - 70 * switchAt.size };
       const covered = bulbs.some(({ x, y, size }) => x + 54 * size > corner.x && y + 80 * size > corner.y);
-      if (!beside && covered) hang(wide, corner.y - free.y);
+      if (!beside && covered) {
+        const above = hang(wide, corner.y - free.y);
+        if (hang(corner.x - free.x, free.h) < above * 1.15) hang(wide, corner.y - free.y);
+      }
       const [sheet_, pen] = sheet(256, 256);
       glow = sheet_;
       pen.fillStyle = blend(pen.createRadialGradient(128, 128, 0, 128, 128, 128), [
@@ -228,7 +232,7 @@ const electric: MakeScene = ({ name, font }) => {
     );
   }
 
-  /** Hangs a bulb for every letter, in a space this wide and high. */
+  /** Hangs a bulb for every letter, in a space this wide and high. Returns how large they are. */
   function hang(wide: number, high: number) {
     const { free, narrow, h } = room;
     const lines = arrange(
@@ -260,6 +264,7 @@ const electric: MakeScene = ({ name, font }) => {
         });
       });
     });
+    return size;
   }
 
   function drawSwitch(pen: Pen) {

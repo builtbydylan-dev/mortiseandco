@@ -79,7 +79,12 @@ const nails: MakeScene = ({ name, font }) => {
     }
   }
 
+  /** Where the brush is when it's back in its bottle. */
+  const inBottle = () => ({ x: bottles[picked].x, y: shelf - 14 * u });
+
   return {
+    busy: () => clock < start || !!route(clock - start),
+    rest: inBottle,
     fit(next) {
       room = next;
       const { free, narrow, w, h, words, scale } = room;
@@ -214,8 +219,10 @@ const nails: MakeScene = ({ name, font }) => {
       bottles.forEach(({ x, hop, color }, i) =>
         put(pen, x, shelf + hop.at * 0.1, () => drawBottle(pen, color, i !== picked), { size: u }),
       );
+      const home = inBottle();
+      const out = smooth(Math.hypot(brush.x - home.x, brush.y - home.y) / (70 * u));
       put(pen, brush.x, brush.y, () => drawBrush(pen, bottles[picked].color), {
-        turn: 0.62 + brush.lean,
+        turn: (0.62 + brush.lean) * out,
         size: Math.max(0.55, u * 0.95),
       });
     },

@@ -62,21 +62,33 @@ const heating: MakeScene = ({ name, font }) => {
       room = next;
       const { free, narrow, w, h, words } = room;
       const knob = Math.min(w, h) * (narrow ? 0.085 : 0.058);
+      const low = words.y - h * 0.07;
       const rx = w * (narrow ? 0.4 : 0.42);
-      const ry = narrow ? rx : words.y - h * 0.02 - free.y - knob;
+      const ry = narrow ? Math.min(rx, (low - free.y - knob) * 0.62) : words.y - h * 0.02 - free.y - knob;
       arc = { x: w / 2, y: free.y + knob + ry, rx, ry, knob };
       const [, pen] = sheet(1, 1);
-      const top = narrow ? free.y + knob + ry * 0.62 : arc.y - ry * 0.64;
-      const wide = narrow ? free.w : rx * 1.34;
-      const box = { x: w / 2 - wide / 2, y: top, w: wide, h: words.y - h * 0.07 - top };
-      letters = set(pen, name, {
-        font,
-        box,
-        lines: narrow ? 5 : 3,
-        leading: 1.16,
-        largest: h * 0.3,
-        sit: narrow ? 0.45 : 0.55,
-      });
+      const place = (top: number, wide: number) =>
+        set(pen, name, {
+          font,
+          box: { x: w / 2 - wide / 2, y: top, w: wide, h: low - top },
+          lines: narrow ? 5 : 3,
+          leading: 1.16,
+          largest: h * 0.3,
+          sit: narrow ? 0.45 : 0.55,
+        });
+      if (narrow) {
+        const top = free.y + knob + ry * 0.62;
+        letters = place(top, free.w);
+        // The ends of the dial come down on both sides of the name. It goes in between them, or under them.
+        const inside = (rx * 0.92 - knob * 0.76) * 2;
+        const ends = arc.y - ry * 0.19 + knob * 0.7;
+        if (letters.lines.some((line) => line.w > inside && line.y - letters.size * 0.75 < ends)) {
+          const [between, under] = [place(top, inside), place(ends, free.w)];
+          letters = between.size > under.size ? between : under;
+        }
+      } else {
+        letters = place(arc.y - ry * 0.64, rx * 1.34);
+      }
       cold = page(["#0a2fae", "#1c5ee0", "#5da4f5"], "#eaf5ff", "#0a2a94");
       // Hottest in the middle, and dark enough at both ends for white words
       warm = page(

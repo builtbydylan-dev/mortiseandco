@@ -1,5 +1,6 @@
 import { clamp, smooth } from "@/lib/ease";
 import {
+  aside,
   blend,
   dice,
   disc,
@@ -103,6 +104,11 @@ const cleaning: MakeScene = ({ name, font }) => {
   });
 
   return {
+    busy: () => clock < start || !!route(clock - start),
+    rest() {
+      const { x, y } = aside(room);
+      return { x: x + room.w * 0.09, y }; // its handle is at the left
+    },
     fit(next) {
       room = next;
       const { free, narrow, h, w } = room;

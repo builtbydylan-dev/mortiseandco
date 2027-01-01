@@ -1,5 +1,6 @@
 import { clamp } from "@/lib/ease";
 import {
+  aside,
   dice,
   disc,
   letters as apart,
@@ -51,6 +52,7 @@ const dentist: MakeScene = ({ name, font }) => {
   }
 
   return {
+    rest: () => (room.narrow ? { x: mouth.x + mouth.a * 0.8, y: mouth.y + mouth.b * 0.95 } : aside(room)),
     fit(next) {
       room = next;
       const { free, narrow, w, h, scale } = room;

@@ -1,5 +1,6 @@
 import { clamp, smooth } from "@/lib/ease";
 import {
+  aside,
   dice,
   letters as apart,
   lerp,
@@ -146,6 +147,7 @@ const salon: MakeScene = ({ name, font }) => {
   }
 
   return {
+    rest: () => aside(room),
     fit(next) {
       room = next;
       const { free, narrow, w, h, words, scale } = room;

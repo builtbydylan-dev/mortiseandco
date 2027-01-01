@@ -71,6 +71,7 @@ const photo: MakeScene = ({ name, font }) => {
   }
 
   return {
+    rest: () => ({ x: couple.x, y: couple.y - 55 * couple.size }),
     fit(next) {
       room = next;
       const { free, narrow, w, h, words } = room;
@@ -312,7 +313,7 @@ const photo: MakeScene = ({ name, font }) => {
   /* ---------- the camera ---------- */
 
   function drawFinder(pen: Pen) {
-    const { w, h, narrow } = room;
+    const { w, h, narrow, words } = room;
     const { x, y, size } = mark;
     const half = Math.min(w, h) * 0.1 * size;
     const color = locked ? "#b8ff5c" : "rgba(255,250,240,.95)";
@@ -335,6 +336,8 @@ const photo: MakeScene = ({ name, font }) => {
     pen.moveTo(x, y - 7);
     pen.lineTo(x, y + 7);
     pen.stroke();
+    const under = y + half + (narrow ? 18 : 23);
+    if (under > words.y - 12) return; // the sentence is there
     pen.fillStyle = color;
     pen.font = font(narrow ? 13 : 16, "nunito");
     // It turns around before it would run off the picture.
@@ -342,7 +345,7 @@ const photo: MakeScene = ({ name, font }) => {
     pen.textAlign = right ? "right" : "left";
     pen.textBaseline = "alphabetic";
     const meters = lerp(9, 0.4, clamp(focus.at) ** 0.5);
-    pen.fillText(`f/1.8  1/500  ${meters.toFixed(1)} m`, x + (right ? half : -half), y + half + (narrow ? 18 : 23));
+    pen.fillText(`f/1.8  1/500  ${meters.toFixed(1)} m`, x + (right ? half : -half), under);
     pen.textAlign = "left";
   }
 

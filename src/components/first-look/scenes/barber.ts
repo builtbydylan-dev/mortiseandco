@@ -66,10 +66,13 @@ const barber: MakeScene = ({ name, font }) => {
     const when = cutAt + CUT * (line + (line % 2 === 0 ? along : 1 - along));
     const since = clock - when;
     if (since < 0) return Math.min(1, 0.25 + clock * 0.55);
-    return 0.1 + 0.9 * between(FRESH, FRESH + GROW, since);
+    // Nothing grows back before the last line is done.
+    const grows = Math.max(when + FRESH, cutAt + CUT * letters.lines.length + 2);
+    return 0.1 + 0.9 * between(0, GROW, clock - grows);
   }
 
   return {
+    busy: () => clock < cutAt + CUT * letters.lines.length,
     fit(next) {
       room = next;
       const { free, narrow, w, h } = room;
