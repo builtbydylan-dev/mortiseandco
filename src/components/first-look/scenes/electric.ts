@@ -80,8 +80,8 @@ const electric: MakeScene = ({ name, font }) => {
         const long = bulb.y;
         const x = bulb.x + Math.sin(bulb.swing.at) * long;
         const near = Math.exp(-(((x - hand.x) / (80 * bulb.size)) ** 2) - ((bulb.y - hand.y) / (120 * bulb.size)) ** 2);
-        // The hand knocks them, and there's always a bit of a draft.
-        bulb.swing.speed += clamp(hand.vx / long, -4, 4) * near * dt * 9;
+        // The hand knocks them, and there's always a bit of a draft. Only a real hand gets them out of order.
+        bulb.swing.speed += clamp(hand.vx / long, -4, 4) * near * dt * (hand.here ? 9 : 2.5);
         bulb.swing.to = Math.sin(clock * 0.8 + bulb.x * 0.006) * 0.012;
         for (let i = 0; i < 2; i++) bulb.swing.step(dt / 2);
         const time = clock - since - bulb.wait * (on ? 1 : 0.35);
