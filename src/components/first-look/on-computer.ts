@@ -4,9 +4,10 @@ import { firstLookPath, type FirstLook } from "./address";
 import { designs } from "./designs";
 import { guessKind } from "./guess";
 import { kinds, type KindId } from "./kinds";
-import { labelOf, lookIds } from "./looks";
+import { labelOf, lookIds, type LookId } from "./looks";
 import { drawOverlay, overlayFonts } from "./overlay";
 import { drawLooks } from "./pictures";
+import { samples } from "./samples";
 import { cast, createHand, roomFor } from "./scenes/actor";
 import { sheet } from "./scenes/kit";
 
@@ -15,11 +16,22 @@ import { sheet } from "./scenes/kit";
  * nobody else has to wait for it.
  */
 
-/** The website for a name: all of its looks for the computer, and the address of the page with each in full size. */
-export function websiteFor(name: string) {
-  const kind = guessKind(name);
-  const view: FirstLook = { name, kind, picked: false, look: lookIds[0] };
+/**
+ * The website for a name: all of its looks for the computer, and the address of the page with each in full size.
+ * Without a clue in the name, it gets the design for `likely`.
+ */
+export function websiteFor(name: string, likely?: KindId) {
+  const guess = guessKind(name);
+  return make(name, guess === "other" ? (likely ?? guess) : guess, lookIds);
+}
+
+/** One of our made-up places, with only the design drawn for places like that. */
+export const sampleFor = (kind: KindId) => make(samples[kind].name, kind, lookIds.slice(0, 1), samples[kind].short);
+
+function make(name: string, kind: KindId, looks: LookId[], sample?: string) {
+  const view: FirstLook = { name, kind, picked: false, look: looks[0] };
   const reel: Reel = {
+    brisk: !!sample,
     startup: [
       ["MORTISE & CO.  WORKSHOP OS 1.0"],
       ["whose website is it?"],
@@ -28,19 +40,20 @@ export function websiteFor(name: string) {
       ["setting the type", "ok"],
       ["hanging the sign", "ok"],
     ],
-    sites: lookIds.map((id, i) => ({
+    sites: looks.map((id, i) => ({
       id,
-      number: `${i + 1} of ${lookIds.length}`,
+      number: sample ?? `${i + 1} of ${looks.length}`,
       name: labelOf(id, kind),
       accent: "#e2be74",
       moves: id === "own",
     })),
     pictures: async (phone) => {
+      if (sample) return [await bringToLife(name, kind, phone)];
       const [own, shared] = await Promise.all([bringToLife(name, kind, phone), drawLooks(name, kind, phone)]);
       return [own, ...shared];
     },
   };
-  return { reel, path: (index = 0) => firstLookPath({ ...view, look: lookIds[index] }) };
+  return { name, reel, path: (index = 0) => firstLookPath({ ...view, look: looks[index] }) };
 }
 
 /** The design drawn for just this kind of place, moving, with the page's words over it. */

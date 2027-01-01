@@ -625,13 +625,3 @@ export const kinds = {
 export type KindId = keyof typeof kinds;
 
 export const kindIds = Object.keys(kinds) as KindId[];
-
-/** The kinds as people look for theirs. */
-export const shelves: [title: string, kinds: KindId[]][] = [
-  ["Church and community", ["church", "youth", "nonprofit", "school"]],
-  ["Food and drink", ["restaurant", "pizza", "coffee", "bakery", "bar", "farm"]],
-  ["Home and auto", ["builder", "plumbing", "electric", "heating", "lawn", "cleaning", "handy", "auto"]],
-  ["Hair, beauty and health", ["salon", "barber", "nails", "gym", "dentist", "health"]],
-  ["Shops and services", ["shop", "flowers", "pets", "photo", "events", "inn", "realty", "office", "startup"]],
-  ["Anything else", ["other"]],
-];

@@ -2,6 +2,7 @@ import {
   ACESFilmicToneMapping,
   DirectionalLight,
   HemisphereLight,
+  Matrix4,
   PCFSoftShadowMap,
   PerspectiveCamera,
   PMREMGenerator,
@@ -9,6 +10,7 @@ import {
   Scene,
   sRGBEncoding,
   Vector2,
+  Vector3,
   WebGLRenderer,
   type Material,
   type Mesh,
@@ -16,7 +18,7 @@ import {
 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { breathe, type Fonts } from "@/lib/canvas";
-import { mix, swoop } from "@/lib/ease";
+import { clamp, mix, swoop } from "@/lib/ease";
 import { createPace } from "@/lib/pace";
 import { buildComputer, KEY_REST, type Key } from "./model";
 import type { Screen } from "./player";
@@ -50,6 +52,8 @@ export type Moment = {
 
 export type ComputerScene = Awaited<ReturnType<typeof createScene>>;
 
+/** The height of the page's header, in pixels. */
+const HEADER = 68;
 const FIELD_OF_VIEW = 30;
 /** Half the height the camera sees, one unit away from it. */
 const SPREAD = Math.tan((FIELD_OF_VIEW * Math.PI) / 360);
@@ -58,6 +62,15 @@ const SCREEN_HEIGHT = 0.41;
 /** Which way the computer points: as it stands on the page, and turned toward a visitor. */
 const ASIDE = -0.62;
 const FACING = -0.26;
+/** How high up it is, when it isn't floating. */
+const LEVEL = -0.23;
+/** The corners of its case and of its foot (see model.ts). */
+const CORNERS = [
+  { side: 1.1, bottom: -0.6, top: 1.445, back: -1, front: 1.1 },
+  { side: 1.06, bottom: -0.99, top: -0.61, back: -0.97, front: 0.93 },
+].flatMap(({ side, bottom, top, back, front }) =>
+  [-side, side].flatMap((x) => [bottom, top].flatMap((y) => [back, front].map((z) => new Vector3(x, y, z)))),
+);
 
 /** Sets everything up, a piece at a time, so the page keeps responding meanwhile. */
 export async function createScene({
@@ -131,7 +144,9 @@ export async function createScene({
   let far = 9;
   let near = 3;
   let drop = 0;
+  /** How much higher than usual it stands on the page, and the same for when it shows a visitor their website. */
   let raised = 0;
+  let closer = { zoom: 1, up: 0 };
   /** The most pixels to draw per CSS pixel, lowered on devices that can't keep up. */
   let sharpness = 2;
   const tooSlow = createPace();
@@ -141,6 +156,32 @@ export async function createScene({
     const enough = Math.sqrt(6e6 / (width * height));
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, sharpness, enough));
     renderer.setSize(width, height, false);
+  }
+
+  /**
+   * Where the computer goes to show a visitor their own website: as close as it can come between the header and the
+   * `floor`. In a tall window it's halfway between them, and in a wide one it stands at least as high as it did.
+   */
+  function comeCloser(floor: number) {
+    camera.zoom = 1;
+    camera.clearViewOffset();
+    camera.position.set(0, 0.55 + drop * 0.3, far);
+    camera.lookAt(0, drop - 0.02, 0);
+    camera.updateMatrixWorld();
+    // From the middle of the window, in pixels.
+    const turned = new Matrix4().makeRotationY(FACING).setPosition(0, LEVEL, 0);
+    const corners = CORNERS.map((corner) => corner.clone().applyMatrix4(turned).project(camera));
+    const across = corners.map(({ x }) => (x * width) / 2);
+    const down = corners.map(({ y }) => (-y * height) / 2);
+    const [top, bottom] = [Math.min(...down), Math.max(...down)];
+    const wide = 2 * Math.max(...across.map(Math.abs));
+
+    const ceiling = HEADER + 10;
+    const usual = drop ? height : height / 2 + bottom - raised - height * 0.03;
+    const ground = Math.min(usual, floor - 10);
+    const zoom = clamp(Math.min((ground - ceiling) / (bottom - top), (width * 0.9) / wide), 0.85, 1.35);
+    const spare = drop ? Math.max(0, ground - ceiling - zoom * (bottom - top)) / 2 : 0;
+    closer = { zoom, up: height / 2 + bottom * zoom - (ground - spare) };
   }
 
   function keepUp(now: number) {
@@ -158,8 +199,11 @@ export async function createScene({
     /** Changes what's on the screen. */
     load: screen.load,
 
-    /** `up` is how many pixels higher than usual the computer stands on the page (see .hero-still). */
-    resize(w: number, h: number, up: number) {
+    /**
+     * `up` is how many pixels higher than usual the computer stands on the page (see .hero-still), and `floor` where
+     * the words under it begin.
+     */
+    resize(w: number, h: number, up: number, floor: number) {
       width = w;
       height = h;
       raised = up;
@@ -170,6 +214,7 @@ export async function createScene({
       far = Math.max(2.45 / 0.52, 3.4 / 0.86 / camera.aspect) / (2 * SPREAD);
       near = 1.05 + (0.87 * Math.min(1.04, 1.56 / camera.aspect)) / (2 * SPREAD);
       drop = camera.aspect < 0.839 ? -0.6 : 0;
+      comeCloser(floor);
       applySize();
     },
 
@@ -200,15 +245,14 @@ export async function createScene({
       const { group } = computer;
       group.rotation.y = (mix(ASIDE, FACING, face) + leanX * 0.5) * loose;
       group.rotation.x = leanY * 0.16 * loose;
-      group.position.y = -0.23 + Math.sin(clock * 0.9) * 0.02 * loose;
+      group.position.y = LEVEL + Math.sin(clock * 0.9) * 0.02 * loose;
       computer.ticker.offset.x = (clock * 0.045) % 1;
 
       camera.position.set(0, mix(0.55 + drop * 0.3, SCREEN_HEIGHT, turn), mix(far, near, swoop(dive)));
       camera.lookAt(0, mix(drop - 0.02, SCREEN_HEIGHT, turn), 0);
-      // Slides the picture up without looking at the computer from another side. Turned toward a visitor its foot
-      // reaches lower, so it goes up a little more.
-      const up = (raised + face * height * 0.03) * loose;
-      if (up || camera.view) camera.setViewOffset(width, height, 0, up, width, height);
+      camera.zoom = mix(mix(1, closer.zoom, face), 1, swoop(dive));
+      // Slides the picture up without looking at the computer from another side.
+      camera.setViewOffset(width, height, 0, mix(raised, closer.up, face) * loose, width, height);
 
       let pressing = false;
       for (const [key, mesh] of Object.entries(computer.keys) as [Key, Mesh][]) {
@@ -218,7 +262,7 @@ export async function createScene({
       }
 
       // How much of the screen's height the view takes in, from here.
-      const inView = (2 * SPREAD * (camera.position.z - 1.03)) / 1.04;
+      const inView = (2 * SPREAD * (camera.position.z - 1.03)) / 1.04 / camera.zoom;
       screen.update(showing, { now, dt, dive, mouse }, { inView, width, height });
       renderer.render(scene, camera);
       return pressing;

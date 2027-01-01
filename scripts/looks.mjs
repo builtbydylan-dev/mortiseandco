@@ -1,10 +1,12 @@
 /*
  * Takes the pictures of the first looks that the homepage computer puts a visitor's name on, and notes where the
- * name goes. Take them again after changing how a look is drawn (src/components/first-look):
+ * name goes. Also puts the round things people pick a kind of place by (rounds.tsx) in one picture, side by side.
+ * Take them again after changing how any of it is drawn (src/components/first-look):
  *
  *   npm run build && npm start
  *   node scripts/looks.mjs http://localhost:3000
- *   node scripts/looks.mjs http://localhost:3000 bakery bar      (only these kinds of place)
+ *   node scripts/looks.mjs http://localhost:3000 bakery bar      (only these kinds of place, and the round things)
+ *   node scripts/looks.mjs http://localhost:3000 rounds          (only the round things)
  *
  * It opens the looks in a browser, by way of Playwright, which isn't part of this project. To add it to this
  * computer: npm install --no-save playwright && npx playwright install chromium
@@ -22,6 +24,9 @@ const [address = "http://localhost:3000", ...only] = process.argv.slice(2);
 /** The computer's screen, in its own pixels (see screen.ts), and how much of the page it scrolls through. */
 const SCREEN = { width: 1280, height: 886 };
 const TALLEST = 1900;
+
+/** The width and height of a round thing's picture. */
+const ROUND = 128;
 
 /** Every look but "own", which the computer draws live. */
 const LOOKS = ["sunrise", "bright", "roadside"];
@@ -46,7 +51,7 @@ async function readKinds() {
   const page = await context.newPage();
   await page.goto(pageOf("bright", "other"));
   const kinds = await page.evaluate(() =>
-    Array.from(document.querySelectorAll("#first-look-kind option"), (option) => option.value),
+    Array.from(document.querySelectorAll('[name="first-look-kind"]'), (choice) => choice.value),
   );
   await page.close();
   return kinds;
@@ -74,6 +79,65 @@ async function take(page, look, kind) {
   return box;
 }
 
+/**
+ * Takes a round thing off its page, and leaves everything around it out. It's pictured on black and on white:
+ * where those two differ, you can see through it. (Some have holes, painted in the page's color.)
+ */
+async function lift(page, kind) {
+  await page.goto(pageOf("own", kind));
+  await page.waitForSelector("canvas[data-up]"); // from here on, the page stays as it is
+  await page.evaluate(
+    ([kind, size]) => {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.innerHTML = `<use href="#round-${kind}" width="${size}" height="${size}" />`;
+      svg.setAttribute("style", `position: fixed; z-index: 9999; inset: 0 auto auto 0; background: var(--back)`);
+      svg.setAttribute("width", size);
+      svg.setAttribute("height", size);
+      document.querySelector("[data-look-page]").parentElement.append(svg);
+    },
+    [kind, ROUND],
+  );
+  await page.evaluate(() => document.fonts.ready);
+  const on = async (color) => {
+    await page.addStyleTag({ content: `:root, :root * { --back: ${color} !important }` });
+    const picture = await page.screenshot({ clip: { x: 0, y: 0, width: ROUND, height: ROUND } });
+    return sharp(picture).removeAlpha().raw().toBuffer();
+  };
+  const black = await on("#000");
+  const white = await on("#fff");
+  const pixels = Buffer.alloc(ROUND * ROUND * 4);
+  for (let i = 0; i < ROUND * ROUND; i++) {
+    const [b, w] = [black, white].map((it) => it.subarray(i * 3, i * 3 + 3));
+    const solid = 1 - (w[0] - b[0] + (w[1] - b[1]) + (w[2] - b[2])) / 765;
+    for (let c = 0; c < 3; c++) pixels[i * 4 + c] = solid > 0.004 ? Math.min(255, b[c] / solid) : 0;
+    pixels[i * 4 + 3] = Math.round(255 * Math.max(0, solid));
+  }
+  return pixels;
+}
+
+/** All of the round things in one picture. */
+async function lineUp(kinds) {
+  const queue = kinds.map((kind, i) => ({ kind, left: i * ROUND, top: 0 }));
+  const parts = [];
+  await Promise.all(
+    Array.from({ length: HANDS }, async () => {
+      const page = await context.newPage();
+      for (let job = queue.shift(); job; job = queue.shift()) {
+        const raw = { width: ROUND, height: ROUND, channels: 4 };
+        parts.push({ input: await lift(page, job.kind), raw, left: job.left, top: job.top });
+      }
+      await page.close();
+    }),
+  );
+  const file = "public/looks/rounds.webp";
+  const size = { width: kinds.length * ROUND, height: ROUND };
+  const { size: bytes } = await sharp({ create: { ...size, channels: 4, background: "#0000" } })
+    .composite(parts)
+    .webp({ quality: 82, alphaQuality: 90, effort: 6 })
+    .toFile(join(ROOT, file));
+  console.log(`${file}: ${size.width} × ${size.height}, ${Math.round(bytes / 1024)} KB`);
+}
+
 await mkdir(join(ROOT, "public/looks"), { recursive: true });
 try {
   const all = await readKinds();
@@ -95,6 +159,7 @@ try {
     return `  ${JSON.stringify(look)}: {\n${rows.join(",\n")}\n  }`;
   });
   await writeFile(BOXES, `{\n${looks.join(",\n")}\n}\n`);
+  await lineUp(all);
 } finally {
   await browser.close();
 }

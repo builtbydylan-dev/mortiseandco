@@ -1,0 +1,5 @@
+.round {
+  display: block;
+  aspect-ratio: 1;
+  background: url("/looks/rounds.webp") calc(var(--at) / (var(--of) - 1) * 100%) 0 / calc(var(--of) * 100%) 100%;
+}

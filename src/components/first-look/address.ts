@@ -3,7 +3,7 @@ import { kindIds, type KindId } from "./kinds";
 import { lookIds, type LookId } from "./looks";
 import { tidyName } from "./name";
 
-/** Whose website to show, and how. `picked` is false while we're guessing the kind from the name. */
+/** Whose website to show, and how. `picked` is true once they chose the kind, so it doesn't follow the name anymore. */
 export type FirstLook = { name: string; kind: KindId; picked: boolean; look: LookId };
 
 /** What some kinds were called in links people may still have. */
@@ -23,7 +23,7 @@ export function readFirstLook(params: Pick<URLSearchParams, "get">): FirstLook {
 /** The address of a first look, to open or to send to someone. */
 export function firstLookPath({ name, kind, picked, look }: FirstLook) {
   const params = new URLSearchParams({ name });
-  if (picked) params.set("kind", kind);
+  if (picked || kind !== guessKind(name)) params.set("kind", kind);
   if (look !== lookIds[0]) params.set("look", look);
   return `/first-look?${params}`;
 }

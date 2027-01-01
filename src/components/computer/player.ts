@@ -23,6 +23,7 @@ const CUTS = [0.2, 0.4, 0.6];
 /** Startup: how many lines there are (the text is in screen.ts) and the seconds between them. */
 export const STARTUP_LINES = 6;
 const LINE = 0.28;
+const BRISK = 0.1;
 
 export type Screen = {
   /** Startup: how many lines are up. -1 while the screen is off. */
@@ -59,6 +60,7 @@ export function createPlayer({
   /** How long each site stays up, how many there are, and where in the page scroll the next one comes up. */
   let holds = [HOLD];
   let count = 1;
+  let line = LINE;
   let cuts: number[] = [];
   const cutsPassed = (progress: number) => cuts.filter((cut) => progress >= cut).length;
   const wrap = (i: number) => ((i % count) + count) % count;
@@ -116,7 +118,8 @@ export function createPlayer({
       return screen.to < 0 ? wrap(first + step) : screen.to;
     },
     /** Switch the computer on, with these sites to show. If it was on already, it starts up again. */
-    turnOn(sites: { moves?: boolean }[]) {
+    turnOn({ sites, brisk }: { sites: { moves?: boolean }[]; brisk?: boolean }) {
+      line = brisk ? BRISK : LINE;
       holds = sites.map(({ moves }) => (moves ? HOLD + MOVES : HOLD));
       count = sites.length;
       cuts = count > 1 ? CUTS : [];
@@ -147,7 +150,7 @@ export function createPlayer({
         step = cutsPassed(progress);
         if (screen.line < 0) return;
         time += dt;
-        screen.line = Math.floor(time / LINE);
+        screen.line = Math.floor(time / line);
         // No need to sit through the startup once the camera is on its way in.
         const seen = still || progress > 0.05 || screen.line > STARTUP_LINES + 2;
         if (loaded && seen) start(progress);

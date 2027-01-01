@@ -355,7 +355,10 @@ body:has(.hero-stage[data-opening]) > header {
 
   .hero-stage {
     --size: clamp(32px, 4.6vw, 66px); /* the headline's */
-    --lift: 0px; /* how much higher than usual the computer stands; the 3D follows (see stage.ts) */
+    /* How much higher than usual the computer stands: enough to clear the name box under its right side, but not so
+       high that it gets to the header. The 3D follows (see stage.ts). */
+    --clear: clamp(0px, 223px - 16.5cqh - 0.32 * min(188px, 50cqw - 452px), 21cqh - 80px);
+    --lift: var(--clear);
     position: sticky;
     top: 0;
     height: 100svh;
@@ -494,11 +497,15 @@ body:has(.hero-stage[data-opening]) > header {
     opacity: 1;
   }
 
+  .hero-belt {
+    margin-top: 12px;
+  }
+
   .hero-more {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-top: 10px;
+    margin-top: 6px;
   }
 
   .hero-more a {
@@ -549,7 +556,7 @@ body:has(.hero-stage[data-opening]) > header {
 
   @media (max-aspect-ratio: 3 / 2) {
     .hero-stage {
-      --lift: 3cqh;
+      --lift: max(3cqh, var(--clear));
     }
   }
 
@@ -571,6 +578,19 @@ body:has(.hero-stage[data-opening]) > header {
     .hero-ask {
       flex: none;
       max-width: 560px;
+    }
+
+    @container (height > 600px) {
+      .hero-picture {
+        --foot: calc(232px + 2.1 * var(--size)); /* with the belt */
+        --lift: calc(var(--foot) / 2 - 34px - 14.3cqw);
+      }
+    }
+
+    @container (height <= 600px) {
+      .hero-belt {
+        display: none;
+      }
     }
   }
 
@@ -602,6 +622,10 @@ body:has(.hero-stage[data-opening]) > header {
       min-width: 0;
     }
 
+    .hero-belt {
+      display: none;
+    }
+
     .hero-ask label {
       position: absolute;
       clip-path: inset(50%);
@@ -625,6 +649,7 @@ body:has(.hero-stage[data-opening]) > header {
   }
 
   @media (scripting: none) {
+    .hero-belt,
     .hero-play {
       display: none;
     }

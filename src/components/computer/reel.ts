@@ -18,6 +18,8 @@ export type Moving = {
 export type Reel = {
   /** What it says while it starts up: each line, and what comes of it. There are STARTUP_LINES (player.ts) of them. */
   startup: [text: string, result?: string][];
+  /** It says all that a lot faster, because somebody's trying out one after the other. */
+  brisk?: boolean;
   /** Every website's name tag. The number is in the accent color. */
   sites: {
     id: string;

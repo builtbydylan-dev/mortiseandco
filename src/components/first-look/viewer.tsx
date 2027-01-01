@@ -11,10 +11,12 @@ import { faceVariables } from "./faces";
 import { lookFonts } from "./fonts";
 import { Keep } from "./keep";
 import { guessKind } from "./guess";
-import { kinds, shelves, type KindId } from "./kinds";
+import { kinds } from "./kinds";
 import { Look } from "./look";
 import { labelOf, lookIds, type LookId } from "./looks";
 import { NAME_LIMIT, tidyName } from "./name";
+import { Round } from "./round";
+import { isMadeUp, sampleKinds, samples } from "./samples";
 import styles from "./viewer.module.css";
 
 const NOBODY = "Your name here";
@@ -49,6 +51,7 @@ function Preview({
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const nameWindow = useRef<HTMLDialogElement>(null);
   const nameBox = useRef<HTMLInputElement>(null);
+  const kindList = useRef<HTMLDivElement>(null);
 
   const name = view.name || NOBODY;
   const at = lookIds.indexOf(view.look);
@@ -77,6 +80,18 @@ function Preview({
     if (!wanted && !nameBox.current?.value) dialog?.showModal();
     return () => dialog?.close();
   }, [wanted]);
+
+  /** On a phone the kinds of place don't all fit in, so the list scrolls to the chosen one. */
+  const showKind = () => {
+    const list = kindList.current;
+    const chosen = list?.querySelector<HTMLElement>("label:has(:checked)");
+    if (!list || !chosen || view.kind === "other") return;
+    const above = chosen.offsetTop - list.scrollTop;
+    if (above < 0 || above + chosen.offsetHeight > list.clientHeight) {
+      list.scrollTop = chosen.offsetTop - (list.clientHeight - chosen.offsetHeight) / 2;
+    }
+  };
+  useEffect(showKind, [view.kind]); // it may follow the name
 
   // What the bar said goes away after a while.
   useEffect(() => {
@@ -135,7 +150,14 @@ function Preview({
   const rename = (text: string) => {
     setTyped(text);
     const tidied = tidyName(text);
-    setView((v) => ({ ...v, name: tidied, kind: v.picked ? v.kind : guessKind(tidied) }));
+    const guess = guessKind(tidied);
+    setView((v) => ({ ...v, name: tidied, kind: v.picked || guess === "other" ? v.kind : guess }));
+  };
+
+  const change = () => {
+    nameWindow.current?.showModal();
+    nameBox.current?.select();
+    showKind();
   };
 
   return (
@@ -202,31 +224,32 @@ function Preview({
           </button>
         </div>
         <div className={styles.more}>
-          <button
-            type="button"
-            className={styles.small}
-            onClick={() => {
-              nameWindow.current?.showModal();
-              nameBox.current?.select();
-            }}
-          >
+          <button type="button" className={styles.small} onClick={change}>
             <Pencil className="size-5" />
-            <span>Change the name</span>
+            <span>Change the name or design</span>
           </button>
           <button type="button" onClick={share} className={`${styles.small} ${styles.wide}`}>
             Send it to someone
           </button>
         </div>
-        <button type="button" className={buttonClass("light", styles.keep)} onClick={() => setKeeping(true)}>
-          <span>
-            Keep it<span className={styles.from}>, from {usd(rates.onePage)}</span>
-          </span>
-        </button>
+        {isMadeUp(view.name) ? (
+          <button type="button" className={buttonClass("light", styles.keep)} onClick={change}>
+            <span>
+              Put your name <span className={styles.from}>on it</span>
+            </span>
+          </button>
+        ) : (
+          <button type="button" className={buttonClass("light", styles.keep)} onClick={() => setKeeping(true)}>
+            <span>
+              Keep it<span className={styles.from}>, from {usd(rates.onePage)}</span>
+            </span>
+          </button>
+        )}
       </div>
 
       <dialog
         ref={nameWindow}
-        aria-label="Change the name"
+        aria-label="Change the name or design"
         className={styles.change}
         onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
       >
@@ -243,26 +266,28 @@ function Preview({
               value={typed}
               onChange={(e) => rename(e.target.value)}
             />
-            <p>We go by the name to pick the design. If it’s off, choose what fits.</p>
+            <p>We go by the name to pick the design. Choose another if it’s off, or just try a few.</p>
           </div>
-          <div className={styles.kind}>
-            <label htmlFor="first-look-kind">What kind of place is it?</label>
-            <select
-              id="first-look-kind"
-              value={view.kind}
-              onChange={(e) => setView((v) => ({ ...v, kind: e.target.value as KindId, picked: true }))}
-            >
-              {shelves.map(([title, ids]) => (
-                <optgroup key={title} label={title}>
-                  {ids.map((id) => (
-                    <option key={id} value={id}>
-                      {kinds[id].label}
-                    </option>
-                  ))}
-                </optgroup>
+          <fieldset className={styles.kinds}>
+            <legend>
+              What kind of place is it? <span>{kinds[view.kind].label}</span>
+            </legend>
+            <div ref={kindList}>
+              {sampleKinds.map((kind) => (
+                <label key={kind}>
+                  <input
+                    type="radio"
+                    name="first-look-kind"
+                    value={kind}
+                    checked={kind === view.kind}
+                    onChange={() => setView((v) => ({ ...v, kind, picked: true }))}
+                  />
+                  <Round kind={kind} />
+                  {samples[kind].short}
+                </label>
               ))}
-            </select>
-          </div>
+            </div>
+          </fieldset>
           <div className={styles.done}>
             <button type="submit" className={buttonClass("primary", "cursor-pointer")}>
               Done

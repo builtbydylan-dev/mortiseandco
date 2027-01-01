@@ -6,24 +6,24 @@ import type { KindId } from "./kinds";
  */
 const clues: Record<Exclude<KindId, "other">, { sure: string; hint?: string }> = {
   church: {
-    sure: "church|chapel|ministr(y|ies)|parish|cathedral|tabernacle|baptist|methodist|lutheran|presbyterian|catholic|episcopal|pentecostal|nazarene|assembly of god|congregation(al)?|worship center|bible (church|fellowship)|calvary|vineyard fellowship|synagogue|temple beth",
-    hint: "fellowship|worship|gospel|bible|christian|christ|faith|grace|(st|saint)\\.? \\w+('s|’s)?",
+    sure: "church|chapel|ministr(y|ies)|parish|cathedral|tabernacle|baptist|methodist|lutheran|presbyterian|catholic|episcopal|pentecostal|nazarene|assembly of god|congregation(al)?|worship center|bible (church|fellowship)|calvary|vineyard fellowship|orthodox|ame|a\\.m\\.e\\.|synagogue|temple beth",
+    hint: "fellowship|worship|gospel|bible|christian|christ|faith|grace|trinity|zion|bethel|covenant|redeemer|[ei]mmanuel|(st|saint)\\.? \\w+('s|’s)?",
   },
   youth: {
-    sure: "youth( group| ministr(y|ies)| night)?|student ministr(y|ies)|students|(kids|children('s|’s)?) (ministr(y|ies)|church)|vbs|young life|sunday school|church camp|bible camp",
+    sure: "youth( group| ministr(y|ies)| night)?|student ministr(y|ies)|students|(kids|children('s|’s)?) (ministr(y|ies)|church)|vbs|young life|sunday school|church camp|bible camp|kids club|awana",
     hint: "teens?",
   },
   nonprofit: {
-    sure: "nonprofit|foundation|charit(y|ies)|food (bank|pantry)|pantry|shelter|mission|relief|outreach|rotary|lions club|kiwanis|habitat for humanity|community (center|action|garden|kitchen|council)|coalition|volunteers?|fund|united way|soup kitchen|rescue mission",
+    sure: "nonprofit|foundation|charit(y|ies)|food (bank|pantry)|pantry|shelter|mission|relief|outreach|rotary|lions club|kiwanis|habitat for humanity|community (center|action|garden|kitchen|council)|coalition|volunteers?|fund|united way|boys (&|and) girls club|friends of( the)?|soup kitchen|rescue mission",
     hint: "community|hope|neighbors|together|alliance|association|society|initiative|project",
   },
   school: {
-    sure: "daycare|day care|child ?care|preschool|pre-?k|kindergarten|montessori|school|academy|elementary|tutor(s|ing)?|learning center|early learning|nursery school|head start|after ?school",
+    sure: "daycare|day care|child ?care|preschool|pre-?k|kindergarten|montessori|schools?|academy|elementary|tutor(s|ing)?|learning center|early learning|nursery school|head start|after ?school",
     hint: "kids|children('s|’s)?|little \\w+|tots|learning|university|college",
   },
   restaurant: {
-    sure: "restaurant|diner|grille?|eatery|bistro|kitchen|bbq|barbe[cq]ue|smokehouse|burgers?|tacos?|taqueria|cantina|sushi|ramen|noodles?|wings|steak ?house|seafood|chop ?house|sandwich(es)?|subs|deli|buffet|catering|food truck|pancake house|hibachi|chinese|mexican|italian|thai|indian cuisine|soul food|gyros?",
-    hint: "pasta|table|family restaurant|foods?|eats|supper|fish|chicken|spice",
+    sure: "restaurant|diner|grille?|eatery|bistro|kitchen|bbq|barbe[cq]ue|smokehouse|burgers?|tacos?|taqueria|cantina|sushi|ramen|noodles?|wings|steak ?house|seafood|chop ?house|sandwich(es)?|subs|deli|buffet|catering|food truck|pancake house|hibachi|chinese|mexican|italian|thai|indian cuisine|soul food|gyros?|hot ?dogs?",
+    hint: "pasta|table|skillet|griddle|fork|spoon|plate|family restaurant|foods?|eats|supper|fish|chicken|spice",
   },
   pizza: { sure: "pizzas?|pizzeria|pizza shop|pies? & subs|calzones?|slices?" },
   coffee: {
@@ -36,7 +36,7 @@ const clues: Record<Exclude<KindId, "other">, { sure: string; hint?: string }> =
   },
   bar: {
     sure: "bar( & grille?)?|pub|tavern|brewing|brewery|brewhouse|taproom|tap ?house|ale ?house|winery|wines?|vineyards?|distillery|distilling|spirits|cider(y|works)?|saloon|lounge|beer|cocktails?|meadery",
-    hint: "cellars?|barrel",
+    hint: "cellars?|barrel|mug|pint|keg|drafts?",
   },
   farm: {
     sure: "farms?|orchards?|ranch|dairy|feed( & seed| store)?|farmers?('s|’s|s’)? market|produce|maple syrup|honey|alpacas?|cattle|poultry|pumpkin patch|apiary|grain|tractor|butcher|meats",
@@ -56,7 +56,7 @@ const clues: Record<Exclude<KindId, "other">, { sure: string; hint?: string }> =
     hint: "comfort|air|climate",
   },
   lawn: {
-    sure: "lawns?|landscap(e|es|ing|ers?)|mowing|turf|tree (service|care|removal)|trees?|yard|snow (removal|plowing)|irrigation|hardscap(e|es|ing)|mulch|sod",
+    sure: "lawns?|landscap(e|es|ing|ers?)|mowing|turf|tree (service|care|removal)|trees?|yard|snow ?(removal|plow(ing|s)?)|plow(ing|s)?|irrigation|hardscap(e|es|ing)|mulch|sod",
     hint: "green|outdoor",
   },
   cleaning: {
@@ -77,7 +77,7 @@ const clues: Record<Exclude<KindId, "other">, { sure: string; hint?: string }> =
   },
   barber: { sure: "barbers?|barber ?shop|fades?|shaves?|men('s|’s) (cuts|grooming)", hint: "clips?|razor|chop shop" },
   nails: {
-    sure: "nails?( bar| salon| spa| studio)|nails|lash(es)?|brows?|beauty|skin( ?care)?|esthetics|aesthetics|makeup|waxing|tanning|med ?spa|spa|cosmetics|microblading|glam|tattoos?|ink|piercing",
+    sure: "nails?( bar| salon| spa| studio)|nails|lash(es)?( bar)?|brows?( bar)?|beauty( bar| salon| shop| studio| supply)?|skin( ?care)?|esthetics|aesthetics|makeup|waxing|tanning|med ?spa|spa|cosmetics|microblading|glam|tattoos?|ink|piercing",
     hint: "polish|glow|bare",
   },
   gym: {
@@ -90,7 +90,7 @@ const clues: Record<Exclude<KindId, "other">, { sure: string; hint?: string }> =
     hint: "care|healing|balance|mind|calm|breathe",
   },
   shop: {
-    sure: "boutique|clothing|clothes|apparel|fashions?|gifts?|gift shop|consignment|thrift|vintage|antiques?|resale|jewel(ry|ers?)|shoes?|threads|toys?|books?|bookstore|bookshop|yarn|quilts?|fabrics?|crafts?|candles?|soap|merch|tees|t-shirts|embroidery|screen ?printing|frames?|furniture|decor|home goods|bridal|tuxedos?|formalwear|records",
+    sure: "boutique|clothing|clothes|apparel|fashions?|gifts?|gift shop|consignment|thrift|vintage|antiques?|resale|jewel(ry|ers?)|shoes?|threads|toys?|books?|bookstore|bookshop|yarn|quilts?|fabrics?|crafts?|candles?|soap|merch|tees|t-shirts|embroidery|screen ?printing|frames?|furniture|decor|home goods|bridal|tuxedos?|formalwear|records|pottery|ceramics",
     hint: "shop|store|goods|mercantile|emporium|trading|closet|house of|designs?|makers?",
   },
   flowers: {
@@ -98,7 +98,7 @@ const clues: Record<Exclude<KindId, "other">, { sure: string; hint?: string }> =
     hint: "gardens?|roses?|lily|stems|botanicals?",
   },
   pets: {
-    sure: "pets?|dogs?|doggy|doggie|cats?|pupp(y|ies)|pups?|kittens?|vet|vets|veterinary|veterinarians?|animal (hospital|clinic|rescue|shelter|care)|groom(ing|ers?)|kennels?|paws?|tails?|canine|k-?9|boarding|obedience|aquariums?|equine|stables?",
+    sure: "(dog|puppy) (training|trainers?|walk(ing|ers?)|park)|pets?|dogs?|doggy|doggie|cats?|pupp(y|ies)|pups?|kittens?|vet|vets|veterinary|veterinarians?|animal (hospital|clinic|rescue|shelter|care)|groom(ing|ers?)|kennels?|paws?|tails?|canine|k-?9|boarding|obedience( training)?|aquariums?|equine|stables?",
     hint: "bark|furry|critters?|horse",
   },
   photo: {
@@ -106,7 +106,7 @@ const clues: Record<Exclude<KindId, "other">, { sure: string; hint?: string }> =
     hint: "lens|frame|focus|shutter|visuals?|studios?|captures?",
   },
   events: {
-    sure: "theat(er|re)|playhouse|players|music|band|orchestra|symphony|choir|chorale|records? label|concerts?|events?|event (center|planning)|venue|festival|arts center|opera|ballet|comedy|dj|entertainment|party|parties|weddings?|ballroom|banquet( hall)?|hall|tickets|museum|gallery|podcast|radio",
+    sure: "theat(er|re)|playhouse|players|music|band|orchestra|symphony|choir|chorale|records? label|concerts?|events?|event (center|planning)|venue|festival|arts center|opera|ballet|comedy|dj|entertainment|party|parties|weddings?|ballroom|banquet( hall)?|hall|tickets|museum|gallery|podcast|radio|paint (&|and|n) sip( studio)?",
     hint: "stage|arts?|sound|audio|show|live",
   },
   inn: {

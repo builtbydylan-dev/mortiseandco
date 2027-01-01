@@ -1,0 +1,76 @@
+/* The round things rolling by under the homepage's name box. roll.ts moves them. */
+
+.belt {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.belt p {
+  flex: none;
+  width: 7.3em;
+  font-weight: 500;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.shelf {
+  position: relative;
+  flex: 1;
+  overflow: clip;
+  height: calc(var(--round) + 14px);
+  border-bottom: 1.5px solid var(--color-fg);
+  mask-image: linear-gradient(90deg, transparent, #000 34px, #000 calc(100% - 34px), transparent);
+  pointer-events: none;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.shelf:focus-visible {
+  outline: none;
+}
+.belt[data-ready] .shelf {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.shelf > div {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: var(--round);
+  will-change: transform;
+}
+.shelf > div > span {
+  transition: translate 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+  will-change: rotate;
+}
+.belt:not([data-ready]) .shelf > div > span {
+  background-image: none;
+}
+@media (hover: hover) {
+  .shelf > div:hover > span {
+    translate: 0 -5px;
+  }
+}
+
+/* The one that's on the computer stands on a brass plate. */
+.shelf > div[aria-selected="true"] > span {
+  translate: 0 -5px;
+}
+.shelf > div[aria-selected="true"]::after {
+  position: absolute;
+  inset: auto 3px 0;
+  height: 5px;
+  border-radius: 2px 2px 0 0;
+  background: var(--color-brass);
+  content: "";
+}
+
+.shelf:focus-visible > div[data-active]::before {
+  position: absolute;
+  z-index: 1;
+  inset: -8px -3px 2px;
+  border: 2px solid var(--color-walnut);
+  border-radius: 50%;
+  content: "";
+}

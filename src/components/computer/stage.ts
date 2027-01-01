@@ -49,6 +49,7 @@ export function createStage({
   const hero = root.parentElement as HTMLElement;
   const [canvas] = parts<HTMLCanvasElement>("computer");
   const [picture] = parts("picture");
+  const [title, form] = [root.querySelector("h1")!, root.querySelector("form")!];
   const [squares] = parts<HTMLCanvasElement>("squares");
   const labels = parts("label");
   const playButton = parts("play");
@@ -146,8 +147,14 @@ export function createStage({
     width = clientWidth;
     height = clientHeight;
     layOutSquares();
-    scene?.resize(width, height, raised());
+    place();
     wake();
+  }
+
+  /** Puts the computer where the page has room for it: above the headline in a tall window, or the name box. */
+  function place() {
+    const under = width / height < 0.839 ? title : form;
+    scene?.resize(width, height, raised(), under.getBoundingClientRect().top - root.getBoundingClientRect().top);
   }
 
   /** How much higher the page puts the still picture than the 3D would put the computer (see .hero-still). */
@@ -263,7 +270,7 @@ export function createStage({
   /** Switches the computer on, or starts it up again, with something else on. */
   async function show(next: Reel, loading: Promise<void>) {
     reel = next;
-    player.turnOn(next.sites);
+    player.turnOn(next);
     wake();
     await loading;
     if (reel !== next) return;
@@ -280,9 +287,8 @@ export function createStage({
     try {
       const loaded = loadFonts([`400 20px ${fonts.serif}`, `italic 400 20px ${fonts.serif}`, `500 20px ${fonts.mono}`]);
       const [{ createScene }] = await Promise.all([import("./scene"), loaded]);
-      const created = await createScene({ canvas, fonts, price, ticker });
-      created.resize(width, height, raised());
-      scene = created;
+      scene = await createScene({ canvas, fonts, price, ticker });
+      place();
     } catch (error) {
       console.error(error);
       return false;
@@ -399,13 +405,13 @@ export function createStage({
 
     /**
      * Puts a visitor's own website on the computer: it starts up again and turns toward them. Once they've had a
-     * look, the page moves in on it and `open` is called with what's on the screen. Resolves to false if there's
-     * no computer to show it on.
+     * look, the page moves in on it and `open` is called with what's on the screen. One that they're only trying
+     * out has no `open`, and stays where it is. Resolves to false if there's no computer to show it on.
      */
-    async showWebsite(website: Reel, open: (site: number) => void) {
+    async showWebsite(website: Reel, open?: (site: number) => void, key: Key = "enter") {
       if (!scene || !work || !live || !switchedOn || still) return false;
       opening = rush = undefined;
-      scene.press("enter");
+      scene.press(key);
       facing = true;
       try {
         await show(website, scene.load(website, width < 700));
