@@ -2,9 +2,13 @@ import { guessKind } from "./guess";
 import { kindIds, type KindId } from "./kinds";
 import { lookIds, type LookId } from "./looks";
 import { tidyName } from "./name";
+import { isMadeUp } from "./samples";
 
-/** Whose website to show, and how. `picked` is true once they chose the kind, so it doesn't follow the name anymore. */
-export type FirstLook = { name: string; kind: KindId; picked: boolean; look: LookId };
+/**
+ * Whose website to show, and how. `picked` is true once they chose the kind, so it doesn't follow the name anymore.
+ * `ours` is true for one of our made-up places, until they type a name. Someone's own place can be called the same.
+ */
+export type FirstLook = { name: string; kind: KindId; picked: boolean; look: LookId; ours: boolean };
 
 /** What some kinds were called in links people may still have. */
 const renamed: Record<string, KindId> = { food: "restaurant", trades: "handy", beauty: "salon" };
@@ -17,14 +21,21 @@ export function readFirstLook(params: Pick<URLSearchParams, "get">): FirstLook {
   const asked = params.get("kind") ?? "";
   const [kind, look] = [renamed[asked] ?? asked, params.get("look")];
   const picked = isOneOf(kindIds, kind);
-  return { name, picked, kind: picked ? kind : guessKind(name), look: isOneOf(lookIds, look) ? look : lookIds[0] };
+  return {
+    name,
+    picked,
+    kind: picked ? kind : guessKind(name),
+    look: isOneOf(lookIds, look) ? look : lookIds[0],
+    ours: params.get("sample") !== null && isMadeUp(name),
+  };
 }
 
 /** The address of a first look, to open or to send to someone. */
-export function firstLookPath({ name, kind, picked, look }: FirstLook) {
+export function firstLookPath({ name, kind, picked, look, ours }: FirstLook) {
   const params = new URLSearchParams({ name });
   if (picked || kind !== guessKind(name)) params.set("kind", kind);
   if (look !== lookIds[0]) params.set("look", look);
+  if (ours) params.set("sample", "1");
   return `/first-look?${params}`;
 }
 

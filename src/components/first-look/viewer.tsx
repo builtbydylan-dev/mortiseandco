@@ -16,7 +16,7 @@ import { Look } from "./look";
 import { labelOf, lookIds, type LookId } from "./looks";
 import { NAME_LIMIT, tidyName } from "./name";
 import { Round } from "./round";
-import { isMadeUp, sampleKinds, samples } from "./samples";
+import { sampleKinds, samples } from "./samples";
 import styles from "./viewer.module.css";
 
 const NOBODY = "Your name here";
@@ -175,7 +175,7 @@ function Preview({
     const guess = guessKind(tidied);
     const kind = view.picked || guess === "other" ? view.kind : guess;
     if (kind !== view.kind) renew();
-    setView((v) => ({ ...v, name: tidied, kind }));
+    setView((v) => ({ ...v, name: tidied, kind, ours: false }));
   };
 
   const change = () => {
@@ -257,7 +257,7 @@ function Preview({
             Send it to someone
           </button>
         </div>
-        {isMadeUp(view.name) ? (
+        {view.ours ? (
           <button type="button" className={buttonClass("light", styles.keep)} onClick={change}>
             <span>
               Put your name <span className={styles.from}>on it</span>

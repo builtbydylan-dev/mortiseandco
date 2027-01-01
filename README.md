@@ -75,7 +75,7 @@ The blank book at the end of the shelf is `yours`, in the same file.
 
 There are 34 kinds of place, and each has four looks. The first is a design of its own, a picture that moves and that people can play with: stained glass that lights up the floor, a pizza to spin, a barber's clippers. The other three (`sunrise`, `bright` and `roadside`) are the same for everyone, with their own colors, building and giant round thing for each kind.
 
-People who don't want to type can pick one of the round things that roll by under the name box. That puts up a place we made up (`samples.ts`), and then asks for their name.
+People who don't want to type can pick one of the round things that roll by under the name box. That puts up a place we made up (`samples.ts`), which asks for their name instead of offering to keep it (its address ends in `&sample=1`).
 
 You can also make one for somebody and send them the link. Only the name is needed:
 

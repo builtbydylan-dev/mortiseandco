@@ -29,7 +29,7 @@ export function websiteFor(name: string, likely?: KindId) {
 export const sampleFor = (kind: KindId) => make(samples[kind].name, kind, lookIds.slice(0, 1), samples[kind].short);
 
 function make(name: string, kind: KindId, looks: LookId[], sample?: string) {
-  const view: FirstLook = { name, kind, picked: false, look: looks[0] };
+  const view: FirstLook = { name, kind, picked: false, look: looks[0], ours: !!sample };
   const reel: Reel = {
     brisk: !!sample,
     startup: [
@@ -53,7 +53,7 @@ function make(name: string, kind: KindId, looks: LookId[], sample?: string) {
       return [own, ...shared];
     },
   };
-  return { name, reel, path: (index = 0) => firstLookPath({ ...view, look: looks[index] }) };
+  return { name, ours: view.ours, reel, path: (index = 0) => firstLookPath({ ...view, look: looks[index] }) };
 }
 
 /** The design drawn for just this kind of place, moving, with the page's words over it. */

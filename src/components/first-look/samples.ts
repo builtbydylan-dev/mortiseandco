@@ -44,5 +44,5 @@ export const samples: Record<KindId, { short: string; name: string }> = {
 
 export const sampleKinds = Object.keys(samples) as KindId[];
 
-/** Whether it's one of our made-up names, so nobody's own website yet. */
+/** Whether it's one of our made-up names. */
 export const isMadeUp = (name: string) => sampleKinds.some((kind) => samples[kind].name === name);

@@ -54,7 +54,7 @@ export function Hero({
   const [website, setWebsite] = useState<Website>();
   /** The last kind of place that they tried one for, and whether that's what's on now. */
   const [tried, setTried] = useState<KindId>();
-  const trying = !!website && !!tried && website.name === samples[tried].name;
+  const trying = !!tried && !!website?.ours;
 
   useEffect(() => {
     const root = rootRef.current;
@@ -99,7 +99,7 @@ export function Hero({
     try {
       next = (await websites()).sampleFor(kind);
     } catch {
-      return router.push(`/first-look?${new URLSearchParams({ name: samples[kind].name, kind })}`);
+      return router.push(`/first-look?${new URLSearchParams({ name: samples[kind].name, kind, sample: "1" })}`);
     }
     setTried(kind);
     setWebsite(next);
@@ -112,7 +112,7 @@ export function Hero({
     const name = tidyName(typed);
     if (!name) return nameRef.current?.focus();
     nameRef.current?.blur(); // the arrow keys are the computer's from here, and a phone puts its keyboard away
-    if (name === website?.name) return press("enter");
+    if (name === website?.name && !trying) return press("enter");
     playSound("enter");
     let next: Website;
     try {
@@ -225,7 +225,7 @@ export function Hero({
                       onBlur={() => stageRef.current?.type(false)}
                     />
                     <button type="submit" className={buttonClass("primary", "shrink-0 cursor-pointer")}>
-                      {website && tidyName(typed) === website.name ? "Full size" : "Show me"}
+                      {website && !trying && tidyName(typed) === website.name ? "Full size" : "Show me"}
                     </button>
                   </div>
                 </form>
@@ -235,7 +235,7 @@ export function Hero({
                 <div className="hero-more">
                   <p data-part="label" className="pointer-events-auto">
                     {website ? (
-                      <span key={website.name} data-like="" className="block">
+                      <span key={website.path()} data-like="" className="block">
                         {trying ? (
                           <Link href={website.path()} prefetch={false}>
                             Open it in full size
