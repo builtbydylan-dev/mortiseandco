@@ -147,7 +147,7 @@ const other: MakeScene = ({ name, font }) => {
         x: free.x + w * 0.012,
         y: top + h * 0.018,
         w: free.w - w * 0.024,
-        h: bottom - top - (narrow ? 124 : 98) * u,
+        h: bottom - top - (narrow ? 130 : 124) * u, // the cat fits in under it
       };
       letters = set(pen, name, {
         font,
@@ -209,6 +209,8 @@ const other: MakeScene = ({ name, font }) => {
       pen.globalAlpha = smooth(on);
       if (on > 0) inside.lay(pen);
       pen.globalAlpha = 1;
+
+      drawShelf(pen);
 
       // The street, in the glass
       pen.save();
@@ -346,10 +348,10 @@ const other: MakeScene = ({ name, font }) => {
     pen.fillRect(0, y - 5, w, 7);
   }
 
-  function drawSill(pen: Pen) {
-    const { w, h, narrow } = room;
+  /** Plants, and the cat. They're inside, behind the letters on the glass. */
+  function drawShelf(pen: Pen) {
+    const { w, narrow } = room;
     const bottom = glass.y + glass.h;
-    // Plants, and the cat
     const pots: [number, number, number][] = narrow
       ? [
           [0.42, 0.8, 0],
@@ -390,7 +392,12 @@ const other: MakeScene = ({ name, font }) => {
       );
     }
     const cat = catAt();
-    put(pen, cat.x, cat.y, () => drawCat(pen), { size: u * (narrow ? 0.72 : 0.86) });
+    put(pen, cat.x, cat.y, () => drawCat(pen), { size: u * 0.72 });
+  }
+
+  function drawSill(pen: Pen) {
+    const { w, h, narrow } = room;
+    const bottom = glass.y + glass.h;
 
     // The sign on its chain
     const sign = signAt();

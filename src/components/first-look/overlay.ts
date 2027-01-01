@@ -46,8 +46,9 @@ export function drawOverlay(design: Design, words: Words, toy: string, w: number
   const beside = design.words === "row";
   const centered = design.words === "middle";
   const high = beside ? Math.max(tall, doesTall) : tall + 19.2 + doesTall;
-  const wide =
-    design.words === "left" ? Math.max(does, ...lines.map((line) => pen.measureText(line).width)) : w - SIDE * 2;
+  // A browser counts a balanced sentence as wide as it was before that.
+  const sentence = Math.min(pen.measureText(words.line).width, LINE * 21);
+  const wide = design.words === "left" ? Math.max(does, sentence) : w - SIDE * 2;
   const box: Box = { x: SIDE, y: h - 38.4 - high, w: wide, h: high + 38.4 };
   const lineAt = beside ? box.y + (high - tall) / 2 : box.y;
   pen.font = font(600, LINE);

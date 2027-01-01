@@ -133,7 +133,7 @@ async function lineUp(kinds) {
   const size = { width: kinds.length * ROUND, height: ROUND };
   const { size: bytes } = await sharp({ create: { ...size, channels: 4, background: "#0000" } })
     .composite(parts)
-    .webp({ quality: 82, alphaQuality: 90, effort: 6 })
+    .webp({ quality: 65, alphaQuality: 70, effort: 6, smartSubsample: true })
     .toFile(join(ROOT, file));
   console.log(`${file}: ${size.width} × ${size.height}, ${Math.round(bytes / 1024)} KB`);
 }

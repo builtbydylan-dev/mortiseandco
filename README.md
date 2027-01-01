@@ -18,7 +18,7 @@ Open http://localhost:3000. Without a Resend key, contact form submissions are p
 | Page | What's on it |
 | --- | --- |
 | `/` | The homepage: a 3D computer that flips through our work, and puts up a website with the visitor's name on it when they type one. Then a quick tour of everything below |
-| `/first-look` | That website in full size: three looks to flip through, and a form for anyone who wants to keep it (see "First looks" below). Kept out of search results and the sitemap |
+| `/first-look` | That website in full size: a moving design drawn for that kind of place and three more looks to flip through, and a form for anyone who wants to keep it (see "First looks" below). Kept out of search results and the sitemap |
 | `/services` | An adding machine that works out what a project starts at, then services and prices, who we build for, the extras, how it works and pricing questions |
 | `/work` | The projects as books on a turning shelf, then side by side, with a page for each one at `/work/<slug>` (the goal, what we built, the phone view) |
 | `/process` | A whole project on one board, showing who does what, and what we'll need from the client as a list to tick off |
@@ -73,24 +73,31 @@ The blank book at the end of the shelf is `yours`, in the same file.
 
 "See your website before you pay." Someone types the name of their church or business on the homepage, the computer starts up with a website that has that name on it, and the page moves in and opens it in full size at `/first-look`. The words and pictures on it are stand-ins, and the bar at the bottom says so. **Keep it** opens a short form that reaches you the same way the contact form does, with a link to what they were looking at.
 
+There are 34 kinds of place, and each has four looks. The first is a design of its own, a picture that moves and that people can play with: stained glass that lights up the floor, a pizza to spin, a barber's clippers. The other three (`sunrise`, `bright` and `roadside`) are the same for everyone, with their own colors, building and giant round thing for each kind.
+
+People who don't want to type can pick one of the round things that roll by under the name box. That puts up a place we made up (`samples.ts`), and then asks for their name.
+
 You can also make one for somebody and send them the link. Only the name is needed:
 
 ```
 https://www.mortiseandco.com/first-look?name=Cedar+Hollow+Church&kind=church&look=bright
 ```
 
-- `kind` is `church`, `food`, `trades`, `beauty` or `other`. Without it, we go by the name.
-- `look` is `sunrise` (the first one), `bright` or `roadside`.
+- `kind` is one of: `church`, `youth`, `nonprofit`, `school`, `restaurant`, `pizza`, `coffee`, `bakery`, `bar`, `farm`, `builder`, `plumbing`, `electric`, `heating`, `lawn`, `cleaning`, `handy`, `auto`, `salon`, `barber`, `nails`, `gym`, `dentist`, `health`, `shop`, `flowers`, `pets`, `photo`, `events`, `inn`, `realty`, `office`, `startup` or `other`. Without it, we go by the name.
+- `look` is `sunrise`, `bright` or `roadside`. Without it, they see the design of its own.
 - `&keep` at the end opens the form right away.
 
 Everything is in `src/components/first-look/`:
 
-- **`kinds.ts`** has the stand-in words for each kind of place, and the words in a name that give the kind away ("chapel", "plumbing"). Add to those when the wrong picture comes up.
-- **`looks.ts`** has the three looks and their colors. How they're laid out is in `look.tsx` and `look.module.css`, and their drawings in `scenes.tsx`, `buildings.tsx` and `rounds.tsx`.
+- **`kinds.ts`** has the stand-in words for each kind of place, and **`guess.ts`** the words in a name that give the kind away ("chapel", "plumbing"). Add to those when the wrong picture comes up.
+- **`designs.ts`** has the design for each kind: its lettering, its colors, and its file in `scenes/`, which draws the picture. What those are drawn with is in `scenes/kit.ts`. The rest of that page is `below.tsx`.
+- **`looks.ts`** has the three shared looks, and `colors.ts` their colors. How they're laid out is in `look.tsx` and `look.module.css`, and their drawings in `scenes.tsx`, `buildings.tsx` and `rounds.tsx`.
 - **`fit.ts`** makes a name fit, from "Joy" to "First Presbyterian Church of Northeast Ohio" (`name.ts` tidies it up first).
 - **`viewer.tsx`** is the page around it, with the bar, and **`keep.tsx`** is the form. Its prices come from `services.ts`.
 
-The computer shows pictures of the looks, in `public/looks/`, with the name drawn on top. After changing how a look is drawn, its words or its colors, take them again:
+To add a kind of place, start in `kinds.ts`. The type checker (`npx tsc --noEmit`) then points out everything else it needs, and after that it needs its pictures, as described next.
+
+The computer draws the moving designs live. For the other three it has pictures, in `public/looks/`, and puts the name on top. The round things people pick from are in one picture there too. After changing how a shared look or a round thing is drawn, its words or its colors, take them again (the top of the script says how to take only some):
 
 ```bash
 npm run build && npm start
@@ -103,7 +110,7 @@ node scripts/looks.mjs http://localhost:3000
 - **Hand-drawn marks** (`src/components/marks.tsx`): one word in each page title gets a marker underline or a loose circle (`mark` on `PageHero`), plus the "$500" price, "Dylan" and "project" in the contact headings. There are two short handwritten notes, and Dylan's photo is a taped instant photo.
 - **Color blocks:** a tilted honey band of services across the top of the walnut "What we do" section, honey for the process steps, walnut for the contact section and the closing "Have a project in mind?" band. Solid buttons sit on a brass edge and press in when clicked.
 - **Colors** (Walnut & Brass) are Tailwind tokens at the top of `src/app/globals.css`: page `#faf7f2`, walnut `#5b3a26` (buttons and the walnut sections), brass `#b0843a` (marks and details), honey `#f1dcad` (the band, process and highlights), ink `#1c1510` (the work section and footer).
-- **Type:** Fraunces (serif) for headings and the wordmark, Libre Franklin for text, buttons and labels, Caveat for the handwritten notes, Geist Mono for anything the computer "types". They're self-hosted in `src/app/fonts/`, along with four more that only the first looks use, so those don't look like our own site: Young Serif, Caprasimo, Big Shoulders and Figtree.
+- **Type:** Fraunces (serif) for headings and the wordmark, Libre Franklin for text, buttons and labels, Caveat for the handwritten notes, Geist Mono for anything the computer "types". They're self-hosted in `src/app/fonts/`, along with the ones that only the first looks use, so those don't look like our own site (`fonts.ts` and `faces.ts` in `src/components/first-look/` say which is for what). All of them are free to use on any website.
 - **Logo:** "The Joint", two pieces that fit together. `LogoMark` and `Wordmark` in `src/components/ui.tsx` draw it in code (it also separates the items in the moving band); the browser-tab icon is `src/app/icon.svg`. Google and phones can't use an SVG, so `node scripts/icons.mjs` draws the other icons from it: run it again if the logo changes.
 
 ## Email signature
@@ -149,7 +156,7 @@ Use `rooms` for the About page, `lift` for the 404 page, or nothing for all thre
 
 - It browses by itself: a site sits for a moment, scrolls down, and the next one rolls up. The times are at the top of `player.ts`. Scrolling the page turns the computer to the front, moves in through its screen and flips through the sites on the way.
 - ← and → (its own keys, or the ones on a keyboard) flip through the sites, and Enter opens **the library**: every project full screen, to scroll or drag through. Picking one there opens the live website in a new tab. The "Open the library" link in the work section and the globe open it too.
-- When someone types a name, their first look takes the place of our work on the screen, and opens by itself after a moment (`LOOK` in `stage.ts`). Pressing ← or →, or scrolling, keeps them on the computer instead, and Enter opens the look that's up. Without 3D, the form goes straight to the page.
+- When someone types a name, their first look takes the place of our work on the screen, and opens by itself after a moment (`LOOK` in `stage.ts`). Pressing ← or →, or scrolling, keeps them on the computer instead, and Enter opens the look that's up. One of our made-up places always stays on the computer until they open it, and there ← and → go on to the next place. Without 3D, the form goes straight to the page.
 - It makes a soft clack when someone presses a key, and never by itself. The speaker button in the header turns that off.
 - three.js only loads on the homepage, after the text. Until it's ready, a **still picture** of the computer stands in. Browsers without a graphics card to draw it (and visitors with data saver on) keep the picture, with a site on its screen, and the hero is one screen tall.
 - **If you change how the computer looks,** remake the still pictures in `src/components/computer/stills/`, or it will jump when the 3D takes over. They are the 3D canvas saved as a picture while the computer is at rest: from a 1600×1000 window, cropped to x 460–1204 and y 208–832; and from a 600×1052 window, cropped to x 56–600 and y 228–652 (the `-tall` ones). `off` has the screen off, `on` has the first site on it.
