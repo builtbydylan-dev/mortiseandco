@@ -37,7 +37,7 @@ All copy lives in `src/content/`, so you rarely need to touch components:
 
 | File | What it controls |
 | --- | --- |
-| `site.ts` | Name, legal name, tagline, location and service area, photos, SEO title/description, reply time, nav, and the Layeron booking settings (see below) |
+| `site.ts` | Name, legal name, tagline, location and service area, photos, SEO title/description, reply time, nav, the Instagram and Facebook links, and the Layeron booking settings (see below) |
 | `services.ts` | The services list with prices, the itemized website package ("What's in a $500 website" on `/services`), the one-page package ("What's in a $200 one-page website", including its $15/mo hosting line), plus the "also available" extras (also used by the moving band under the hero). The adding machine and the FAQ page work out their prices from it too |
 | `estimate.ts` | The words on the adding machine's keys and on the list it prints. Its prices come from `services.ts` |
 | `projects.ts` | The Work gallery and the project pages (see below) |

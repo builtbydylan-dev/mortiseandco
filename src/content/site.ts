@@ -39,6 +39,15 @@ export const site = {
    */
   layeronId: "mortiseandco" as string,
 
+  /**
+   * The studio's own accounts, for the footer and the contact form, and so that Google knows they belong to us.
+   * Take one out and it's gone everywhere.
+   */
+  social: [
+    { name: "Instagram", href: "https://www.instagram.com/mortiseandcollc/" },
+    { name: "Facebook", href: "https://www.facebook.com/1569247392934001" },
+  ],
+
   /** How soon people hear back. Shown with the contact form, the FAQ and the closing band on most pages. */
   replyTime: "within one business day",
 

@@ -3,7 +3,7 @@ import { bookingHref, site } from "@/content/site";
 import { ContactForm } from "./contact-form";
 import { Mark } from "./marks";
 import { BookingArrow } from "./services";
-import { Section, TextLink } from "./ui";
+import { Section, SocialIcon, TextLink } from "./ui";
 
 const reply = site.replyTime.charAt(0).toUpperCase() + site.replyTime.slice(1);
 
@@ -51,7 +51,7 @@ export function ContactPanel({
   const muted = dark ? "text-cream-muted" : "text-muted";
   const rule = dark ? "border-cream/20" : "border-fg/15";
   return (
-    <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-8">
+    <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-8">
       <div className="lg:col-span-4">
         <Heading className={`text-[14px] font-medium ${muted}`}>What happens next</Heading>
         <ol className={`mt-4 border-b ${rule}`}>
@@ -72,7 +72,13 @@ export function ContactPanel({
         </ol>
 
         <div className="mt-8 flex items-center gap-4">
-          <Image src={site.avatar} alt="" width={56} height={56} className="size-12 shrink-0 rounded-full object-cover" />
+          <Image
+            src={site.avatar}
+            alt=""
+            width={56}
+            height={56}
+            className="size-12 shrink-0 rounded-full object-cover"
+          />
           <p className={`text-[15px] leading-snug ${muted}`}>
             <span className={`block font-semibold ${dark ? "text-cream" : "text-fg"}`}>
               You’ll hear back from {site.owner.split(" ")[0]}.
@@ -84,7 +90,9 @@ export function ContactPanel({
         {bookingHref ? (
           <div className={`mt-8 border-t pt-6 ${rule}`}>
             <p className={`font-semibold ${dark ? "text-cream" : "text-fg"}`}>Already know what you need?</p>
-            <p className={`mt-1 text-[15px] leading-relaxed ${muted}`}>Pick a package and a time for your free intro call.</p>
+            <p className={`mt-1 text-[15px] leading-relaxed ${muted}`}>
+              Pick a package and a time for your free intro call.
+            </p>
             <p className="mt-3">
               <TextLink href={bookingHref} tone={dark ? "dark" : "light"}>
                 Choose a package <BookingArrow />
@@ -95,11 +103,24 @@ export function ContactPanel({
       </div>
 
       <div
-        className={`rounded-lg bg-surface p-6 text-fg sm:p-9 lg:col-span-7 lg:col-start-6 ${
+        className={`rounded-lg bg-surface p-6 text-fg sm:p-9 lg:col-span-7 lg:col-start-6 lg:row-span-2 ${
           dark ? "shadow-[8px_8px_0_0_var(--color-honey)]" : "border border-fg/10"
         }`}
       >
         <ContactForm />
+      </div>
+
+      {/* After the form on a phone, and beside it when there's room. */}
+      <div className={`self-start border-t pt-6 lg:col-span-4 ${rule}`}>
+        <p className={`font-semibold ${dark ? "text-cream" : "text-fg"}`}>Not ready yet?</p>
+        <p className={`mt-1 text-[15px] leading-relaxed ${muted}`}>Follow along, and say hi whenever you like.</p>
+        <p className="mt-3 flex flex-wrap gap-x-7 gap-y-2">
+          {site.social.map(({ name, href }) => (
+            <TextLink key={name} href={href} target="_blank" rel="noreferrer" tone={dark ? "dark" : "light"}>
+              <SocialIcon name={name} /> {name}
+            </TextLink>
+          ))}
+        </p>
       </div>
     </div>
   );

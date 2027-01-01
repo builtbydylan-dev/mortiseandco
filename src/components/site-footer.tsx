@@ -2,7 +2,7 @@ import { cacheLife } from "next/cache";
 import { bookingHref, site } from "@/content/site";
 import { BackToTop } from "./back-to-top";
 import { NavLink } from "./nav-link";
-import { ArrowRight, LogoMark, TextLink, Wordmark } from "./ui";
+import { ArrowRight, LogoMark, SocialIcon, TextLink, Wordmark } from "./ui";
 
 async function CurrentYear() {
   "use cache";
@@ -23,8 +23,8 @@ export function SiteFooter() {
               <Wordmark tone="dark" className="text-2xl" />
             </NavLink>
             <p className="mt-6 max-w-sm text-[16px] leading-relaxed text-cream-muted">
-              A small web studio in {site.location}, building websites for small businesses, churches and
-              ministries, and startups.
+              A small web studio in {site.location}, building websites for small businesses, churches and ministries,
+              and startups.
             </p>
             <div className="mt-6">
               <TextLink tone="dark" href="/contact">
@@ -69,6 +69,23 @@ export function SiteFooter() {
                 </li>
               ) : null}
               <li className="text-cream-muted">{site.serviceArea}</li>
+            </ul>
+
+            <h2 className="mt-8 text-[14px] font-medium text-cream-muted">Follow along</h2>
+            <ul className="mt-4 grid gap-2.5 text-[16px] text-cream/85">
+              {site.social.map(({ name, href }) => (
+                <li key={name}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={`inline-flex items-center gap-2.5 ${linkClass}`}
+                  >
+                    <SocialIcon name={name} />
+                    {name}
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
         </div>

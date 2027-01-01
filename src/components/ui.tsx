@@ -128,8 +128,8 @@ export function Wordmark({ tone = "light", className = "" }: { tone?: "light" | 
     <span
       className={`font-serif font-medium tracking-[-0.015em] ${tone === "light" ? "text-walnut" : "text-cream"} ${className}`}
     >
-      Mortise{" "}
-      <span className={`font-normal italic ${tone === "light" ? "brass-text-deep" : "brass-text"}`}>&amp;</span> Co.
+      Mortise <span className={`font-normal italic ${tone === "light" ? "brass-text-deep" : "brass-text"}`}>&amp;</span>{" "}
+      Co.
     </span>
   );
 }
@@ -232,6 +232,25 @@ export const Pencil = (p: SVGProps<SVGSVGElement>) => (
 export const Plus = (p: SVGProps<SVGSVGElement>) => (
   <Icon strokeWidth={1.5} {...p}>
     <path d="M12 4v16M4 12h16" />
+  </Icon>
+);
+
+const socialIcons = {
+  Instagram: (
+    <>
+      <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="16.9" cy="7.1" r="0.6" fill="currentColor" />
+    </>
+  ),
+  Facebook: (
+    <path d="M17 3.2h-2.4a4.1 4.1 0 0 0-4.1 4.1V10H7.6v3.7h2.9v7.1h3.7v-7.1h2.7l.8-3.7h-3.5V7.7c0-.5.4-.9.9-.9H17z" />
+  ),
+};
+
+export const SocialIcon = ({ name, ...p }: SVGProps<SVGSVGElement> & { name: keyof typeof socialIcons }) => (
+  <Icon className="size-[1.15em] shrink-0" {...p}>
+    {socialIcons[name]}
   </Icon>
 );
 
@@ -368,7 +387,9 @@ export function SectionHead({
   const dark = tone === "dark";
   return (
     <div className={`grid gap-x-8 gap-y-4 border-t pt-5 lg:grid-cols-12 ${dark ? "border-cream/25" : "border-fg/80"}`}>
-      <p className={`text-[14px] font-medium lg:col-span-3 lg:pt-2.5 ${dark ? "text-cream-muted" : "text-muted"}`}>{label}</p>
+      <p className={`text-[14px] font-medium lg:col-span-3 lg:pt-2.5 ${dark ? "text-cream-muted" : "text-muted"}`}>
+        {label}
+      </p>
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between lg:col-span-9">
         <div className="max-w-3xl">
           <h2 id={id} className={`heading text-[clamp(2.4rem,5vw,4.25rem)] ${dark ? "text-cream" : ""}`}>

@@ -39,6 +39,7 @@ const jsonLd = {
       url: siteUrl,
       logo: `${siteUrl}/mortise-and-co-logo.png`,
       description: site.description,
+      sameAs: site.social.map((account) => account.href),
       address: { "@type": "PostalAddress", addressRegion: "OH", addressCountry: "US" },
       areaServed: [site.location, "United States"],
       founder: {
