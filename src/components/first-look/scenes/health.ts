@@ -41,7 +41,7 @@ const health: MakeScene = ({ name, font }) => {
       ripples = ripples.filter(({ age }) => age < 3);
     },
     draw(pen) {
-      const { w, h, free } = room;
+      const { w, h, free, words } = room;
       pen.fillStyle = blend(pen.createLinearGradient(0, 0, 0, h), ["#dfe9df", "#f4e9dc", "#f3d9c8"]);
       pen.fillRect(0, 0, w, h);
       const [x, y] = [w / 2 + lean.x, free.y + free.h * 0.5 + lean.y];
@@ -70,6 +70,12 @@ const health: MakeScene = ({ name, font }) => {
           );
         }
       }
+      // A little paler where the words are
+      pen.fillStyle = blend(pen.createLinearGradient(0, words.y - h * 0.12, 0, words.y + h * 0.04), [
+        "rgba(244,228,214,0)",
+        "rgba(244,228,214,.3)",
+      ]);
+      pen.fillRect(0, 0, w, h);
       for (const { x: rx, y: ry, age } of ripples) {
         pen.strokeStyle = `rgba(255,253,246,${0.8 * (1 - age / 3)})`;
         pen.lineWidth = 3;

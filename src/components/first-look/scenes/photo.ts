@@ -277,7 +277,7 @@ const photo: MakeScene = ({ name, font }) => {
   }
 
   function drawGrass(pen: Pen, row: number) {
-    const { w, h, words } = room;
+    const { w, h, narrow, words } = room;
     const color = ["#4a1f4e", "#321338", "#1f0b26"][row];
     const base = lerp(words.y + h * 0.05, h * 0.98, row / 2);
     pen.fillStyle = color;
@@ -302,11 +302,14 @@ const photo: MakeScene = ({ name, font }) => {
       pen.stroke();
       if (roll() < 0.12) {
         const petal = roll.one(["#ffb25e", "#ff7d84", "#fff0d2"]);
+        // On a phone there are words in front of all of it
+        if (narrow && base - long > words.y) pen.globalAlpha = 0.45;
         for (let p = 0; p < 6; p++) {
           const r = (3 + row * 3.4) * 0.9;
           disc(pen, x + lean + Math.cos((p / 6) * TAU) * r, base - long + Math.sin((p / 6) * TAU) * r, r * 0.72, petal);
         }
         disc(pen, x + lean, base - long, 2.4 + row * 2.2, "#7a2a4d");
+        pen.globalAlpha = 1;
       }
     }
   }

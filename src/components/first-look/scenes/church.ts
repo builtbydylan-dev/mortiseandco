@@ -135,7 +135,7 @@ const church: MakeScene = ({ name, font }) => {
       sun.up += (up - sun.up) * Math.min(1, dt * 5);
     },
     draw(pen) {
-      const { w, h, scale } = room;
+      const { w, h, scale, words } = room;
       const { box, size } = letters;
       const pad = size * 0.2;
       const place = [box.x - pad, box.y - pad, box.w + pad * 2, box.h + pad * 2] as const;
@@ -158,6 +158,12 @@ const church: MakeScene = ({ name, font }) => {
         pen.drawImage(window, ...place);
       }
       pen.globalAlpha = 1;
+      // It spreads out on its way to us. By the time it gets to the words, there isn't much of it left.
+      pen.fillStyle = blend(pen.createLinearGradient(0, lerp(floor, words.y, 0.35), 0, words.y), [
+        "rgba(246,240,228,0)",
+        "rgba(246,240,228,.52)",
+      ]);
+      pen.fillRect(0, floor, w, h);
       // Outside it's still dark at first.
       if (day < 1) {
         pen.globalAlpha = (1 - smooth(day)) * 0.62;
