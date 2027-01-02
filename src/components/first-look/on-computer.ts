@@ -13,8 +13,8 @@ import { sheet } from "./scenes/kit";
 import { asDrawn } from "./tune";
 
 /*
- * A visitor's own website, for the computer on the homepage and for the screen of Dylan's card. Loaded when somebody
- * uses the name box on the homepage, so nobody else there has to wait for it.
+ * A visitor's own website, for the computer on the homepage. Loaded when somebody uses the name box there, so
+ * nobody else has to wait for it.
  */
 
 /**
@@ -58,12 +58,12 @@ function make(name: string, kind: KindId, looks: LookId[], sample?: string) {
 }
 
 /** The design drawn for just this kind of place, moving, with the page's words over it. */
-export async function bringToLife(name: string, kind: KindId, phone: boolean, size = SCREEN) {
+async function bringToLife(name: string, kind: KindId, phone: boolean): Promise<Moving> {
   const design = designs[kind];
   const [scene] = await Promise.all([cast(design, name), loadFonts(overlayFonts)]);
   await breathe();
 
-  const { width, height } = size;
+  const { width, height } = SCREEN;
   const scale = phone ? 0.625 : 1;
   const over = drawOverlay(design, kinds[kind], design.toy, width, height, scale);
   const room = roomFor(width, height, over.menu, over.box, scale, scale);
@@ -72,28 +72,15 @@ export async function bringToLife(name: string, kind: KindId, phone: boolean, si
   await breathe();
   scene.fit(room);
 
-  const step = (dt: number) => scene.step(hand.move(dt, room));
-  const draw = () => {
-    pen.setTransform(scale, 0, 0, scale, 0, 0);
-    scene.draw(pen);
-    pen.drawImage(over.canvas, 0, 0, width, height);
-  };
   return {
     picture,
     beat(dt, at) {
       if (at) hand.follow(at.x, at.y);
       else hand.leave();
-      step(dt);
-      draw();
+      scene.step(hand.move(dt, room));
+      pen.setTransform(scale, 0, 0, scale, 0, 0);
+      scene.draw(pen);
+      pen.drawImage(over.canvas, 0, 0, width, height);
     },
-    /** Lets it come to rest, for a picture that keeps still (as settle() in perform.ts does in full size). */
-    settle() {
-      hand.rest(scene.rest?.());
-      for (let i = 0, calm = 0; i < 300 || (calm < 90 && i < 1500); i++) {
-        step(1 / 60);
-        calm = scene.busy?.() ? 0 : calm + 1;
-      }
-      draw();
-    },
-  } satisfies Moving & { settle: () => void };
+  };
 }

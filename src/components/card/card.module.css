@@ -1,218 +1,764 @@
-/* The wall. It takes the color of what's on the card's screen, with light falling on it from the top left. */
-.room {
-  --wall: #21463a;
-  /* The card is as large as the window has room for, like one that's held close. */
-  --w: max(17rem, min(100vw - 2rem, (100svh - clamp(2rem, 9svh, 6rem)) / 1.75, 31rem));
-  position: relative;
-  display: grid;
+/*
+ * Dylan's card. These are its own colors. When it dresses up as some kind of place, the same names get that place's
+ * colors on the card itself, and --face its letters (see wardrobe.ts).
+ */
+.card {
+  --paper: #faf7f2;
+  --paper-ink: #1f1813;
+  --button: #5b3a26;
+  --on-button: #f9f3e8;
+  --tile: #e2be74;
+  --on-tile: #1f1813;
+  /** The line under the name */
+  --accent: #a3283a;
+  --band: #f1dcad;
+  --band-ink: #2a1a10;
+  /** How wide Dylan's name is, in ems */
+  --wide: 6.7;
+
+  --letters: var(--font-fraunces), Georgia, serif;
+  --soft: color-mix(in srgb, var(--paper-ink) 76%, var(--paper));
+  --line: color-mix(in srgb, var(--paper-ink) 17%, var(--paper));
+  /** Headings keep about the same length, whatever they're set in. */
+  --slim: clamp(0.6, 6.7 / var(--wide), 1.14);
+
+  /** The gap between two parts that fit together */
+  --gap: 8px;
+  /** How far the photo goes into the sign */
+  --deep: 74px;
+  --photo: clamp(132px, 40.5vw, 158px);
   min-height: 100dvh;
-  padding-block: 1rem;
-  place-items: center;
+  overflow-x: clip;
+  background: var(--paper);
+  color: var(--paper-ink);
+  font-size: 17px;
+  line-height: 1.5;
+}
+.card[data-dressed] {
+  --letters: var(--face), var(--font-fraunces), Georgia, serif;
+}
+.card h1,
+.card h2 {
+  font-family: var(--letters);
+  font-weight: 400;
+}
+.card h2 {
+  font-size: calc(32px * var(--slim));
+  line-height: 1.08;
+}
+.card:not([data-dressed]) :is(h1, h2) {
+  letter-spacing: -0.025em;
+}
+.card p,
+.links span {
+  text-wrap: pretty;
+}
+.card :focus-visible {
+  outline-color: currentColor;
+}
+
+/* ---------- the sign ---------- */
+
+.sign {
+  position: relative;
   overflow: hidden;
-  background:
-    radial-gradient(110% 80% at 24% 4%, rgb(255 255 255 / 0.17), transparent 62%),
-    radial-gradient(130% 90% at 64% 112%, rgb(0 0 0 / 0.36), transparent 64%), var(--wall);
-  transition: background-color 1.1s;
-  cursor: grab;
-  touch-action: pan-y pinch-zoom; /* going sideways turns the card */
+  height: clamp(220px, 39svh, 320px);
+  border-radius: 0 0 26px 26px;
+  background: var(--back, #4a2e1d);
+  cursor: pointer;
+  touch-action: pan-y;
   user-select: none;
-  -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
-
-/* In giant letters behind the card, in windows with room for it. */
-.sign {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  display: none;
-  translate: 0 -54%;
-  white-space: pre;
-  font: 600 min(40vw, 64svh) / 1 var(--font-serif);
-  letter-spacing: -0.045em;
-  color: rgb(var(--sign, 255 255 255) / 0.1);
-  pointer-events: none;
-}
-@media (min-width: 60rem) and (min-aspect-ratio: 5 / 4) {
-  .sign {
-    display: flex;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .sign {
-    animation: pass linear infinite;
-    transition: opacity 0.8s 0.2s;
-  }
-  @starting-style {
-    .sign {
-      opacity: 0;
-    }
-  }
-}
-@keyframes pass {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-/* The 3D fills the window, or as much of it as the card needs to turn around in. */
-.canvas {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: min(100%, var(--w) * 1.9);
-  height: 100%;
-  translate: -50%;
-  opacity: 0;
-}
-.room[data-live] .canvas {
-  opacity: 1;
-  transition: opacity 0.3s;
-}
-
-/* Everything from here on lies over the card. The 3D looks at it from just as far away (DISTANCE in layout.ts). */
-.card {
-  position: relative;
-  width: var(--w);
-  aspect-ratio: 2 / 3.5;
-  perspective: calc(var(--w) * 4.45);
-}
-.body,
-.front,
-.back {
+.sign canvas,
+.sign img {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
 }
-.body {
-  transform-style: preserve-3d;
+.sign img {
+  object-fit: cover;
 }
-.front,
-.back {
-  backface-visibility: hidden;
-}
-.back {
-  transform: translateZ(calc(var(--w) * -0.15)) rotateY(180deg);
-}
-
-/* ---------- the still pictures, which reach 45% of its width further than the card on every side ---------- */
-
-.still {
+/** What the design has to stay clear of: the top edge, and the strip that the photo is in */
+.over {
   position: absolute;
-  top: -25.7143%;
-  left: -45%;
-  width: 190%;
-  max-width: none;
+  inset: 0 0 auto;
+  height: 12px;
+}
+.under {
+  position: absolute;
+  inset: auto 20px 0;
+  height: calc(var(--deep) - 8px);
+}
+.sells {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: space-between;
+  height: calc(var(--deep) - 8px);
+  color: #e2be74;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: min(21px, 5.2vw);
+  font-weight: 500;
+  line-height: 1;
+  text-align: center;
+  text-shadow:
+    -1px 1px 0 #22130a,
+    -2px 2px 0 #22130a;
   pointer-events: none;
 }
-.room[data-live] .first {
-  visibility: hidden;
-  transition: visibility 0s 0.3s;
+.sells span {
+  width: calc(50% - var(--photo) / 2 - var(--gap));
+  padding-top: 13px;
 }
-.plain,
-.room[data-flat] .first {
-  display: none;
-}
-.room[data-flat] .plain {
-  display: block;
-}
-/* Without 3D it's as thin as paper, but it still turns over. */
-.room[data-flat] .body {
-  transform: translateZ(calc(var(--w) * -0.075)) translateZ(calc(var(--w) * 0.075));
-}
-.room[data-flat][data-side="back"] .body {
-  transform: translateZ(calc(var(--w) * -0.075)) rotateY(180deg) translateZ(calc(var(--w) * 0.075));
-}
-@media (prefers-reduced-motion: no-preference) {
-  .room[data-flat] .body {
-    transition: transform 0.7s cubic-bezier(0.3, 0, 0.2, 1);
-  }
-}
-
-/* ---------- what you can press, and type on ---------- */
-
-.key,
-.glass,
-.name,
-.go {
+/** It also does its trick when it's tapped, so on a phone this is only for a keyboard. */
+.toy {
   position: absolute;
+  right: 14px;
+  bottom: 14px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--paper);
+  padding: 0 14px;
+  color: var(--paper-ink);
+  font-size: 15px;
+  font-weight: 600;
 }
-.key {
-  border-radius: calc(var(--w) * 0.0425);
-  cursor: pointer;
-}
-.glass {
-  cursor: text;
-}
-a.glass {
-  cursor: pointer;
-}
-.key:focus-visible,
-.glass:focus-visible,
-.go:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 1px;
-  box-shadow: 0 0 0 7px #1c1510;
+.toy:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
 }
 
-/* The screen shows what's typed in here, and what the button says. Letters of 16 pixels keep iPhones from zooming in. */
-.name {
-  border: 0;
-  user-select: text;
-  -webkit-user-select: text; /* or Safari takes no letters */
-  background: none;
-  padding-inline: 5%;
-  font: 500 16px var(--font-sans);
-  color: transparent;
-  caret-color: transparent;
+/* ---------- who it is ---------- */
+
+.body {
+  padding: 0 20px;
 }
-.name:focus-visible {
-  outline: none; /* the cursor on the screen says it all */
+.who {
+  position: relative;
+  margin-top: calc(-1 * var(--deep));
+  container-type: inline-size;
+  text-align: center;
 }
-.name::placeholder {
-  color: transparent;
-}
-.name::selection {
-  background: none;
-  color: transparent;
-}
-.go {
-  border-radius: calc(var(--w) * 0.03);
-  color: transparent;
-  cursor: pointer;
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  margin: 0 -14px;
 }
 
-/* Without 3D they show it themselves, on the same dark line, which has the round corners of the screen. */
-.room[data-flat] .name {
-  border-radius: 0 0 calc(var(--w) * 0.06) calc(var(--w) * 0.06);
-  background: #17110c;
-  color: #f6e6c2;
-  caret-color: #e2be74;
+/* The photo fits into a slot in the sign, the way the brass piece in our mark does. */
+.slot {
+  position: relative;
+  padding: var(--gap) var(--gap) 0;
+  border-radius: 20px 20px 0 0;
+  background: var(--paper);
 }
-.room[data-flat] .name::placeholder {
-  color: #d3bf9f;
+.slot::before,
+.slot::after {
+  position: absolute;
+  top: calc(var(--deep) - 14px);
+  width: 14px;
+  height: 14px;
+  content: "";
 }
-.room[data-flat] .go {
-  border: calc(var(--w) * 0.014) solid transparent;
-  border-inline-end-width: calc(var(--w) * 0.03);
-  border-radius: calc(var(--w) * 0.04);
-  background: #e2be74 padding-box;
-  color: #1c1510;
-  font: 600 min(14px, var(--w) * 0.034) var(--font-mono);
-  text-transform: uppercase;
+.slot::before {
+  right: 100%;
+  background: radial-gradient(circle at 0 0, transparent 13.5px, var(--paper) 14px);
 }
-@media (scripting: none) {
-  .first {
-    display: none;
-  }
-  .plain {
+.slot::after {
+  left: 100%;
+  background: radial-gradient(circle at 100% 0, transparent 13.5px, var(--paper) 14px);
+}
+.slot > div {
+  overflow: clip;
+  width: var(--photo);
+  height: var(--photo);
+  border-radius: 13px;
+}
+
+/* On both sides of the photo: something round that hangs over the edge of the sign. */
+.offer {
+  --side: -1;
+  display: grid;
+  align-self: start;
+  justify-items: center;
+  gap: 6px;
+  margin-top: calc(var(--deep) - 15px);
+  font-family: var(--font-hand);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 0.92;
+  text-wrap: balance;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.offer:last-child {
+  --side: 1;
+}
+.offer > :first-child {
+  width: 60px;
+}
+
+.who h1 {
+  display: grid;
+  place-content: center;
+  height: 56px;
+  margin-top: 8px;
+  font-size: min(54px, 100cqw / var(--wide));
+  line-height: 1;
+  white-space: nowrap;
+}
+.role {
+  color: var(--accent);
+  font-weight: 600;
+}
+.line {
+  margin-top: 2px;
+  color: var(--soft);
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: 19px;
+  font-style: italic;
+}
+
+/* ---------- what to do ---------- */
+
+/* One block of four pieces. The top one has a tenon that goes into the one in the middle. */
+.ways {
+  --tenon: 11px;
+  --half: 30px;
+  --seam: 4px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--seam);
+  margin-top: 15px;
+  font-weight: 600;
+}
+.save {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: calc(60px + var(--tenon));
+  margin-bottom: calc(-1 * var(--tenon));
+  padding-bottom: var(--tenon);
+  border-radius: 15px 15px 0 0;
+  background: var(--button);
+  color: var(--on-button);
+  font-size: 19px;
+  position: relative;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--tenon)),
+    calc(50% + var(--half)) calc(100% - var(--tenon)),
+    calc(50% + var(--half)) 100%,
+    calc(50% - var(--half)) 100%,
+    calc(50% - var(--half)) calc(100% - var(--tenon)),
+    0 calc(100% - var(--tenon))
+  );
+}
+.way {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 4px;
+  height: 74px;
+  background: var(--tile);
+  color: var(--on-tile);
+  font-size: 15.5px;
+}
+.way:nth-child(2) {
+  border-radius: 0 0 0 15px;
+}
+.way:nth-child(3) {
+  --in: calc(var(--half) + var(--seam));
+  padding-top: 8px;
+  clip-path: polygon(
+    0 0,
+    calc(50% - var(--in)) 0,
+    calc(50% - var(--in)) var(--tenon),
+    calc(50% + var(--in)) var(--tenon),
+    calc(50% + var(--in)) 0,
+    100% 0,
+    100% 100%,
+    0 100%
+  );
+}
+.way:nth-child(4) {
+  border-radius: 0 0 15px 0;
+}
+/* What's cut off at the edges would take the line around it along. So that goes inside. */
+.ways a:focus-visible {
+  outline: none;
+}
+.ways a:focus-visible::after {
+  position: absolute;
+  inset: 5px;
+  border: 2px solid;
+  border-radius: 9px;
+  content: "";
+}
+.save:focus-visible::after {
+  bottom: calc(var(--tenon) + 5px);
+}
+.way:nth-child(3):focus-visible::after {
+  top: calc(var(--tenon) + 6px);
+}
+.whole {
+  display: inline-block;
+  padding-top: 16px;
+  font-weight: 600;
+  line-height: 1.6;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  text-wrap: balance;
+}
+/* It follows the last word, however many lines there are. */
+.whole svg {
+  display: inline;
+  margin: -2px 0 0 8px;
+}
+
+/* ---------- their own name ---------- */
+
+.maker {
+  margin: 17px -10px 0;
+  border-radius: 24px;
+  background: var(--band);
+  padding: 26px 18px 18px;
+  color: var(--band-ink);
+}
+.maker h2 + p {
+  margin-top: 6px;
+  text-wrap: balance;
+}
+.maker form {
+  display: flex;
+  align-items: center;
+  margin-top: 16px;
+  border-radius: 14px;
+  background: #fff;
+  padding: 5px;
+  color: #1f1813;
+}
+.guess {
+  flex: none;
+  width: 42px;
+  margin-left: 4px;
+}
+.maker input {
+  flex: 1;
+  min-width: 0;
+  height: 50px;
+  background: none;
+  padding: 0 10px;
+  font-size: 17px;
+}
+.maker input:focus {
+  outline: none;
+}
+.maker form:focus-within {
+  outline: 2px solid var(--band-ink);
+  outline-offset: 2px;
+}
+.maker input::placeholder {
+  color: #74675a;
+  opacity: 1;
+}
+.maker form > button {
+  height: 50px;
+  border-radius: 10px;
+  background: var(--button);
+  padding: 0 16px;
+  color: var(--on-button);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.maker form + p {
+  margin-top: 18px;
+}
+.maker ul {
+  display: flex;
+  gap: 2px;
+  margin: 6px -18px -6px;
+  overflow-x: auto;
+  padding: 6px 12px 10px;
+  scrollbar-width: none;
+}
+.maker li {
+  flex: none;
+}
+.maker li button {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  width: 72px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.maker li button > :first-child {
+  width: 54px;
+  margin-bottom: 2px;
+}
+.maker li [aria-pressed="true"] > :first-child {
+  border-radius: 50%;
+  outline: 3px solid;
+  outline-offset: 2px;
+}
+.token {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #5b3a26;
+  box-shadow:
+    inset 0 0 0 2px #4a2e1d,
+    inset 0 0 0 4px #e2be74;
+}
+.token svg {
+  width: 56%;
+}
+
+/* ---------- the rest ---------- */
+
+.work,
+.links,
+.about,
+.share {
+  margin-top: 44px;
+}
+.work ul {
+  display: flex;
+  gap: 14px;
+  margin: 18px -20px 0;
+  overflow-x: auto;
+  padding: 0 20px 18px;
+  scrollbar-width: none;
+}
+.work li {
+  flex: none;
+  width: 138px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+}
+.work li a > :first-child {
+  margin-bottom: 10px;
+}
+
+.links a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 16px;
+  border-top: 1px solid var(--line);
+  padding: 15px 0 16px;
+}
+.links a:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.links strong {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 19px;
+  font-weight: 600;
+}
+.links span {
+  grid-row: 2;
+  text-wrap: balance;
+  color: var(--soft);
+  font-size: 16px;
+}
+.links a > svg {
+  grid-row: 1 / 3;
+  grid-column: 2;
+}
+
+.about p {
+  margin-top: 12px;
+  color: var(--soft);
+}
+
+/** A block of color again, so that the code is easy to find for somebody who wants to scan it. */
+.share {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-inline: -10px;
+  border-radius: 24px;
+  background: var(--button);
+  padding: 26px 18px;
+  color: var(--on-button);
+}
+@media (max-width: 359px) {
+  .share {
     display: block;
   }
-  .name {
-    border-radius: 0 0 calc(var(--w) * 0.06) calc(var(--w) * 0.06);
-    background: #17110c;
-    color: #f6e6c2;
+  .scan {
+    margin-top: 20px;
   }
-  .name::placeholder {
-    color: #d3bf9f;
+}
+.share p {
+  margin-top: 8px;
+}
+.share button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 50px;
+  margin-top: 18px;
+  border-radius: 12px;
+  background: var(--on-button);
+  padding: 0 18px;
+  color: var(--button);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.scan {
+  flex: none;
+  width: 124px;
+  border-radius: 12px;
+  background: #fff;
+  fill: #1f1813;
+}
+
+.foot {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 44px 0 40px;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+@media (scripting: none) {
+  .offer {
+    visibility: hidden;
+  }
+  .scripted {
+    display: none !important;
+  }
+}
+
+/* ---------- what moves ---------- */
+
+.ways a,
+.maker form > button,
+.share button,
+.toy {
+  transition: filter 0.2s;
+}
+.offer > :first-child,
+.maker li button > :first-child {
+  transition:
+    rotate 0.35s cubic-bezier(0.3, 1.6, 0.5, 1),
+    scale 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.links a > svg,
+.whole svg,
+.work li a > :first-child {
+  transition: translate 0.25s;
+}
+@media (hover: hover) {
+  .ways a:hover,
+  .maker form > button:hover,
+  .share button:hover,
+  .toy:hover {
+    filter: brightness(1.1);
+  }
+  .offer:hover > :first-child,
+  .maker li button:hover > :first-child {
+    rotate: 24deg;
+    scale: 1.1;
+  }
+  .links a:hover > svg,
+  .whole:hover svg {
+    translate: 5px 0;
+  }
+  .work li a:hover > :first-child {
+    translate: 0 -6px;
+  }
+}
+.ways a:active,
+.maker form > button:active,
+.share button:active,
+.toy:active {
+  filter: brightness(0.9);
+}
+.offer:active > :first-child,
+.maker li button:active > :first-child {
+  scale: 0.9;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* When the card opens, the photo slides into its slot and the round ones roll up to it. */
+  .slot img {
+    animation: slide 0.8s 0.1s cubic-bezier(0.2, 1.1, 0.4, 1) backwards;
+  }
+  .offer > :first-child {
+    animation:
+      roll 1s 0.3s cubic-bezier(0.2, 0.7, 0.3, 1) backwards,
+      nudge 9s 4s infinite;
+  }
+  .offer:last-child > :first-child {
+    animation-delay: 0.45s, 8.4s;
+  }
+  .offer > :last-child {
+    animation: note 0.5s 1.1s ease-out backwards;
+  }
+  /* What they want is on its way. */
+  [data-wanted] > :first-child {
+    animation: turn 0.7s linear infinite !important;
+  }
+}
+@keyframes slide {
+  from {
+    transform: translateY(101%);
+  }
+}
+@keyframes roll {
+  from {
+    transform: translateX(calc(var(--side) * 160px)) rotate(calc(var(--side) * 500deg));
+  }
+}
+@keyframes nudge {
+  0%,
+  90%,
+  100% {
+    transform: none;
+  }
+  92.5% {
+    transform: rotate(-16deg);
+  }
+  95% {
+    transform: rotate(13deg);
+  }
+  97.5% {
+    transform: rotate(-7deg);
+  }
+}
+@keyframes note {
+  from {
+    clip-path: inset(-20% 100% -20% 0);
+  }
+  to {
+    clip-path: inset(-20% -5% -20% 0);
+  }
+}
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- in a wider window ---------- */
+
+@media (min-width: 600px) {
+  .who,
+  .more {
+    max-width: 560px;
+    margin-inline: auto;
+  }
+  .work ul {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin-inline: 0;
+    overflow: visible;
+    padding-inline: 0;
+  }
+  .work li {
+    width: auto;
+  }
+}
+
+@media (min-width: 900px) {
+  .card {
+    --deep: 108px;
+    --photo: 250px;
+    --gap: 10px;
+  }
+  .sign {
+    height: clamp(280px, 42svh, 440px);
+    border-radius: 0;
+  }
+  .sells {
+    justify-content: start;
+    gap: 0.22em;
+    padding-left: calc(max(40px, 50% - 550px) + var(--photo) + 48px);
+    font-size: 40px;
+  }
+  .sells span {
+    width: auto;
+    padding-top: 26px;
+  }
+  .toy:not(:focus-visible) {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .toy {
+    right: 40px;
+    bottom: 32px;
+  }
+  .over {
+    height: 16px;
+  }
+  .body {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    column-gap: 84px;
+    max-width: 1180px;
+    margin-inline: auto;
+    padding: 0 40px;
+  }
+  .who,
+  .more {
+    max-width: none;
+    margin-inline: 0;
+  }
+  .who {
+    align-self: start;
+    text-align: left;
+  }
+  .row {
+    display: block;
+    width: max-content;
+    margin: 0 -10px;
+  }
+  .offer {
+    display: none;
+  }
+  .who h1 {
+    justify-content: start;
+    margin-top: 12px;
+  }
+  .maker {
+    margin-inline: 0;
+    padding: 30px 30px 24px;
+  }
+  /* All of them at once: there's no finger here to push them along with. */
+  .maker ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+    gap: 12px 0;
+    margin: 12px -10px 0;
+    overflow: visible;
+    padding: 0;
+  }
+  .maker li {
+    display: grid;
+    justify-items: center;
+  }
+}
+@media (min-width: 900px) and (min-height: 700px) {
+  .who {
+    position: sticky;
+    top: 20px;
   }
 }

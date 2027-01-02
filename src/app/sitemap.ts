@@ -16,7 +16,7 @@ const pages = {
   "/faq": "2026-12-30",
   "/contact": "2026-12-30",
   "/book": "2026-12-30",
-  "/card": "2027-01-01",
+  "/card": "2027-01-02",
 };
 
 /** Every page on the site, for search engines. Project pages are added automatically. */

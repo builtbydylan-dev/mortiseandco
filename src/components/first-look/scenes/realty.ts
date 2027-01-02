@@ -278,7 +278,9 @@ const realty: MakeScene = ({ name, font }) => {
         const u = Math.min((w * 0.9) / 640, (free.h * 0.56) / 560);
         at = { u, x: w / 2, y: words.y - h * 0.035 };
       } else {
-        const u = Math.min((h * 0.8) / 560, (w * 0.4) / 640, (w - words.x - words.w - 24) / (424 + 322));
+        // Next to the words, unless those go all the way across.
+        const beside = w - words.x - words.w - 24;
+        const u = Math.min((h * 0.8) / 560, (w * 0.4) / 640, beside > 80 ? beside / (424 + 322) : Infinity);
         at = { u, x: w - 424 * u, y: h * 0.93 };
       }
       const box = narrow

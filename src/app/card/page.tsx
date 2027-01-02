@@ -1,40 +1,59 @@
 import type { Metadata, Viewport } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { cardPath } from "@/components/card/address";
-import { Card } from "@/components/card/card";
-import { WALL } from "@/components/card/layout";
-import { stills } from "@/components/card/still";
-import { tidyName } from "@/components/first-look/name";
+import { cardPath, readOutfit } from "@/components/card/address";
+import { Card, type Way } from "@/components/card/card";
+import { codeFor } from "@/components/card/code";
+import { Front } from "@/components/card/front";
+import { About, Foot, Links, Work } from "@/components/card/sections";
 import { JsonLd } from "@/components/page-parts";
 import { card } from "@/content/card";
 import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 import { siteUrl } from "@/lib/site-url";
 
-export const viewport: Viewport = { themeColor: WALL };
+export const viewport: Viewport = { themeColor: "#4a2e1d" };
 
-/** A card with somebody's business on it says so wherever its link is sent. */
+/** A card with somebody's name on the sign says so wherever its link is sent. */
 export async function generateMetadata({ searchParams }: PageProps<"/card">): Promise<Metadata> {
-  const name = tidyName([(await searchParams).name].flat()[0] ?? "");
+  const asked = await searchParams;
+  const outfit = readOutfit({ get: (key) => [asked[key]].flat()[0] ?? null });
   return pageMetadata({
-    title: name ? `For ${name}, from ${card.name}` : card.name,
-    description: `The business card of ${card.name}, who builds websites for small businesses, churches and startups. Type a name on it to see a website for it.`,
+    title: outfit?.name ? `For ${outfit.name}, from ${card.name}` : card.name,
+    description: `The business card of ${card.name}, who builds websites for small businesses, churches and startups. Put your own name on it and watch it change.`,
     path: "/card",
-    address: cardPath(name),
+    address: cardPath(outfit),
     image: {
       url: "/card/opengraph-image.jpg",
       width: 1200,
       height: 630,
-      alt: `The front and back of ${card.name}’s card, which looks like a small computer with ${card.name} on its screen.`,
+      alt: `${card.name}’s card: a photo of Dylan under a shop window that says ${site.name} in gold letters.`,
     },
   });
+}
+
+/** What's under "Save my contact". The number and the address only exist in Vercel, because this code is public. */
+function waysToTalk(): Way[] {
+  const { CARD_PHONE: phone, CARD_EMAIL: email } = process.env;
+  const ways: (Way | false | undefined | "")[] = [
+    phone && { icon: "call", label: "Call", href: `tel:${phone}` },
+    phone && { icon: "text", label: "Text", href: `sms:${phone}` },
+    email && { icon: "mail", label: "Email", href: `mailto:${email}` },
+    { icon: "book", label: "Book a call", href: "/book" },
+    !email && { icon: "mail", label: "Message", href: "/contact" },
+    { icon: "work", label: "My work", href: "/work" },
+  ];
+  return ways.filter((way) => !!way).slice(0, 3);
 }
 
 export default function CardPage() {
   return (
     <>
-      <Card stills={stills} />
+      <Card ways={waysToTalk()} front={<Front />} code={codeFor(`${site.url}/card`)} foot={<Foot />}>
+        <Work />
+        <Links />
+        <About />
+      </Card>
       <JsonLd
         data={{
           "@context": "https://schema.org",

@@ -132,6 +132,13 @@
   display: none;
 }
 
+/* Dylan's card dresses up in a circle that grows over what was there (card/spread.ts). */
+html[data-dressing]::view-transition-old(root),
+html[data-dressing]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 /* Our header makes way for it. */
 body:has(.hero-stage[data-opening]) > header {
   opacity: 0;

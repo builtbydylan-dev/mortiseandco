@@ -1,14 +1,8 @@
-import { cacheLife } from "next/cache";
 import { bookingHref, site } from "@/content/site";
 import { BackToTop } from "./back-to-top";
+import { CurrentYear } from "./current-year";
 import { NavLink } from "./nav-link";
 import { ArrowRight, LogoMark, SocialIcon, TextLink, Wordmark } from "./ui";
-
-async function CurrentYear() {
-  "use cache";
-  cacheLife("days");
-  return <>{new Date().getFullYear()}</>;
-}
 
 const linkClass = "decoration-1 underline-offset-[5px] transition-colors hover:text-cream hover:underline";
 

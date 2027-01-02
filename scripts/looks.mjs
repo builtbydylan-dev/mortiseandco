@@ -1,12 +1,14 @@
 /*
  * Takes the pictures of the first looks that the homepage computer puts a visitor's name on, and notes where the
- * name goes. Also puts the round things people pick a kind of place by (rounds.tsx) in one picture, side by side.
- * Take them again after changing how any of it is drawn (src/components/first-look):
+ * name goes. Also puts the round things people pick a kind of place by (rounds.tsx) in one picture, side by side, and
+ * takes the pictures of Dylan's card: its sign before that moves, and what comes along with its link. Take them again
+ * after changing how any of it is drawn (src/components/first-look, src/components/card):
  *
  *   npm run build && npm start
  *   node scripts/looks.mjs http://localhost:3000
  *   node scripts/looks.mjs http://localhost:3000 bakery bar      (only these kinds of place, and the round things)
  *   node scripts/looks.mjs http://localhost:3000 rounds          (only the round things)
+ *   node scripts/looks.mjs http://localhost:3000 card            (only the card)
  *
  * It opens the looks in a browser, by way of Playwright, which isn't part of this project. To add it to this
  * computer: npm install --no-save playwright && npx playwright install chromium
@@ -138,8 +140,72 @@ async function lineUp(kinds) {
   console.log(`${file}: ${size.width} × ${size.height}, ${Math.round(bytes / 1024)} KB`);
 }
 
-await mkdir(join(ROOT, "public/looks"), { recursive: true });
-try {
+/* ---------- the card ---------- */
+
+/** The sign on a phone and in a wide window. The card shows the part of it that fits (front.tsx). */
+const SIGNS = {
+  tall: { viewport: { width: 390, height: 675 }, deviceScaleFactor: 2 },
+  wide: { viewport: { width: 1600, height: 950 } },
+};
+
+/** What comes along with the card's link: the sign, the photo in it, and the name next to that. */
+const LINK = `
+  main { --deep: 112px !important; --photo: 316px !important; --gap: 12px !important }
+  main > :first-child { height: 386px !important }
+  main > :first-child > p { padding-left: 426px !important; font-size: 46px !important }
+  main > :first-child > button, main section, main nav, main footer, main h1 ~ div { display: none !important }
+  main h1 { position: absolute; left: 376px; top: 150px; height: auto !important; margin: 0 !important; font-size: 112px !important }
+  main h1 + p { position: absolute; left: 382px; top: 270px; white-space: nowrap; font-size: 40px }
+  main h1 + p + p { display: none }`;
+
+async function openCard(options, script) {
+  const page = await browser.newPage(options);
+  if (script) await page.addInitScript(script);
+  await page.goto(`${address}/card`);
+  await page.waitForSelector("main > :first-child:not(:has(picture))"); // the sign moves, or it's the whole picture
+  await page.addStyleTag({ content: "nextjs-portal { display: none }" });
+  await page.evaluate(() => document.fonts.ready);
+  return page;
+}
+
+async function takeCard() {
+  const folder = "src/components/card/signs";
+  await mkdir(join(ROOT, folder), { recursive: true });
+  for (const [size, options] of Object.entries(SIGNS)) {
+    const signs = {
+      // The way it starts. Time stands still without these.
+      shut: await openCard(options, () => void (window.requestAnimationFrame = () => 0)),
+      open: await openCard({ ...options, reducedMotion: "reduce" }),
+    };
+    for (const [name, page] of Object.entries(signs)) {
+      const data = await page.evaluate(() => document.querySelector("main canvas").toDataURL());
+      await page.close();
+      const file = `${folder}/${name}-${size}.webp`;
+      const {
+        width,
+        height,
+        size: bytes,
+      } = await sharp(Buffer.from(data.split(",")[1], "base64"))
+        .webp({ quality: 72, effort: 6, smartSubsample: true })
+        .toFile(join(ROOT, file));
+      console.log(`${file}: ${width} × ${height}, ${Math.round(bytes / 1024)} KB`);
+    }
+  }
+  const page = await openCard({ viewport: { width: 1200, height: 630 }, reducedMotion: "reduce" });
+  await page.addStyleTag({ content: LINK });
+  await page.waitForTimeout(1000); // the sign has another size now
+  const file = "src/app/card/opengraph-image.jpg";
+  const { size } = await sharp(await page.screenshot())
+    .jpeg({ quality: 88, mozjpeg: true })
+    .toFile(join(ROOT, file));
+  console.log(`${file}: ${Math.round(size / 1024)} KB`);
+  await page.close();
+}
+
+/* ---------- and now all of them ---------- */
+
+async function takeLooks() {
+  await mkdir(join(ROOT, "public/looks"), { recursive: true });
   const all = await readKinds();
   const kinds = only.length ? all.filter((kind) => only.includes(kind)) : all;
   const queue = LOOKS.flatMap((look) => kinds.map((kind) => ({ look, kind })));
@@ -160,6 +226,11 @@ try {
   });
   await writeFile(BOXES, `{\n${looks.join(",\n")}\n}\n`);
   await lineUp(all);
+}
+
+try {
+  if (!only.length || only.includes("card")) await takeCard();
+  if (only.join() !== "card") await takeLooks();
 } finally {
   await browser.close();
 }

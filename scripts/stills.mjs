@@ -1,9 +1,9 @@
 /*
- * Takes the pictures that stand in for the 3D on the Work, About and 404 pages and for Dylan's card: until it's ready,
- * and in browsers without it. Take them again after changing how any of it looks, or it will jump when the 3D takes over:
+ * Takes the pictures that stand in for the 3D on the Work, About and 404 pages: until it's ready, and in browsers
+ * without it. Take them again after changing how any of it looks, or it will jump when the 3D takes over:
  *
  *   node scripts/stills.mjs          all of them
- *   node scripts/stills.mjs shelf    just the shelf (Work), the rooms (About), the lift (404) or the card
+ *   node scripts/stills.mjs shelf    just the shelf (Work), the rooms (About) or the lift (404)
  *
  * It draws the pages' own 3D in a browser, by way of Playwright, which isn't part of this project. To add it to
  * this computer: npm install --no-save playwright && npx playwright install chromium
@@ -30,7 +30,6 @@ const PAGE = `<!doctype html>
     "@/": "/src/",
     "three": "/node_modules/three/build/three.module.js",
     "three/": "/node_modules/three/",
-    "uqr": "/node_modules/uqr/dist/index.mjs",
     "next/image": "data:text/javascript,export const getImageProps = ({ src }) => ({ props: { srcSet: src } })"
   }
 }</script>
@@ -46,13 +45,7 @@ const PAGE = `<!doctype html>
 </style>
 <canvas></canvas>`;
 
-const TYPES = {
-  ".js": "text/javascript",
-  ".mjs": "text/javascript",
-  ".ts": "text/javascript",
-  ".jpg": "image/jpeg",
-  ".webp": "image/webp",
-};
+const TYPES = { ".js": "text/javascript", ".ts": "text/javascript", ".jpg": "image/jpeg", ".webp": "image/webp" };
 
 const server = createServer(async ({ url }, response) => {
   const path = decodeURIComponent(new URL(url, "http://localhost").pathname);
@@ -122,63 +115,10 @@ async function drawLift({ door, foot, wide, ceiling, sides = [0.6, 1.75], ...res
   lift.draw({ ...still, ...rest });
 }
 
-/** Dylan's card from the front, or as far as it has `turn`ed, with the middle of it in the middle of the window. */
-async function drawCard({ unit, on, turn = 0, tilt = 0 }) {
-  const { createScene } = await import("/src/components/card/scene");
-  const { createScreen } = await import("/src/components/card/screen");
-  const { createSlides } = await import("/src/components/card/slides");
-  const { card: words } = await import("/src/content/card");
-  const { fontNames, loadFonts } = await import("/src/lib/canvas");
-  const { encode } = await import("uqr");
-  const fonts = fontNames();
-  await loadFonts(
-    Object.values(fonts).flatMap((font) => [400, 500, 600, 700].map((weight) => `${weight} 20px ${font}`)),
-  );
-  const screen = createScreen({ fonts, scale: 1 });
-  const card = await createScene({ canvas: document.querySelector("canvas"), fonts, words, screen: screen.material });
-  card.label(encode("https://www.mortiseandco.com/card", { ecc: "M", boostEcc: true, border: 0 }).data, "");
-  screen.say({ text: "", hint: "your church or business name" });
-  if (on) {
-    const { hello } = createSlides({ fonts, scale: 1, words, photo: "/dylan-hovanec.jpg" });
-    screen.show((await hello(0, true)).picture, true);
-    screen.switch(true);
-    card.light(true);
-  }
-  screen.update(0, 1, turn);
-  card.resize(innerWidth, innerHeight, unit);
-  card.draw(0, { turn, tilt, away: 0, apart: 0 });
-}
-
-/** Both sides of the card, next to each other on its wall. */
-async function hangCards(pictures) {
-  const { WALL } = await import("/src/components/card/layout");
-  const { card: words } = await import("/src/content/card");
-  await document.fonts.load("600 20px Fraunces");
-  document.body.style.background = `
-    radial-gradient(110% 80% at 24% 4%, rgb(255 255 255 / 0.17), transparent 62%),
-    radial-gradient(130% 90% at 64% 112%, rgb(0 0 0 / 0.36), transparent 64%), ${WALL}`;
-  const sign = document.createElement("p");
-  sign.textContent = words.wall;
-  sign.style.cssText = `position: absolute; inset: 0; margin: 0; text-align: center; font: 600 520px / 560px Fraunces;
-    letter-spacing: -0.045em; color: rgb(255 255 255 / 0.1)`;
-  const sides = pictures.map(({ src, width, x, lean }) => {
-    const side = new Image();
-    side.src = src;
-    side.width = width;
-    side.style.cssText = `position: absolute; left: ${x}px; top: 50%; translate: -50% -50%; rotate: ${lean}deg`;
-    return side;
-  });
-  document.body.replaceChildren(sign, ...sides);
-  await Promise.all(sides.map((side) => side.decode()));
-}
-
 /* ---------- taking the pictures ---------- */
 
-async function take(browser, [width, height], draw, options, deviceScaleFactor = 1) {
-  const page = await browser.newPage({
-    viewport: { width: Math.round(width), height: Math.round(height) },
-    deviceScaleFactor,
-  });
+async function take(browser, [width, height], draw, options) {
+  const page = await browser.newPage({ viewport: { width, height } });
   await page.goto(`http://localhost:${server.address().port}/`);
   await page.evaluate(draw, options);
   const picture = await page.screenshot({ omitBackground: true });
@@ -242,29 +182,6 @@ const jobs = {
       quality: 70,
     });
     await save(floor.resize(1200), "lift/floor.webp", { quality: 36 });
-  },
-
-  /** How far they reach beyond the card is also in card.module.css (.still). */
-  async card(browser) {
-    const unit = 300;
-    const size = [(2 + 1.8) * unit, (3.5 + 1.8) * unit];
-    const sides = { off: { on: false }, on: { on: true }, back: { on: false, turn: Math.PI } };
-    for (const [name, side] of Object.entries(sides)) {
-      const picture = await take(browser, size, drawCard, { unit, ...side });
-      await save(picture, `card/stills/${name}.webp`, { quality: 82, alphaQuality: 90, smartSubsample: true });
-    }
-    // And the one that comes along with its link.
-    const hung = [];
-    for (const { x, lean, unit, ...side } of [
-      { x: 812, lean: 8, unit: 148, on: false, turn: Math.PI + 0.12 },
-      { x: 430, lean: -7, unit: 160, on: true, turn: 0.1 },
-    ]) {
-      const picture = await take(browser, [3.8 * unit, 5.3 * unit], drawCard, { unit, ...side }, 2);
-      const small = `data:image/png;base64,${(await picture.png().toBuffer()).toString("base64")}`;
-      hung.push({ src: small, width: 3.8 * unit, x, lean });
-    }
-    const link = await take(browser, [1200, 630], hangCards, hung);
-    await link.jpeg({ quality: 88, mozjpeg: true }).toFile(join(ROOT, "src/app/card/opengraph-image.jpg"));
   },
 };
 

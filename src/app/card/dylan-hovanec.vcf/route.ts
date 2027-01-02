@@ -22,7 +22,7 @@ export function GET() {
     `FN:${card.name}`,
     `ORG:${plain(site.name)}`,
     "TITLE:Founder",
-    // Only if they're set in Vercel, so that they're in neither the code nor the page.
+    // Only if they're set in Vercel, because this code is public.
     CARD_EMAIL && `EMAIL;TYPE=WORK:${CARD_EMAIL}`,
     CARD_PHONE && `TEL;TYPE=WORK:${CARD_PHONE}`,
     `URL:${siteUrl}`,

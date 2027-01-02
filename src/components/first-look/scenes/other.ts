@@ -25,9 +25,16 @@ import {
 
 /* A shop window with the name on it in gold leaf. The light on the gold goes with the hand, and so does the cat. */
 
-const [GREEN, DEEP, CREAM] = ["#0d4435", "#07291f", "#fff3da"];
+const CREAM = "#fff3da";
 
-const other: MakeScene = ({ name, font }) => {
+/** What its woodwork is painted: the front, the edges that catch light, the sides, and the shadow over the awning. */
+type Paint = { front: string; edge: string; side: string; deep: string };
+
+/** It opens after this many seconds. */
+export const shopWindow = (
+  { name, font }: Parameters<MakeScene>[0],
+  { paint, opens = 0 }: { paint: Paint; opens?: number },
+): ReturnType<MakeScene> => {
   const roll = dice(name);
   let room: Room;
   let letters: Lettering;
@@ -184,9 +191,10 @@ const other: MakeScene = ({ name, font }) => {
     step({ now, dt, hand: at }) {
       clock = now;
       hand = at;
-      lights.to = open ? 1 : 0;
+      const isOpen = open && now >= opens;
+      lights.to = isOpen ? 1 : 0;
       lights.step(dt);
-      flip.to = open ? 0 : 1;
+      flip.to = isOpen ? 0 : 1;
       flip.step(dt);
       const sign = signAt();
       const near = Math.exp(-((at.x - sign.x) ** 2 + (at.y - sign.y - 40 * u) ** 2) / (120 * u) ** 2);
@@ -203,7 +211,7 @@ const other: MakeScene = ({ name, font }) => {
       const { w, h } = room;
       const { size, box } = letters;
       const on = clamp(lights.at);
-      pen.fillStyle = GREEN;
+      pen.fillStyle = paint.front;
       pen.fillRect(0, 0, w, h);
       if (on < 1) dark.lay(pen);
       pen.globalAlpha = smooth(on);
@@ -344,7 +352,7 @@ const other: MakeScene = ({ name, font }) => {
     }
     pen.fillStyle = "rgba(60,10,0,.2)";
     pen.fillRect(0, y + h - 2, w, 3);
-    pen.fillStyle = DEEP;
+    pen.fillStyle = paint.deep;
     pen.fillRect(0, y - 5, w, 7);
   }
 
@@ -446,19 +454,19 @@ const other: MakeScene = ({ name, font }) => {
     );
 
     // The frame, and the panels under it that the words are on
-    pen.fillStyle = GREEN;
+    pen.fillStyle = paint.front;
     pen.fillRect(0, bottom, w, h - bottom);
-    pen.fillStyle = "#17644f";
+    pen.fillStyle = paint.edge;
     pen.fillRect(0, bottom, w, Math.max(8, 13 * u));
     pen.fillStyle = "#e6c06a";
     pen.fillRect(0, bottom + Math.max(8, 13 * u), w, 2.4);
-    pen.fillStyle = GREEN;
+    pen.fillStyle = paint.front;
     pen.fillRect(0, 0, w, awning.y);
-    pen.fillStyle = "#0a382b";
+    pen.fillStyle = paint.side;
     const side = narrow ? 7 : room.free.x * 0.42;
     pen.fillRect(0, awning.y, side, bottom - awning.y);
     pen.fillRect(w - side, awning.y, side, bottom - awning.y);
-    if (!narrow) pen.fillStyle = "#17644f";
+    if (!narrow) pen.fillStyle = paint.edge;
     if (!narrow) for (const x of [side - 5, w - side]) pen.fillRect(x, awning.y, 5, bottom - awning.y);
   }
 
@@ -518,5 +526,8 @@ const other: MakeScene = ({ name, font }) => {
     );
   }
 };
+
+const other: MakeScene = (shop) =>
+  shopWindow(shop, { paint: { front: "#0d4435", edge: "#17644f", side: "#0a382b", deep: "#07291f" } });
 
 export default other;
