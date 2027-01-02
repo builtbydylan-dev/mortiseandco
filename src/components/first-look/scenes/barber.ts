@@ -41,8 +41,8 @@ const barber: MakeScene = ({ name, font }) => {
   let letters: Lettering;
   let strands: Strand[] = [];
   let clock = 0;
-  /** When the clippers started, in seconds on the clock. */
-  let cutAt = 2.2;
+  /** When the clippers started, in seconds on the clock. The first time, that's once the hair is at its longest. */
+  let cutAt = 1.4;
   let clips: { x: number; y: number; vx: number; vy: number; angle: number; spin: number; shade: number }[] = [];
   let pole = { x: 0, w: 0, y: 0, h: 0 };
 
