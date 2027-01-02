@@ -2,7 +2,7 @@
 
 Marketing site for **Mortise & Co. LLC**, a small web studio led by Dylan Hovanec: websites, care plans and branding for small businesses, churches & ministries, and startups.
 
-Next.js 16 (App Router, Cache Components) · React 19 · TypeScript · Tailwind CSS v4 · three.js for the homepage computer and the books on the Work page · hosted on Vercel · contact form email via Resend.
+Next.js 16 (App Router, Cache Components) · React 19 · TypeScript · Tailwind CSS v4 · three.js for the homepage computer, the books on the Work page and the card · hosted on Vercel · contact form email via Resend.
 
 ## Run it locally
 
@@ -27,6 +27,7 @@ Open http://localhost:3000. Without a Resend key, contact form submissions are p
 | `/contact` | The contact form on its own page |
 | `/book` | The Layeron booking form, built into the page (see "Booking with Layeron" below) |
 | `/thanks` | "Thank you for booking!", where people land after booking. Kept out of search results and the sitemap |
+| `/card` | Dylan's digital business card: the homepage computer in pocket size. It saves Dylan to your contacts, puts up a website for any name you type on it, and has a code to scan on the back (see "The card" below) |
 | anything else | The 404 page: a lift that stopped at a floor that isn't built yet. Its buttons go to every page, and it suggests the page the visitor most likely meant |
 
 Every page above the 404 has its own title, description, canonical link, share image and breadcrumb, and is listed in the sitemap (`src/app/sitemap.ts`). The menu items are in `nav` in `src/content/site.ts`; each page's title and description are at the top of its `page.tsx` (`pageMetadata` in `src/lib/metadata.ts`).
@@ -44,6 +45,7 @@ All copy lives in `src/content/`, so you rarely need to touch components:
 | `testimonials.ts` | Client quotes. The Testimonials section appears once this has an entry |
 | `process.ts` | "How it works" steps, the project board on `/process` (`board`: who does what, card by card), "What we'll need from you", and the "How we work" points (on the homepage and in the last room on `/about`) |
 | `faq.ts` | FAQ questions and answers, each with a topic. The ones marked `home: true` also show on the homepage. `link` is where an answer leads, and `words` are other words people might type to find it. All of them are published as FAQ structured data on `/faq` |
+| `card.ts` | The words on the card at `/card`: what's printed on both sides, what its screen says, and the note that goes along into people's contacts |
 
 The hero text is in `src/components/hero.tsx`, and the sentence with the rolling numbers beside the globe is in `src/components/studio.tsx` (its prices come from `services.ts`). The "What we do" statement and cards are in `src/components/statement.tsx`. The bio and tools list are in `src/components/about.tsx`. The headshot is `public/dylan-hovanec.jpg`, with a close crop for small round photos in `public/dylan-hovanec-avatar.jpg`.
 
@@ -108,6 +110,22 @@ npm run build && npm start
 node scripts/looks.mjs http://localhost:3000
 ```
 
+## The card
+
+**www.mortiseandco.com/card** is a business card that works like the computer on the homepage. It's two halves that click together and switch the screen on. Then it shows websites for places we made up, and the wall behind it takes the color of each one. Anyone can type a name on the screen to get a website for that, and open it in full size. Dragging it, or **Share card**, turns it over. On the back is a code that opens the same card on somebody else's phone, and a key that sends the link.
+
+You can make one for somebody before you meet them. Only the name changes, and with this one, Nora's bakery is on the screen, on the label and in the link's title:
+
+```
+https://www.mortiseandco.com/card?name=Nora's+Bakery
+```
+
+- **Save my contact** opens a contact file (`src/app/card/dylan-hovanec.vcf/route.ts`) with the name, photo, website and social pages from `site.ts`. An email address and a phone number go in only if `CARD_EMAIL` and `CARD_PHONE` are set in Vercel, because anything in this repository is public. Redeploy after you set them.
+- **The made-up websites** it shows by itself are in `shelf` in `show.ts`. They are the first looks, so all it says about a kind of place comes from there.
+- **The speaker** on the left turns its sounds off.
+
+Everything is in `src/components/card/`. `layout.ts` says where each part is. The links, buttons and the box to type in are ordinary ones (`card.tsx`), which lie over the card and move along with it. The rest is drawn in 3D: `model.ts` builds it out of the pieces in `shapes.ts`, `scene.ts` lights and draws it, `screen.ts` is its screen, `show.ts` and `slides.ts` decide what's on there, and `stage.ts` runs it all. With "reduce motion" it turns over at once and nothing on it moves. Without 3D or without JavaScript it's a picture, with the same links and buttons on it.
+
 ## Brand
 
 - **Look:** editorial and plain-spoken, with a few things done by hand. A warm white page, large serif headings, real client sites up front (on an old computer), and a ruled 12-column grid: each section opens with a thin rule, a small label on the left and the heading beside it (`SectionHead` in `src/components/ui.tsx`). Lists are ruled rows with short brass dashes rather than cards or check marks.
@@ -148,13 +166,13 @@ The rooms and the lift are drawn with WebGL directly (`src/lib/gl.ts`), without 
 
 ### The still pictures
 
-The shelf, the rooms and the lift have pictures that stand in for the 3D, until it's ready and where there is none. After changing how one of them looks, take its pictures again, or the page will jump when the 3D takes over:
+The shelf, the rooms, the lift and the card have pictures that stand in for the 3D, until it's ready and where there is none. After changing how one of them looks, take its pictures again, or the page will jump when the 3D takes over:
 
 ```bash
 node scripts/stills.mjs shelf
 ```
 
-Use `rooms` for the About page, `lift` for the 404 page, or nothing for all three. It draws them in a browser with Playwright, which isn't installed with the project (the top of the script says how to add it). The computer's pictures are taken by hand, as described next.
+Use `rooms` for the About page, `lift` for the 404 page, `card` for the card (and the picture that comes along with its link), or nothing for all of them. It draws them in a browser with Playwright, which isn't installed with the project (the top of the script says how to add it). The computer's pictures are taken by hand, as described next.
 
 ### The computer
 
@@ -168,6 +186,8 @@ Use `rooms` for the About page, `lift` for the 404 page, or nothing for all thre
 ## Link preview image
 
 `src/app/opengraph-image.png` is the picture people see when the link is shared (Messages, Slack, social). It's a 1200×630 card made from the homepage's logo, headline and computer, which has the first look for "Your name here" on its screen; remake it if those change, keep it under 300 KB (some messaging apps skip bigger ones), and update `opengraph-image.alt.txt` and the `alt` in `src/lib/metadata.ts` to match.
+
+The card has its own, `src/app/card/opengraph-image.jpg`, which `node scripts/stills.mjs card` makes.
 
 ## Domain
 
@@ -226,7 +246,7 @@ src/
   app/
     layout.tsx            fonts, metadata, skip link, header and footer
     page.tsx              the homepage: composes the sections + JSON-LD structured data
-    services/ work/ process/ about/ faq/ contact/ book/ thanks/ first-look/
+    services/ work/ process/ about/ faq/ contact/ book/ thanks/ first-look/ card/
                           one folder per page (work/[slug] is the project page)
     actions.ts            contact form server action
     globals.css           brand tokens, type styles, motion
@@ -241,11 +261,12 @@ src/
                           underlines, circles and notes), page-sketches.tsx (the five small pages on Services),
                           needs-list.tsx (the list to tick off on Process), field.tsx (what both forms' boxes look like),
                           settle-height.tsx (keeps the page still when there's no 3D), on-site.tsx (leaves our header and
-                          footer off a first look), reveal.tsx and cursor-label.tsx
+                          footer off a first look and the card), reveal.tsx and cursor-label.tsx
   components/computer/    the homepage computer: stage.ts runs it as the page scrolls, player.ts decides which site
                           is up, reel.ts what it has to show, model.ts and stickers.ts build it, scene.ts lights and draws
                           it, screen.ts is its screen, still.tsx the picture before the 3D is ready, library.tsx the library
   components/first-look/  a website with a visitor's name on it (see "First looks")
+  components/card/        Dylan's business card (see "The card")
   components/adding-machine/ bookshelf/ board/ card-index/ rooms/ lift/
                           what each inner page and the 404 page open with (see "The inner pages")
   content/                editable copy (see above)

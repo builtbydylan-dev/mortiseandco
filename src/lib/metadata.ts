@@ -12,18 +12,23 @@ const previewImage = {
 /**
  * Metadata for an inner page: its own title, description and canonical address, so search
  * engines index each page on its own (instead of treating every page as a copy of the homepage).
- * Every page shares the link-preview picture in src/app/opengraph-image.png.
+ * Pages share the link-preview picture in src/app/opengraph-image.png, unless they have their own.
  */
 export function pageMetadata({
   title,
   description,
   path,
+  address = path,
+  image = previewImage,
 }: {
   /** Shown in the browser tab and search results as "<title> · Mortise & Co." */
   title: string;
   description: string;
   /** The page's path, e.g. "/services". */
   path: string;
+  /** The same with somebody's name in it, if it has that. Facebook sends people here, not to the link that was shared. */
+  address?: string;
+  image?: typeof previewImage;
 }): Metadata {
   const fullTitle = `${title} · ${site.name}`;
   return {
@@ -32,13 +37,13 @@ export function pageMetadata({
     alternates: { canonical: path },
     openGraph: {
       type: "website",
-      url: path,
+      url: address,
       siteName: site.name,
       title: fullTitle,
       description,
       locale: "en_US",
-      images: [previewImage],
+      images: [image],
     },
-    twitter: { card: "summary_large_image", title: fullTitle, description, images: [previewImage] },
+    twitter: { card: "summary_large_image", title: fullTitle, description, images: [image] },
   };
 }
