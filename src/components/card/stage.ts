@@ -148,7 +148,7 @@ export async function createStage({
     parted += dt;
     if (before < CLICK && parted >= CLICK) {
       scene.light(true);
-      screen.switch(true);
+      screen.switch(true, still);
     }
     // The jolt when the halves hit each other goes through all of it.
     const since = parted - CLICK;

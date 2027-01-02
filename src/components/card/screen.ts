@@ -201,10 +201,10 @@ export function createScreen({ fonts, scale }: { fonts: Fonts; scale: number }) 
   return {
     material,
 
-    /** Comes on, or goes off. */
-    switch(to: boolean) {
+    /** Comes on, slowly like an old one or all at `once`, or goes off. */
+    switch(to: boolean, once = false) {
       on = to;
-      if (!on) u.power.value = 0;
+      if (!on || once) u.power.value = on ? 1 : 0;
     },
 
     /** Changes the line under the picture. */

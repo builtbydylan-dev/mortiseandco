@@ -72,9 +72,9 @@ export function createShow({
 
   /** Everything it's going to show, in order. */
   function* programme(name: string, first: boolean): Generator<() => Slide | Promise<Slide>, undefined> {
-    // Someone with a card of their own doesn't have to wait as long for what's on it.
+    // Someone with a card of their own doesn't have to wait as long for what's on it, or at all if nothing moves.
     if (first && !name && !still) yield () => lines(words.startup);
-    if (first || !name) yield () => hello(name ? GREETING - 2 : GREETING, still);
+    if (!name || (first && !still)) yield () => hello(name ? GREETING - 2 : GREETING, still);
     if (name) {
       const kind = guessKind(name);
       const typed = name.length > LETTERS - 2 ? `${name.slice(0, LETTERS - 3).trimEnd()}…` : name;
